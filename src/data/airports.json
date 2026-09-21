@@ -1,0 +1,1316 @@
+[
+  {
+    "iata": "DIU",
+    "icao": "VA1P",
+    "name": "Diu Airport",
+    "city": "Diu",
+    "country": "IN",
+    "lat": 20.7131,
+    "lng": 70.9211
+  },
+  {
+    "iata": "AMD",
+    "icao": "VAAH",
+    "name": "Sardar Vallabhbhai Patel International Airport",
+    "city": "Ahmedabad",
+    "country": "IN",
+    "lat": 23.0772,
+    "lng": 72.6347
+  },
+  {
+    "iata": "AKD",
+    "icao": "VAAK",
+    "name": "Akola Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 20.699,
+    "lng": 77.0586
+  },
+  {
+    "iata": "IXU",
+    "icao": "VAAU",
+    "name": "Aurangabad Airport",
+    "city": "Aurangabad",
+    "country": "IN",
+    "lat": 19.8627,
+    "lng": 75.3981
+  },
+  {
+    "iata": "BOM",
+    "icao": "VABB",
+    "name": "Chhatrapati Shivaji International Airport",
+    "city": "Mumbai",
+    "country": "IN",
+    "lat": 19.0887,
+    "lng": 72.8679
+  },
+  {
+    "iata": "PAB",
+    "icao": "VABI",
+    "name": "Bilaspur Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 21.9884,
+    "lng": 82.111
+  },
+  {
+    "iata": "BHJ",
+    "icao": "VABJ",
+    "name": "Bhuj Airport",
+    "city": "Bhuj",
+    "country": "IN",
+    "lat": 23.2878,
+    "lng": 69.6702
+  },
+  {
+    "iata": "IXG",
+    "icao": "VABM",
+    "name": "Belgaum Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 15.8593,
+    "lng": 74.6183
+  },
+  {
+    "iata": "BDQ",
+    "icao": "VABO",
+    "name": "Vadodara Airport",
+    "city": "Vadodara",
+    "country": "IN",
+    "lat": 22.3362,
+    "lng": 73.2263
+  },
+  {
+    "iata": "BHO",
+    "icao": "VABP",
+    "name": "Bhopal Airport",
+    "city": "Bhopal",
+    "country": "IN",
+    "lat": 23.2875,
+    "lng": 77.3374
+  },
+  {
+    "iata": "BHU",
+    "icao": "VABV",
+    "name": "Bhavnagar Airport",
+    "city": "Bhavnagar",
+    "country": "IN",
+    "lat": 21.7522,
+    "lng": 72.1852
+  },
+  {
+    "iata": "NMB",
+    "icao": "VADN",
+    "name": "Daman Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 20.4344,
+    "lng": 72.8432
+  },
+  {
+    "iata": "GUX",
+    "icao": "VAGN",
+    "name": "Guna Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 24.6547,
+    "lng": 77.3473
+  },
+  {
+    "iata": "HBX",
+    "icao": "VAHB",
+    "name": "Hubli Airport",
+    "city": "Hubli",
+    "country": "IN",
+    "lat": 15.3617,
+    "lng": 75.0849
+  },
+  {
+    "iata": "HSR",
+    "icao": "VAHS",
+    "name": "Rajkot International Airport",
+    "city": "Rajkot",
+    "country": "IN",
+    "lat": 22.381915,
+    "lng": 71.031681
+  },
+  {
+    "iata": "IDR",
+    "icao": "VAID",
+    "name": "Devi Ahilyabai Holkar Airport",
+    "city": "Indore",
+    "country": "IN",
+    "lat": 22.7218,
+    "lng": 75.8011
+  },
+  {
+    "iata": "JLR",
+    "icao": "VAJB",
+    "name": "Jabalpur Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 23.1778,
+    "lng": 80.052
+  },
+  {
+    "iata": "JGA",
+    "icao": "VAJM",
+    "name": "Jamnagar Airport",
+    "city": "Jamnagar",
+    "country": "IN",
+    "lat": 22.4655,
+    "lng": 70.0126
+  },
+  {
+    "iata": "IXY",
+    "icao": "VAKE",
+    "name": "Kandla Airport",
+    "city": "Kandla",
+    "country": "IN",
+    "lat": 23.1127,
+    "lng": 70.1003
+  },
+  {
+    "iata": "HJR",
+    "icao": "VAKJ",
+    "name": "Khajuraho Airport",
+    "city": "Khajuraho",
+    "country": "IN",
+    "lat": 24.8172,
+    "lng": 79.9186
+  },
+  {
+    "iata": "KLH",
+    "icao": "VAKP",
+    "name": "Kolhapur Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 16.6647,
+    "lng": 74.2894
+  },
+  {
+    "iata": "IXK",
+    "icao": "VAKS",
+    "name": "Keshod Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 21.3171,
+    "lng": 70.2704
+  },
+  {
+    "iata": "LTU",
+    "icao": "VALT",
+    "name": "Murod Kond Airport",
+    "city": "Latur",
+    "country": "IN",
+    "lat": 18.4115,
+    "lng": 76.4647
+  },
+  {
+    "iata": "NDC",
+    "icao": "VAND",
+    "name": "Nanded Airport",
+    "city": "Nanded",
+    "country": "IN",
+    "lat": 19.1833,
+    "lng": 77.3167
+  },
+  {
+    "iata": "NMI",
+    "icao": "VANM",
+    "name": "Navi Mumbai International Airport",
+    "city": "Navi Mumbai",
+    "country": "IN",
+    "lat": 18.593978,
+    "lng": 73.041295
+  },
+  {
+    "iata": "NAG",
+    "icao": "VANP",
+    "name": "Dr. Babasaheb Ambedkar International Airport",
+    "city": "Naqpur",
+    "country": "IN",
+    "lat": 21.0922,
+    "lng": 79.0472
+  },
+  {
+    "iata": "ISK",
+    "icao": "VAOZ",
+    "name": "Ozar Airport",
+    "city": "Nasik",
+    "country": "IN",
+    "lat": 20.1191,
+    "lng": 73.9129
+  },
+  {
+    "iata": "PNQ",
+    "icao": "VAPO",
+    "name": "Pune Airport",
+    "city": "Pune",
+    "country": "IN",
+    "lat": 18.5821,
+    "lng": 73.9197
+  },
+  {
+    "iata": "PBD",
+    "icao": "VAPR",
+    "name": "Porbandar Airport",
+    "city": "Porbandar",
+    "country": "IN",
+    "lat": 21.6487,
+    "lng": 69.6572
+  },
+  {
+    "iata": "RTC",
+    "icao": "VARG",
+    "name": "Ratnagiri Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 17.0136,
+    "lng": 73.3278
+  },
+  {
+    "iata": "RPR",
+    "icao": "VARP",
+    "name": "Raipur Airport",
+    "city": "Raipur",
+    "country": "IN",
+    "lat": 21.1804,
+    "lng": 81.7388
+  },
+  {
+    "iata": "SSE",
+    "icao": "VASL",
+    "name": "Solapur Airport",
+    "city": "Solapur",
+    "country": "IN",
+    "lat": 17.628,
+    "lng": 75.9348
+  },
+  {
+    "iata": "STV",
+    "icao": "VASU",
+    "name": "Surat Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 21.1141,
+    "lng": 72.7418
+  },
+  {
+    "iata": "UDR",
+    "icao": "VAUD",
+    "name": "Maharana Pratap Airport",
+    "city": "Udaipur",
+    "country": "IN",
+    "lat": 24.6177,
+    "lng": 73.8961
+  },
+  {
+    "iata": "AZH",
+    "icao": "VEAH",
+    "name": "Azamgarh Airport",
+    "city": "Azamgarh",
+    "country": "IN",
+    "lat": 26.153333,
+    "lng": 83.118333
+  },
+  {
+    "iata": "IXV",
+    "icao": "VEAN",
+    "name": "Along Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 28.1753,
+    "lng": 94.802
+  },
+  {
+    "iata": "AHA",
+    "icao": "VEAP",
+    "name": "Maa Mahamaya Airport",
+    "city": "Ambikapur",
+    "country": "IN",
+    "lat": 22.993333,
+    "lng": 83.192778
+  },
+  {
+    "iata": "IXA",
+    "icao": "VEAT",
+    "name": "Agartala Airport",
+    "city": "Agartala",
+    "country": "IN",
+    "lat": 23.890667,
+    "lng": 91.239333
+  },
+  {
+    "iata": "AYJ",
+    "icao": "VEAY",
+    "name": "Maharishi Valmiki International Airport",
+    "city": "Ayodhya",
+    "country": "IN",
+    "lat": 26.74803,
+    "lng": 82.15078
+  },
+  {
+    "iata": "IXB",
+    "icao": "VEBD",
+    "name": "Bagdogra Airport",
+    "city": "Siliguri",
+    "country": "IN",
+    "lat": 26.6812,
+    "lng": 88.3286
+  },
+  {
+    "iata": "RGH",
+    "icao": "VEBG",
+    "name": "Balurghat Airport",
+    "city": "Balurghat",
+    "country": "IN",
+    "lat": 25.2617,
+    "lng": 88.7956
+  },
+  {
+    "iata": "SHL",
+    "icao": "VEBI",
+    "name": "Shillong Airport",
+    "city": "Shillong",
+    "country": "IN",
+    "lat": 25.7036,
+    "lng": 91.9787
+  },
+  {
+    "iata": "VNS",
+    "icao": "VEBN",
+    "name": "Lal Bahadur Shastri Airport",
+    "city": "Varanasi",
+    "country": "IN",
+    "lat": 25.45117,
+    "lng": 82.85867
+  },
+  {
+    "iata": "BBI",
+    "icao": "VEBS",
+    "name": "Biju Patnaik Airport",
+    "city": "Bhubaneswar",
+    "country": "IN",
+    "lat": 20.2444,
+    "lng": 85.8178
+  },
+  {
+    "iata": "CCU",
+    "icao": "VECC",
+    "name": "Netaji Subhash Chandra Bose International Airport",
+    "city": "Kolkata",
+    "country": "IN",
+    "lat": 22.6547,
+    "lng": 88.4467
+  },
+  {
+    "iata": "COH",
+    "icao": "VECO",
+    "name": "Cooch Behar Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 26.3305,
+    "lng": 89.4672
+  },
+  {
+    "iata": "CWK",
+    "icao": "VECT",
+    "name": "Chitrakoot Airport",
+    "city": "Chitrakoot",
+    "country": "IN",
+    "lat": 25.167694,
+    "lng": 80.9358
+  },
+  {
+    "iata": "DBD",
+    "icao": "VEDB",
+    "name": "Dhanbad Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 23.834,
+    "lng": 86.4253
+  },
+  {
+    "iata": "DBR",
+    "icao": "VEDH",
+    "name": "Darbhanga Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 26.1928,
+    "lng": 85.9169
+  },
+  {
+    "iata": "DGH",
+    "icao": "VEDO",
+    "name": "Deoghar Airport",
+    "city": "Deoghar",
+    "country": "IN",
+    "lat": 24.44567,
+    "lng": 86.707
+  },
+  {
+    "iata": "DEP",
+    "icao": "VEDZ",
+    "name": "Daporijo Airport",
+    "city": "Daporijo",
+    "country": "IN",
+    "lat": 27.9855,
+    "lng": 94.2228
+  },
+  {
+    "iata": "GOP",
+    "icao": "VEGK",
+    "name": "Gorakhpur Airport",
+    "city": "Gorakhpur",
+    "country": "IN",
+    "lat": 26.7397,
+    "lng": 83.4497
+  },
+  {
+    "iata": "GAU",
+    "icao": "VEGT",
+    "name": "Lokpriya Gopinath Bordoloi International Airport",
+    "city": "Guwahati",
+    "country": "IN",
+    "lat": 26.1061,
+    "lng": 91.5859
+  },
+  {
+    "iata": "GAY",
+    "icao": "VEGY",
+    "name": "Gaya Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 24.7443,
+    "lng": 84.9512
+  },
+  {
+    "iata": "HGI",
+    "icao": "VEHO",
+    "name": "Donyi Polo Airport",
+    "city": "Itanagar",
+    "country": "IN",
+    "lat": 26.971841,
+    "lng": 93.642308
+  },
+  {
+    "iata": "IMF",
+    "icao": "VEIM",
+    "name": "Imphal Airport",
+    "city": "Imphal",
+    "country": "IN",
+    "lat": 24.76,
+    "lng": 93.8967
+  },
+  {
+    "iata": "JRG",
+    "icao": "VEJH",
+    "name": "Jharsuguda Airport",
+    "city": "Veer Surendra Sai",
+    "country": "IN",
+    "lat": 21.91483,
+    "lng": 84.04867
+  },
+  {
+    "iata": "PYB",
+    "icao": "VEJP",
+    "name": "Jeypore Airport",
+    "city": "Jeypore",
+    "country": "IN",
+    "lat": 18.88,
+    "lng": 82.552
+  },
+  {
+    "iata": "IXW",
+    "icao": "VEJS",
+    "name": "Jamshedpur Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 22.8132,
+    "lng": 86.1688
+  },
+  {
+    "iata": "JRH",
+    "icao": "VEJT",
+    "name": "Jorhat Airport",
+    "city": "Jorhat",
+    "country": "IN",
+    "lat": 26.7315,
+    "lng": 94.1755
+  },
+  {
+    "iata": "KBK",
+    "icao": "VEKI",
+    "name": "Kushinagar Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 26.77267,
+    "lng": 83.89533
+  },
+  {
+    "iata": "IXQ",
+    "icao": "VEKM",
+    "name": "Kamalpur Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 24.1317,
+    "lng": 91.8142
+  },
+  {
+    "iata": "IXH",
+    "icao": "VEKR",
+    "name": "Kailashahar Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 24.3082,
+    "lng": 92.0072
+  },
+  {
+    "iata": "IXS",
+    "icao": "VEKU",
+    "name": "Silchar Airport",
+    "city": "Silchar",
+    "country": "IN",
+    "lat": 24.9129,
+    "lng": 92.9787
+  },
+  {
+    "iata": "IXN",
+    "icao": "VEKW",
+    "name": "Khowai Airport",
+    "city": "Khowai",
+    "country": "IN",
+    "lat": 24.0619,
+    "lng": 91.6039
+  },
+  {
+    "iata": "AJL",
+    "icao": "VELP",
+    "name": "Lengpui Airport",
+    "city": "Aizawl",
+    "country": "IN",
+    "lat": 23.8406,
+    "lng": 92.6197
+  },
+  {
+    "iata": "IXI",
+    "icao": "VELR",
+    "name": "North Lakhimpur Airport",
+    "city": "Lilabari",
+    "country": "IN",
+    "lat": 27.2955,
+    "lng": 94.0976
+  },
+  {
+    "iata": "LDA",
+    "icao": "VEMH",
+    "name": "Malda Airport",
+    "city": "Malda",
+    "country": "IN",
+    "lat": 25.01116,
+    "lng": 88.1305
+  },
+  {
+    "iata": "DIB",
+    "icao": "VEMN",
+    "name": "Dibrugarh Airport",
+    "city": "Dibrugarh",
+    "country": "IN",
+    "lat": 27.4839,
+    "lng": 95.0169
+  },
+  {
+    "iata": "DMU",
+    "icao": "VEMR",
+    "name": "Dimapur Airport",
+    "city": "Dimapur",
+    "country": "IN",
+    "lat": 25.8839,
+    "lng": 93.7711
+  },
+  {
+    "iata": "MZU",
+    "icao": "VEMZ",
+    "name": "Muzaffarpur Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 26.1191,
+    "lng": 85.3137
+  },
+  {
+    "iata": "IXT",
+    "icao": "VEPG",
+    "name": "Pasighat Airport",
+    "city": "Pasighat",
+    "country": "IN",
+    "lat": 28.0661,
+    "lng": 95.3356
+  },
+  {
+    "iata": "PAT",
+    "icao": "VEPT",
+    "name": "Lok Nayak Jayaprakash Airport",
+    "city": "Patna",
+    "country": "IN",
+    "lat": 25.5913,
+    "lng": 85.088
+  },
+  {
+    "iata": "PYG",
+    "icao": "VEPY",
+    "name": "Pakyong Airport",
+    "city": "Pakyong",
+    "country": "IN",
+    "lat": 27.2325,
+    "lng": 88.588333
+  },
+  {
+    "iata": "IXR",
+    "icao": "VERC",
+    "name": "Birsa Munda Airport",
+    "city": "Ranchi",
+    "country": "IN",
+    "lat": 23.3143,
+    "lng": 85.3217
+  },
+  {
+    "iata": "RRK",
+    "icao": "VERK",
+    "name": "Rourkela Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 22.2567,
+    "lng": 84.8146
+  },
+  {
+    "iata": "RUP",
+    "icao": "VERU",
+    "name": "Rupsi India Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 26.1397,
+    "lng": 89.91
+  },
+  {
+    "iata": "TEI",
+    "icao": "VETJ",
+    "name": "Tezu Airport",
+    "city": "Tezu",
+    "country": "IN",
+    "lat": 27.9412,
+    "lng": 96.1344
+  },
+  {
+    "iata": "TEZ",
+    "icao": "VETZ",
+    "name": "Tezpur Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 26.7091,
+    "lng": 92.7847
+  },
+  {
+    "iata": "ZER",
+    "icao": "VEZO",
+    "name": "Zero Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 27.5883,
+    "lng": 93.8281
+  },
+  {
+    "iata": "AGR",
+    "icao": "VIAG",
+    "name": "Agra Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 27.1558,
+    "lng": 77.9609
+  },
+  {
+    "iata": "IXD",
+    "icao": "VIAL",
+    "name": "Allahabad Airport",
+    "city": "Allahabad",
+    "country": "IN",
+    "lat": 25.4401,
+    "lng": 81.7339
+  },
+  {
+    "iata": "ATQ",
+    "icao": "VIAR",
+    "name": "Sri Guru Ram Dass Jee International Airport Amritsar",
+    "city": "Amritsar",
+    "country": "IN",
+    "lat": 31.7096,
+    "lng": 74.7973
+  },
+  {
+    "iata": "AIP",
+    "icao": "VIAX",
+    "name": "Adampur Air Force Station",
+    "city": "",
+    "country": "IN",
+    "lat": 31.4338,
+    "lng": 75.7588
+  },
+  {
+    "iata": "BKB",
+    "icao": "VIBK",
+    "name": "Nal Airport",
+    "city": "Bikaner",
+    "country": "IN",
+    "lat": 28.0706,
+    "lng": 73.2072
+  },
+  {
+    "iata": "KUU",
+    "icao": "VIBR",
+    "name": "Kullu Manali Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 31.8767,
+    "lng": 77.1544
+  },
+  {
+    "iata": "BUP",
+    "icao": "VIBT",
+    "name": "Bhatinda Air Force Station",
+    "city": "",
+    "country": "IN",
+    "lat": 30.2701,
+    "lng": 74.7558
+  },
+  {
+    "iata": "BEK",
+    "icao": "VIBY",
+    "name": "Bareilly Air Force Station",
+    "city": "",
+    "country": "IN",
+    "lat": 28.4221,
+    "lng": 79.4508
+  },
+  {
+    "iata": "IXC",
+    "icao": "VICG",
+    "name": "Chandigarh Airport",
+    "city": "Chandigarh",
+    "country": "IN",
+    "lat": 30.6735,
+    "lng": 76.7885
+  },
+  {
+    "iata": "KNU",
+    "icao": "VICX",
+    "name": "Kanpur Chakeri Airport",
+    "city": "Kanpur",
+    "country": "IN",
+    "lat": 26.4043,
+    "lng": 80.4101
+  },
+  {
+    "iata": "DED",
+    "icao": "VIDN",
+    "name": "Dehradun Airport",
+    "city": "Dehradun",
+    "country": "IN",
+    "lat": 30.1897,
+    "lng": 78.1803
+  },
+  {
+    "iata": "DEL",
+    "icao": "VIDP",
+    "name": "Indira Gandhi International Airport",
+    "city": "New Delhi",
+    "country": "IN",
+    "lat": 28.5665,
+    "lng": 77.1031
+  },
+  {
+    "iata": "HDO",
+    "icao": "VIDX",
+    "name": "Hindon Airport",
+    "city": "Ghaziabad",
+    "country": "IN",
+    "lat": 28.70579,
+    "lng": 77.342137
+  },
+  {
+    "iata": "DHM",
+    "icao": "VIGG",
+    "name": "Kangra Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 32.1651,
+    "lng": 76.2634
+  },
+  {
+    "iata": "GWL",
+    "icao": "VIGR",
+    "name": "Gwalior Airport",
+    "city": "Gwalior",
+    "country": "IN",
+    "lat": 26.2933,
+    "lng": 78.2278
+  },
+  {
+    "iata": "HSS",
+    "icao": "VIHR",
+    "name": "Hissar Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 29.1794,
+    "lng": 75.7553
+  },
+  {
+    "iata": "HWR",
+    "icao": "VIHX",
+    "name": "Halwara International Airport",
+    "city": "Ludhiana",
+    "country": "IN",
+    "lat": 30.7485,
+    "lng": 75.6298
+  },
+  {
+    "iata": "JDH",
+    "icao": "VIJO",
+    "name": "Jodhpur Airport",
+    "city": "Jodhpur",
+    "country": "IN",
+    "lat": 26.2511,
+    "lng": 73.0489
+  },
+  {
+    "iata": "JAI",
+    "icao": "VIJP",
+    "name": "Jaipur International Airport",
+    "city": "Jaipur",
+    "country": "IN",
+    "lat": 26.8242,
+    "lng": 75.8122
+  },
+  {
+    "iata": "JSA",
+    "icao": "VIJR",
+    "name": "Jaisalmer Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 26.8887,
+    "lng": 70.865
+  },
+  {
+    "iata": "IXJ",
+    "icao": "VIJU",
+    "name": "Jammu Airport",
+    "city": "Jammu",
+    "country": "IN",
+    "lat": 32.6891,
+    "lng": 74.8374
+  },
+  {
+    "iata": "KQH",
+    "icao": "VIKG",
+    "name": "Kishangarh Airport, Ajmer",
+    "city": "Kishangarh",
+    "country": "IN",
+    "lat": 26.59117,
+    "lng": 74.81617
+  },
+  {
+    "iata": "KTU",
+    "icao": "VIKO",
+    "name": "Kota Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 25.1602,
+    "lng": 75.8456
+  },
+  {
+    "iata": "LUH",
+    "icao": "VILD",
+    "name": "Ludhiana Airport",
+    "city": "Ludhiana",
+    "country": "IN",
+    "lat": 30.855833,
+    "lng": 75.950556
+  },
+  {
+    "iata": "IXL",
+    "icao": "VILH",
+    "name": "Leh Kushok Bakula Rimpochee Airport",
+    "city": "Leh",
+    "country": "IN",
+    "lat": 34.1359,
+    "lng": 77.5465
+  },
+  {
+    "iata": "LKO",
+    "icao": "VILK",
+    "name": "Chaudhary Charan Singh International Airport",
+    "city": "Lucknow",
+    "country": "IN",
+    "lat": 26.7606,
+    "lng": 80.8893
+  },
+  {
+    "iata": "DXN",
+    "icao": "VIND",
+    "name": "Noida International Airport",
+    "city": "Jewar",
+    "country": "IN",
+    "lat": 28.175556,
+    "lng": 77.606111
+  },
+  {
+    "iata": "IXP",
+    "icao": "VIPK",
+    "name": "Pathankot Air Force Station",
+    "city": "",
+    "country": "IN",
+    "lat": 32.2338,
+    "lng": 75.6346
+  },
+  {
+    "iata": "PGH",
+    "icao": "VIPT",
+    "name": "Pantnagar Airport",
+    "city": "Pantnagar",
+    "country": "IN",
+    "lat": 29.0334,
+    "lng": 79.4737
+  },
+  {
+    "iata": "SLV",
+    "icao": "VISM",
+    "name": "Shimla Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 31.0818,
+    "lng": 77.068
+  },
+  {
+    "iata": "SXR",
+    "icao": "VISR",
+    "name": "Sheikh ul Alam Airport",
+    "city": "Srinagar",
+    "country": "IN",
+    "lat": 33.9871,
+    "lng": 74.7742
+  },
+  {
+    "iata": "TNI",
+    "icao": "VIST",
+    "name": "Satna Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 24.5623,
+    "lng": 80.8549
+  },
+  {
+    "iata": "VSV",
+    "icao": "VISV",
+    "name": "Shravasti Airport",
+    "city": "Shravasti",
+    "country": "IN",
+    "lat": 27.503056,
+    "lng": 82.026944
+  },
+  {
+    "iata": "AGX",
+    "icao": "VOAT",
+    "name": "Agatti Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 10.8237,
+    "lng": 72.176
+  },
+  {
+    "iata": "BEP",
+    "icao": "VOBI",
+    "name": "Bellary Airport",
+    "city": "Bellary",
+    "country": "IN",
+    "lat": 15.1628,
+    "lng": 76.8828
+  },
+  {
+    "iata": "BLR",
+    "icao": "VOBL",
+    "name": "Bengaluru International Airport",
+    "city": "Bangalore",
+    "country": "IN",
+    "lat": 13.1979,
+    "lng": 77.7063
+  },
+  {
+    "iata": "VGA",
+    "icao": "VOBZ",
+    "name": "Vijayawada Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 16.5304,
+    "lng": 80.7968
+  },
+  {
+    "iata": "CJB",
+    "icao": "VOCB",
+    "name": "Coimbatore International Airport",
+    "city": "Coimbatore",
+    "country": "IN",
+    "lat": 11.03,
+    "lng": 77.0434
+  },
+  {
+    "iata": "COK",
+    "icao": "VOCI",
+    "name": "Cochin International Airport",
+    "city": "Cochin",
+    "country": "IN",
+    "lat": 10.152,
+    "lng": 76.4019
+  },
+  {
+    "iata": "CCJ",
+    "icao": "VOCL",
+    "name": "Calicut International Airport",
+    "city": "Calicut",
+    "country": "IN",
+    "lat": 11.1368,
+    "lng": 75.9553
+  },
+  {
+    "iata": "CDP",
+    "icao": "VOCP",
+    "name": "Cuddapah Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 14.51,
+    "lng": 78.7728
+  },
+  {
+    "iata": "CBD",
+    "icao": "VOCX",
+    "name": "Car Nicobar Air Force Station",
+    "city": "",
+    "country": "IN",
+    "lat": 9.15251,
+    "lng": 92.8196
+  },
+  {
+    "iata": "GOX",
+    "icao": "VOGA",
+    "name": "Manohar International Airport",
+    "city": "Mopa",
+    "country": "IN",
+    "lat": 15.7322,
+    "lng": 73.868
+  },
+  {
+    "iata": "GBI",
+    "icao": "VOGB",
+    "name": "Kalaburagi",
+    "city": "Gulbarga",
+    "country": "IN",
+    "lat": 17.30778,
+    "lng": 76.95806
+  },
+  {
+    "iata": "GOI",
+    "icao": "VOGO",
+    "name": "Dabolim Airport",
+    "city": "Dabolim",
+    "country": "IN",
+    "lat": 15.3808,
+    "lng": 73.8314
+  },
+  {
+    "iata": "HYD",
+    "icao": "VOHS",
+    "name": "Rajiv Gandhi International Airport Shamshabad",
+    "city": "Hyderabad",
+    "country": "IN",
+    "lat": 17.23132,
+    "lng": 78.42986
+  },
+  {
+    "iata": "BPM",
+    "icao": "VOHY",
+    "name": "Begumpet Airport",
+    "city": "Hyderabad",
+    "country": "IN",
+    "lat": 17.4531,
+    "lng": 78.4676
+  },
+  {
+    "iata": "VDY",
+    "icao": "VOJV",
+    "name": "Vijayanagar Aerodrome (JSW)",
+    "city": "",
+    "country": "IN",
+    "lat": 15.17497,
+    "lng": 76.63495
+  },
+  {
+    "iata": "CNN",
+    "icao": "VOKN",
+    "name": "Kannur International Airport",
+    "city": "Mattannur",
+    "country": "IN",
+    "lat": 11.91583,
+    "lng": 75.54583
+  },
+  {
+    "iata": "KJB",
+    "icao": "VOKU",
+    "name": "Kurnool Airport",
+    "city": "Kurnool",
+    "country": "IN",
+    "lat": 15.713681,
+    "lng": 78.161561
+  },
+  {
+    "iata": "IXM",
+    "icao": "VOMD",
+    "name": "Madurai Airport",
+    "city": "Madurai",
+    "country": "IN",
+    "lat": 9.83451,
+    "lng": 78.0934
+  },
+  {
+    "iata": "IXE",
+    "icao": "VOML",
+    "name": "Mangalore International Airport",
+    "city": "Mangalore",
+    "country": "IN",
+    "lat": 12.9613,
+    "lng": 74.8901
+  },
+  {
+    "iata": "MAA",
+    "icao": "VOMM",
+    "name": "Chennai International Airport",
+    "city": "Chennai",
+    "country": "IN",
+    "lat": 12.99001,
+    "lng": 80.1693
+  },
+  {
+    "iata": "MYQ",
+    "icao": "VOMY",
+    "name": "Mysore Airport",
+    "city": "Mysore",
+    "country": "IN",
+    "lat": 12.3072,
+    "lng": 76.6497
+  },
+  {
+    "iata": "IXZ",
+    "icao": "VOPB",
+    "name": "Vir Savarkar International Airport",
+    "city": "Port Blair",
+    "country": "IN",
+    "lat": 11.6412,
+    "lng": 92.7297
+  },
+  {
+    "iata": "PNY",
+    "icao": "VOPC",
+    "name": "Pondicherry Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 11.9687,
+    "lng": 79.8101
+  },
+  {
+    "iata": "RJA",
+    "icao": "VORY",
+    "name": "Rajahmundry Airport",
+    "city": "Rajahmundry",
+    "country": "IN",
+    "lat": 17.1104,
+    "lng": 81.8182
+  },
+  {
+    "iata": "RQY",
+    "icao": "VOSH",
+    "name": "Shivamogga Airport",
+    "city": "Shimoga",
+    "country": "IN",
+    "lat": 13.854722,
+    "lng": 75.610556
+  },
+  {
+    "iata": "SXV",
+    "icao": "VOSM",
+    "name": "Salem Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 11.7833,
+    "lng": 78.0656
+  },
+  {
+    "iata": "TJV",
+    "icao": "VOTJ",
+    "name": "Tanjore Air Force Base",
+    "city": "Thanjavur",
+    "country": "IN",
+    "lat": 10.7224,
+    "lng": 79.1016
+  },
+  {
+    "iata": "TCR",
+    "icao": "VOTK",
+    "name": "Tuticorin Southwest Airport",
+    "city": "",
+    "country": "IN",
+    "lat": 8.72233,
+    "lng": 78.02617
+  },
+  {
+    "iata": "TIR",
+    "icao": "VOTP",
+    "name": "Tirupati Airport",
+    "city": "Tirupati",
+    "country": "IN",
+    "lat": 13.6325,
+    "lng": 79.5433
+  },
+  {
+    "iata": "TRZ",
+    "icao": "VOTR",
+    "name": "Tiruchirapally Civil Airport Airport",
+    "city": "Tiruchirappally",
+    "country": "IN",
+    "lat": 10.7654,
+    "lng": 78.7097
+  },
+  {
+    "iata": "TRV",
+    "icao": "VOTV",
+    "name": "Trivandrum International Airport",
+    "city": "Trivandrum",
+    "country": "IN",
+    "lat": 8.48212,
+    "lng": 76.9201
+  },
+  {
+    "iata": "VTZ",
+    "icao": "VOVZ",
+    "name": "Vishakhapatnam Airport",
+    "city": "Visakhapatnam",
+    "country": "IN",
+    "lat": 17.7212,
+    "lng": 83.2245
+  },
+  {
+    "iata": "WGC",
+    "icao": "VOWA",
+    "name": "Warangal Airport",
+    "city": "Warrangal",
+    "country": "IN",
+    "lat": 17.9144,
+    "lng": 79.6022
+  }
+]

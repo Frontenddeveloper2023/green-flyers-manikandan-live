@@ -1,0 +1,42 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { linkedInLogin } from "../api/userService";
+import Loader from "./Loader/Loader";
+
+const LinkedInCallback = () => {
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        const error = params.get("error");
+
+
+
+
+        if (error) {
+            console.error("LinkedIn error:", error);
+            navigate("/login");
+            return;
+        }
+
+        if (!code) {
+            navigate("/login");
+            return;
+        }
+
+        linkedInLogin({ code })
+            .then((res) => {
+                // server should set auth cookie; no token stored client-side
+                navigate("/dashboard");
+            })
+            .catch((err) => {
+                console.error("LinkedIn login error:", err);
+                navigate("/login");
+            });
+    }, []);
+
+    return <Loader />;
+};
+
+export default LinkedInCallback;

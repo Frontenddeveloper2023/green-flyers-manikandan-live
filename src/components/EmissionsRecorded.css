@@ -1,0 +1,42 @@
+.emissons-card {
+    width: 300px;
+    height: 100%;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 16px;
+    border: 1px solid var(--gray-200);
+    transition: var(--transition-base);
+}
+
+.emissons-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+@media (max-width:685px){
+   .emissons-card{
+    width: 250px;
+   }
+}
+
+.year-select {
+    padding: 5px 5px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    background: white;
+    font-size: 14px;
+    color: var(--gray-700);
+    cursor: pointer;
+    transition: var(--transition-base);
+    margin-left: 5px;
+}
+
+.year-select:hover {
+    border-color: var(--primary-color);
+}
+
+.year-selectr:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}

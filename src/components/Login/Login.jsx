@@ -1,0 +1,676 @@
+// src/components/auth/Login.jsx
+import React, { useState, useEffect, useRef } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faEnvelope,
+  faShield,
+  faLeaf,
+  faGlobe,
+  faUserCircle,
+} from "@fortawesome/free-solid-svg-icons";
+import { FaArrowLeft } from "react-icons/fa6";
+import { Link, useNavigate } from "react-router-dom";
+import { useGoogleLogin } from "@react-oauth/google";
+import { FcGoogle } from "react-icons/fc";
+import { MdEmail } from "react-icons/md";
+import { showToast } from "../../utils/toast";
+
+import { useDispatch } from "react-redux";
+import { login } from "../../slices/userSlice";
+import "./login.css";
+import { googleLogin } from "../../api/userService";
+import Loader from "../Loader/Loader";
+import {
+  loginUser,
+  sendOTP,
+  registerUser,
+  veriflyOTP,
+} from "../../api/userService";
+import { bootstrapCSRF } from "../../api/api";
+import Header from "../../Pages/Header/Header";
+import Footer from "../../Pages/Footer/Footer";
+
+const Login = () => {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  // form & auth states
+  const [isOtpSent, setIsOtpSent] = useState(false);
+  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const otpInputsRef = useRef([]);
+  const [countdown, setCountdown] = useState(0);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [loadingAnimation, setLoadingAnimation] = useState(false);
+
+  const [newUser, setNewUser] = useState(false);
+  const [formData, setFormData] = useState({
+    email: "",
+    firstName: "",
+    lastName: "",
+  });
+  const [otpStored, setOtpStored] = useState("");
+  const [emailOpen, setEmailOpen] = useState(false);
+
+  const MAX_RESEND_LIMIT = 3;
+  const [resendCount, setResendCount] = useState(0);
+
+  const [backButtonVisible, setBackButtonVisible] = useState(false);
+
+  // Timer for resend countdown
+  useEffect(() => {
+    let timer;
+    if (countdown > 0) {
+      timer = setTimeout(() => setCountdown((prev) => prev - 1), 1000);
+    }
+    return () => clearTimeout(timer);
+  }, [countdown]);
+
+  // handle input changes
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+
+    if (name === "firstName" || name === "lastName") {
+      // Allow only alphabets and spaces, or an empty string
+      if (!/^[A-Za-z\s]*$/.test(value)) {
+        return;
+      }
+    }
+
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setError("");
+  };
+
+  // OTP input logic: allow only digits, auto-focus next, handle backspace
+  const handleOtpChange = (index, value) => {
+    if (value === "" || /^[0-9]$/.test(value)) {
+      const next = [...otp];
+      next[index] = value;
+      setOtp(next);
+      setError("");
+
+      if (value !== "" && index < 5) {
+        otpInputsRef.current[index + 1]?.focus();
+      }
+    }
+  };
+
+  const handleOtpKeyDown = (index, e) => {
+    if (e.key === "Backspace" && otp[index] === "" && index > 0) {
+      otpInputsRef.current[index - 1]?.focus();
+    }
+    // handle arrow navigation
+    if (e.key === "ArrowLeft" && index > 0) {
+      otpInputsRef.current[index - 1]?.focus();
+    }
+    if (e.key === "ArrowRight" && index < 5) {
+      otpInputsRef.current[index + 1]?.focus();
+    }
+  };
+
+  const sendOtp = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!formData.email) {
+      setError("Please enter your email address");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // const generatedOtp = generateAndStoreOtp();
+
+      const payload = {
+        email: formData.email,
+      };
+
+      // await bootstrapCSRF(); // Handled in App.js
+      const response = await sendOTP(payload);
+
+      if (response.data.status) {
+        showToast.success(`OTP sent to your Email Id`);
+        setIsOtpSent(true);
+        setNewUser(false);
+        setOtp(["", "", "", "", "", ""]);
+        setCountdown(15); // 15 seconds
+        setResendCount(0);
+      } else {
+        setError(response.data.message || "Failed to send OTP");
+      }
+    } catch (err) {
+      console.error(err);
+      setError(
+        err.response?.data?.message || "Something went wrong. Try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Resend OTP
+  const resendOtp = async () => {
+    if (countdown > 0 || loading) return;
+
+    if (resendCount >= MAX_RESEND_LIMIT) {
+      setError(
+        "You have reached the maximum resend limit. Please try again later.",
+      );
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+
+    try {
+      const payload = {
+        email: formData.email,
+      };
+
+      const response = await sendOTP(payload);
+
+      if (response.data.status) {
+        showToast.success("OTP resent successfully");
+        setOtp(["", "", "", "", "", ""]);
+        setCountdown(15); // 15 seconds
+        setResendCount((prev) => prev + 1); // ✅ increment count
+      } else {
+        setError(response.data.message || "Failed to resend OTP");
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Something went wrong. Try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Verify OTP
+  const handleOTPVerify = async (e) => {
+    if (e) e.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    const enteredOtp = otp.join("");
+
+    // 1️⃣ OTP validation
+    if (enteredOtp.length !== 6) {
+      setError("Please enter the complete 6-digit OTP");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      // 2️⃣ Verify OTP with backend
+      const verifyPayload = { email: formData.email, otp: enteredOtp };
+
+      const verifyResponse = await veriflyOTP(verifyPayload);
+
+      if (!verifyResponse.data.status) {
+        setError("OTP verification failed");
+        setLoading(false);
+        return;
+      }
+
+      // 🔥 NEW USER
+      // if (verifyResponse.data.is_new_user) {
+      //     setNewUser(true);
+      //     setLoading(false);
+      //     return;
+      // }
+
+      // 🔥 EXISTING USER
+      showToast.success("OTP verified successfully 🎉");
+
+      const user = verifyResponse.data.user;
+
+      // Using cookie-based auth now; no token storage needed
+
+      dispatch(
+        login({
+          userId: user.userId,
+          name: user.name || user.userName,
+          email: user.email || user.userEmail,
+          profilePic: user.profilePic,
+          created: user.created_at || user.created,
+          offsetCredit: user.offsetCredit || 0,
+        }),
+      );
+
+      navigate("/dashboard");
+    } catch (error) {
+      console.error("OTP verify error:", error);
+      setError(
+        error.response?.data?.message ||
+        "Something went wrong. Please try again.",
+      );
+      setLoading(false);
+    }
+  };
+
+  // handle registration form submit (new user)
+  const handleNewUserSubmit = async (e) => {
+    if (e) e.preventDefault();
+    setError("");
+
+    const firstName = (formData.firstName || "").trim();
+    const lastName = (formData.lastName || "").trim();
+
+    // 🟢 REGEX for only letters and spaces
+    const nameRegex = /^[A-Za-z\s]+$/;
+
+    // VALIDATION
+    if (!firstName) {
+      showToast.error("First Name is required");
+      return;
+    }
+    if (firstName.length < 3) {
+      showToast.error("First Name must be at least 3 characters");
+      return;
+    }
+    if (firstName.length > 15) {
+      showToast.error("First Name must not exceed 15 characters");
+      return;
+    }
+
+    if (!lastName) {
+      showToast.error("Last Name is required");
+      return;
+    }
+    if (lastName.length > 15) {
+      showToast.error("Last Name must not exceed 15 characters");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const payload = {
+        userName: `${firstName} ${lastName}`,
+        email: formData.email,
+      };
+
+      const response = await registerUser(payload);
+
+      const user = response.data.user;
+
+      // Using cookie-based auth now; no token storage needed
+
+      dispatch(
+        login({
+          userId: user.userId,
+          name: user.name || user.userName,
+          email: user.email || user.userEmail,
+          profilePic: user.profilePic,
+          created: user.created_at || user.created,
+          offsetCredit: user.offsetCredit || 0,
+        }),
+      );
+
+      setLoading(false);
+      navigate("/dashboard");
+    } catch (error) {
+      console.error("Add New User error:", error);
+      setError("Something went wrong. Please try again.");
+      setLoading(false);
+    }
+  };
+
+  const handleOtpPaste = (e) => {
+    e.preventDefault();
+    const paste = e.clipboardData.getData("text").trim();
+
+    if (!/^\d+$/.test(paste)) return; // only digits allowed
+
+    const updatedOtp = [...otp];
+
+    paste.split("").forEach((char, i) => {
+      if (i < updatedOtp.length) {
+        updatedOtp[i] = char;
+      }
+    });
+
+    setOtp(updatedOtp);
+
+    // focus last input or next empty input
+    const nextIndex = Math.min(paste.length, otp.length - 1);
+    otpInputsRef.current[nextIndex]?.focus();
+  };
+
+  const handleGoogleLogin = useGoogleLogin({
+    flow: "implicit",
+    onSuccess: async (tokenResponse) => {
+      try {
+        setLoadingAnimation(true);
+
+        // await bootstrapCSRF(); // Handled in App.js
+
+        const accessToken = tokenResponse.access_token;
+
+        const res = await fetch(
+          "https://www.googleapis.com/oauth2/v3/userinfo",
+          { headers: { Authorization: `Bearer ${accessToken}` } },
+        );
+
+        const profileData = await res.json();
+
+        const response = await googleLogin({
+          token: accessToken,
+          userName: profileData.name,
+          userEmail: profileData.email,
+          profilePic: profileData.picture,
+        });
+
+        const user = response.data.user;
+
+        dispatch(
+          login({
+            userId: user.userId,
+            name: user.name,
+            email: user.email,
+            profilePic: user.profilePic,
+            created: user.created_at,
+            offsetCredit: user.offsetCredit,
+          }),
+        );
+
+        navigate("/dashboard");
+      } catch {
+        setError("Google login failed");
+      } finally {
+        setLoadingAnimation(false);
+      }
+    },
+
+    // ✅ User closes popup / cancels login
+    onError: (error) => {
+      console.warn("Google login cancelled or failed", error);
+      setLoadingAnimation(false); // ✅ stop loader
+      setError("Google login cancelled.");
+    },
+
+    // ✅ VERY IMPORTANT (popup closed manually)
+    onNonOAuthError: () => {
+      setLoadingAnimation(false); // ✅ stop loader
+    },
+  });
+
+  const handleBack = () => {
+    setEmailOpen(false); // hide email form
+    setIsOtpSent(false); // reset OTP state
+    setNewUser(false); // reset new user registration
+    setFormData({ email: "", firstName: "", lastName: "" }); // reset form
+    setOtp(["", "", "", "", "", ""]); // clear OTP
+    setCountdown(0); // stop countdown
+    setResendCount(0); // reset resend attempts
+    setBackButtonVisible(false); // hide back button
+    setError(""); // clear any errors
+  };
+
+  return (
+    <>
+      <Header />
+      <div className="newlogin-container">
+        <div className="newlogin-content-wrapper">
+          <div className="newlogin-form-side">
+            <div className="newhome-form-container">
+              <div className="newhome-form-header">
+                <h2>Welcome</h2>
+                <div className="newhome-auth-toggle">
+                  <p>Sign In With</p>
+                </div>
+              </div>
+
+              {error && (
+                <div className="error-message" role="alert">
+                  <FontAwesomeIcon icon={faShield} />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {!emailOpen && (
+                <div className="newhome-social-login-section">
+                  <div className="newhome-social-buttons">
+                    {/* <button
+                                            onClick={() => { handleGoogleLogin(); setLoadingAnimation(true); }}
+                                            className="google"
+                                        >
+                                            <FcGoogle size={24} className='ml-5' />
+                                            <span>Google Account</span>
+                                        </button>  */}
+
+                    <button
+                      onClick={() => {
+                        setEmailOpen(true);
+                        setBackButtonVisible(true);
+                      }}
+                      className="email"
+                    >
+                      <MdEmail size={24} className="ml-5 text-[#1565C0]" />
+                      <span>Email Address</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {emailOpen && (
+                <div className="newhome-otp-login-section">
+                  {!isOtpSent && !newUser ? (
+                    // EMAIL INPUT -> SEND OTP
+                    <form className="newhome-login-form" onSubmit={sendOtp}>
+                      <div className="newhome-form-group">
+                        <div className="input-with-icon">
+                          <FontAwesomeIcon
+                            icon={faEnvelope}
+                            className="input-icon"
+                          />
+                          <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value={formData.email}
+                            onChange={handleInputChange}
+                            className="newhome-form-input"
+                            placeholder="Email Address"
+                            required
+                            autoComplete="email"
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="newhome-otp-button"
+                        disabled={loading}
+                      >
+                        <FontAwesomeIcon
+                          icon={faEnvelope}
+                          className="newhome-button-icon"
+                        />
+                        {loading ? "Sending..." : "Send OTP"}
+                      </button>
+                    </form>
+                  ) : isOtpSent && !newUser ? (
+                    // OTP INPUTS -> VERIFY
+                    <form
+                      className="newhome-otp-form"
+                      onSubmit={handleOTPVerify}
+                    >
+                      <div className="newhome-form-group">
+                        <label className="otp-label">Enter 6-digit OTP</label>
+                        <div
+                          className="newhome-otp-inputs"
+                          aria-label="OTP inputs"
+                        >
+                          {otp.map((digit, index) => (
+                            <input
+                              key={index}
+                              id={`otp-${index}`}
+                              ref={(el) => (otpInputsRef.current[index] = el)}
+                              type="text"
+                              inputMode="numeric"
+                              maxLength="1"
+                              value={digit}
+                              onChange={(e) =>
+                                handleOtpChange(index, e.target.value)
+                              }
+                              onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                              onPaste={(e) => handleOtpPaste(e)} // 🔥 Add this line
+                              className="newhome-otp-input"
+                              placeholder="•"
+                              aria-label={`OTP digit ${index + 1}`}
+                            />
+                          ))}
+                        </div>
+
+                        <p className="newhome-otp-info">
+                          We sent a 6-digit code to {formData.email}
+                        </p>
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="newhome-verify-button"
+                        disabled={loading}
+                      >
+                        {loading ? "Verifying..." : "Verify & Continue"}
+                      </button>
+
+                      <div className="flex justify-center items-center">
+                        {countdown > 0 ? (
+                          <span>
+                            Resend OTP in {countdown}s
+                          </span>
+                        ) : resendCount >= MAX_RESEND_LIMIT ? (
+                          <span className="text-red-500">
+                            Resend limit reached
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="newhome-resend-button"
+                            onClick={resendOtp}
+                            disabled={loading}
+                          >
+                            Resend OTP ({MAX_RESEND_LIMIT - resendCount} left)
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                  ) : (
+                    // NEW USER: collect name and finish registration
+                    <form
+                      className="newhome-login-form"
+                      onSubmit={handleNewUserSubmit}
+                    >
+                      <div className="newhome-form-group">
+                        <div className="input-with-icon">
+                          <FontAwesomeIcon
+                            icon={faUserCircle}
+                            className="input-icon"
+                          />
+                          <input
+                            type="text"
+                            id="firstName"
+                            name="firstName"
+                            value={formData.firstName}
+                            onChange={handleInputChange}
+                            className="newhome-form-input"
+                            placeholder="First Name"
+                            required
+                            minLength={3}
+                            maxLength={15}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="newhome-form-group">
+                        <div className="input-with-icon">
+                          <FontAwesomeIcon
+                            icon={faUserCircle}
+                            className="input-icon"
+                          />
+                          <input
+                            type="text"
+                            id="lastName"
+                            name="lastName"
+                            value={formData.lastName}
+                            onChange={handleInputChange}
+                            className="newhome-form-input"
+                            placeholder="Last Name"
+                            required
+                            minLength={1}
+                            maxLength={15}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="newhome-form-group">
+                        <div className="input-with-icon">
+                          <FontAwesomeIcon
+                            icon={faEnvelope}
+                            className="input-icon"
+                          />
+                          <input
+                            type="email"
+                            id="email-reg"
+                            name="email"
+                            value={formData.email}
+                            className="newhome-form-input"
+                            placeholder="Email Address"
+                            disabled
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="newhome-otp-button"
+                        disabled={loading}
+                      >
+                        {loading
+                          ? "Creating Account..."
+                          : "Complete Registration"}
+                      </button>
+                    </form>
+                  )}
+                </div>
+              )}
+
+              <div className="newhome-terms">
+                <p>
+                  By continuing, you agree to our
+                  <Link to="/TermsOfService" target="_blank">
+                    <a className="team"> Terms of Service</a>
+                  </Link>
+                  <span> and</span>
+                  <Link to="/privacyPolicy" target="_blank">
+                    <a className="team"> Privacy Policy</a>
+                  </Link>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {emailOpen && backButtonVisible && (
+            <div className="back-button text-[#1e6091]" onClick={handleBack}>
+              <FaArrowLeft size={22} />
+            </div>
+          )}
+        </div>
+
+        {loadingAnimation && (
+          <div className="loadingAnimation">
+            <Loader />
+          </div>
+        )}
+      </div>
+      <Footer />
+    </>
+  );
+};
+
+export default Login;

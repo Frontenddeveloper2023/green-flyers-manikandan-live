@@ -1,0 +1,123 @@
+.hero-modern-header {
+    position: relative;
+    z-index: 2;
+    background: var(--color-background);
+    height: 150px;
+    display: flex;
+    align-items: center;
+    border-bottom: var(--border-width) solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+.hero-logo-section {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.hero-logo {
+    height: 125px;
+    padding: 8px 0;
+    width: auto;
+    transition: transform var(--transition);
+}
+
+.hero-brand-name {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-extrabold);
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Navigation */
+.hero-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-md);
+}
+
+.hero-auth-buttons {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+.hero-auth-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border: var(--border-width-thick) solid var(--color-primary);
+    border-radius: var(--border-radius-lg);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: all var(--transition);
+    font-size: var(--font-size-base);
+    background: var(--color-surface);
+    color: var(--color-primary);
+}
+
+.hero-auth-btn.primary {
+    background: var(--color-surface);
+    /* color: var(--color-primary);
+    border: 2px solid var(--color-primary); */
+    color: #1e6091;
+    border: 2px solid #1e6091;
+}
+
+.hero-auth-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+@media(max-width:374px){
+    .hero-logo{
+        height: 100px;
+    }
+
+    .hero-auth-btn {
+        gap: 5px;
+        padding: 10px ;
+    }
+}
+
+
+@media(max-width:425px){
+    .hero-modern-header{
+        height: 120px;
+    }
+}
+
+@media(max-width:320px) {
+    .hero-modern-header {
+        height: 110px;
+    }
+}
+
+.hero-modern-header {
+    background-position: 100% 46%; /* Desktop */
+}
+
+/* Mobile (max-width 768px) */
+@media (max-width: 768px) {
+    .hero-modern-header {
+        background-position: center center; /* Mobile */
+    }
+}
+
+
+/* CSS-based responsive background image (no JS listener needed) */
+/* Points to PNG for now — switch to .webp after running: npm run convert:images */
+.header-bg-responsive {
+    background-image: url('/header-bg3.webp');
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+/* Mobile: use smaller image for faster load */
+@media (max-width: 600px) {
+    .header-bg-responsive {
+        background-image: url('/5.webp');
+    }
+}
