@@ -364,7 +364,7 @@ const Contact = ({ cta, formContent, loading }) => {
                     value={form.message}
                     onChange={handleChange}
                     required
-                    placeholder="Add details of your Organisation and Website URL"
+                    placeholder="Add details of your Org and Trips as applicable"
                   />
                 </div>
 

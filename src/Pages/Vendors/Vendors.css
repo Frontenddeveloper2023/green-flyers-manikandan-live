@@ -153,35 +153,36 @@
   gap: 24px;
 }
 
-/* Vendor Card */
+/* Vendor Card - Centered layout with light green background & step-card hover */
 .vendor-card {
-  background: #ffffff;
+  background: var(--color-background, #f8fdf8);
   border-radius: 20px;
-  padding: 26px 20px;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 28px 22px 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  position: relative;
-  border: 1px solid #e5e7eb;
   height: 100%;
   box-sizing: border-box;
   user-select: none;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-
+  position: relative;
 }
 
 .vendor-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 35px -8px rgba(46, 125, 50, 0.16), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
-  border-color: #22c55e;
+  transform: translateY(-10px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
 }
 
-/* Circular Logo Container */
+/* Centered Circular Logo Container */
 .vendor-logo-container {
-  width: 72px;
-  height: 72px;
+  width: 72px !important;
+  height: 72px !important;
+  min-width: 72px;
+  min-height: 72px;
+  max-width: 72px;
+  max-height: 72px;
   border-radius: 50%;
   overflow: hidden;
   background: #ffffff;
@@ -190,28 +191,29 @@
   justify-content: center;
   border: 1px solid #e5e7eb;
   margin: 0 auto 16px auto;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .vendor-logo-link {
-  cursor: pointer;
   text-decoration: none;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.25s ease,
-              box-shadow 0.25s ease;
+  cursor: pointer;
+  transition: transform 0.2s ease;
 }
 
 .vendor-logo-link:hover {
-  transform: scale(1.08);
-  border-color: #22c55e;
-  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.25);
+  transform: scale(1.06);
 }
 
 .vendor-logo-img {
   width: 100%;
   height: 100%;
+  max-width: 58px;
+  max-height: 58px;
   object-fit: contain;
-  padding: 8px;
+  padding: 4px;
+  box-sizing: border-box;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -229,11 +231,12 @@
 
 /* Card Body (Centered) */
 .vendor-card-body {
-  flex-grow: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
+  text-align: center;
+  flex-grow: 1;
 }
 
 .vendor-card-title {
@@ -243,28 +246,32 @@
   margin: 0 0 6px 0;
   line-height: 1.3;
   text-align: center;
+  transition: color 0.25s ease;
 }
 
 .vendor-title-link {
-  color: inherit;
+  color: #111827;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: color 0.25s ease;
 }
 
-.vendor-title-link:hover {
+.vendor-title-link:hover,
+.vendor-card:hover .vendor-card-title,
+.vendor-card:hover .vendor-title-link {
   color: var(--color-primary, #2e7d32);
 }
 
 .vendor-location {
   font-size: 0.95rem;
-  color: #374151;
-  margin-bottom: 8px;
+  color: #1e293b;
+  margin-bottom: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   font-weight: 600;
+  text-align: center;
 }
 
 .vendor-location-icon {
@@ -273,36 +280,40 @@
 }
 
 .vendor-location-line {
-  width: 24px;
-  height: 2.5px;
+  width: 28px;
+  height: 3px;
   background-color: #22c55e;
   border-radius: 4px;
-  margin: 4px auto 14px auto;
+  margin: 6px auto 14px auto;
 }
 
 .vendor-card-description {
-  color: rgba(0, 0, 0, 0.65);
+  color: #4b5563;
   line-height: 1.6;
-  font-size: 0.95rem;
+  font-size: 0.93rem;
   margin-bottom: 16px;
-  text-align: left;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Project Types Section */
 .vendor-projects-section {
-  margin-top: 0;
+  margin-top: auto;
   padding-top: 14px;
-  border-top: 1px dashed #e5e7eb;
+  border-top: 1px dashed #e2e8f0;
   width: 100%;
   text-align: left;
-  flex-grow: 1;
   display: flex;
   flex-direction: column;
   background: transparent;
+  margin-bottom: 8px;
 }
 
 .vendor-projects-label {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: #9ca3af;
   text-transform: uppercase;
@@ -318,13 +329,32 @@
 }
 
 .vendor-project-tag {
-  background-color: #f0fdf4;
+  background-color: #ffffff;
   color: var(--color-primary, #2e7d32);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 6px;
-  border: 1px solid #dcfce7;
+  border: 1px solid var(--color-border, #c8e6c9);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+/* Card Footer - Proportional progress bar exactly like HowItWorks */
+.vendor-card .card-footer,
+.step-card .card-footer {
+  margin-top: auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 4px;
+}
+
+.vendor-card .progress-bar,
+.step-card .progress-bar {
+  height: 6px;
+  border-radius: 3px;
+  transition: width 0.3s ease;
 }
 
 /* Responsive Grid Rules */
@@ -351,11 +381,15 @@
   }
 
   .vendor-card {
-    padding: 18px 14px;
+    padding: 22px 18px;
+  }
+
+  .vendor-step-number {
+    font-size: 2rem;
   }
 
   .vendor-card-title {
-    font-size: 1.05rem;
+    font-size: 1.15rem;
   }
 
   .vendor-location {
@@ -383,13 +417,17 @@
   }
 
   .vendor-card {
-    padding: 16px 10px;
+    padding: 18px 14px;
   }
 
   .vendor-logo-container {
-    width: 58px;
-    height: 58px;
-    margin-bottom: 10px;
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px;
+    min-height: 56px;
+    max-width: 56px;
+    max-height: 56px;
+    margin: 0 auto 12px auto;
   }
 
   .vendor-card-title {

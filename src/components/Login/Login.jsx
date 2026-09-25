@@ -216,11 +216,11 @@ const Login = () => {
       }
 
       // 🔥 NEW USER
-      // if (verifyResponse.data.is_new_user) {
-      //     setNewUser(true);
-      //     setLoading(false);
-      //     return;
-      // }
+      if (verifyResponse.data.is_new_user) {
+          setNewUser(true);
+          setLoading(false);
+          return;
+      }
 
       // 🔥 EXISTING USER
       showToast.success("OTP verified successfully 🎉");

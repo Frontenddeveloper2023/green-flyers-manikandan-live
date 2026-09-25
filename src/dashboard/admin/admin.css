@@ -4581,3 +4581,189 @@
     justify-content: center;
   }
 }
+
+/* Admin Users Section Header & Global Signup Toggle */
+.admin-users-section-header {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.admin-signup-toggle-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: #ffffff;
+  padding: 8px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--gray-200, #e5e7eb);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+
+.admin-signup-toggle-card:hover {
+  border-color: var(--gray-300, #d1d5db);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.admin-signup-toggle-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--gray-50, #f9fafb);
+}
+
+.admin-signup-icon-active {
+  color: #10b981;
+}
+
+.admin-signup-icon-inactive {
+  color: #9ca3af;
+}
+
+.admin-signup-toggle-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-signup-toggle-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-800, #1f2937);
+  letter-spacing: -0.01em;
+}
+
+.admin-signup-toggle-status {
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 1px;
+  letter-spacing: 0.01em;
+}
+
+.admin-signup-toggle-status.active {
+  color: #10b981;
+}
+
+.admin-signup-toggle-status.inactive {
+  color: #d97706;
+}
+
+.admin-signup-toggle-spinner {
+  color: #10b981;
+  animation: spin 0.8s linear infinite;
+}
+
+.admin-toggle-switch input:disabled + .admin-slider {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Admin Login Background Management */
+.admin-bg-preview-card {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--gray-200, #e5e7eb);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  padding: 24px;
+}
+
+.admin-bg-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-bg-preview-frame {
+  position: relative;
+  width: 100%;
+  max-height: 440px;
+  min-height: 240px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0f172a;
+  border: 1px solid #e2e8f0;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-bg-preview-frame img {
+  width: 100%;
+  max-height: 440px;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-bg-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+}
+
+.admin-bg-badge-current {
+  background: rgba(16, 185, 129, 0.9);
+  color: #ffffff;
+}
+
+.admin-bg-badge-unsaved {
+  background: rgba(245, 158, 11, 0.95);
+  color: #ffffff;
+}
+
+.admin-bg-info-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 18px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  z-index: 2;
+}
+
+.admin-bg-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  border-radius: 14px;
+  color: #64748b;
+  text-align: center;
+}
+
+.admin-bg-action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #f1f5f9;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+

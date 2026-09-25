@@ -15,6 +15,7 @@ import {
   ArrowRight,
   Plus,
   Edit,
+  Globe,
 } from "lucide-react";
 import Userltineray from "./UserItineray";
 import Swal from "sweetalert2";
@@ -26,6 +27,7 @@ import {
   addUser,
   itinarerayList,
   updateUser,
+  toggleSignupSetting,
 } from "../../api/adminService";
 import { timeAgo } from "../../timeAgo";
 
@@ -62,6 +64,13 @@ const AdminUsers = () => {
     userEmail: "",
   });
 
+  // Global Signup Setting: 1 = Allow Global User, 0 = Admin Added User
+  const [allowGlobalSignup, setAllowGlobalSignup] = useState(() => {
+    const saved = localStorage.getItem("allow_global_signup");
+    return saved !== null ? Number(saved) : 1;
+  });
+  const [toggleLoading, setToggleLoading] = useState(false);
+
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
@@ -81,6 +90,22 @@ const AdminUsers = () => {
     if (!isBackground) setLoading(true);
     try {
       const response = await listOfUser();
+
+      // Check if backend returned allow_global_signup in users response
+      const resData = response?.data;
+      if (resData?.allow_global_signup !== undefined) {
+        const val = Number(resData.allow_global_signup);
+        setAllowGlobalSignup(val);
+        localStorage.setItem("allow_global_signup", String(val));
+      } else if (resData?.settings?.allow_global_signup !== undefined) {
+        const val = Number(resData.settings.allow_global_signup);
+        setAllowGlobalSignup(val);
+        localStorage.setItem("allow_global_signup", String(val));
+      } else if (resData?.data?.allow_global_signup !== undefined) {
+        const val = Number(resData.data.allow_global_signup);
+        setAllowGlobalSignup(val);
+        localStorage.setItem("allow_global_signup", String(val));
+      }
 
       // ✅ extract users array
       const users = response?.data?.users || [];
@@ -109,6 +134,10 @@ const AdminUsers = () => {
           treesPlanted: u.treeCredit || 0,
           itineraries: u.itineraries || [],
           lastActive: u.lastActive || "—",
+          allowGlobalSignup:
+            u.allow_global_signup !== undefined
+              ? Number(u.allow_global_signup)
+              : undefined,
         };
       });
 
@@ -287,6 +316,49 @@ const AdminUsers = () => {
     }
   };
 
+  // Toggle Global Signup Setting (1 = allow global user, 0 = admin added user)
+  const handleToggleGlobalSignup = async () => {
+    if (toggleLoading) return;
+    const nextValue = allowGlobalSignup === 1 ? 0 : 1;
+    setToggleLoading(true);
+
+    try {
+      const response = await toggleSignupSetting({
+        allow_global_signup: nextValue,
+      });
+
+      if (response?.data?.status === true || response?.status === 200) {
+        const updatedVal =
+          response?.data?.allow_global_signup !== undefined
+            ? Number(response.data.allow_global_signup)
+            : response?.data?.data?.allow_global_signup !== undefined
+            ? Number(response.data.data.allow_global_signup)
+            : nextValue;
+
+        setAllowGlobalSignup(updatedVal);
+        localStorage.setItem("allow_global_signup", String(updatedVal));
+
+        const msg =
+          response?.data?.message ||
+          (updatedVal === 1
+            ? "Global signup enabled (Allow Global User)"
+            : "Global signup disabled (Existing User Only)");
+        showToast.success(msg);
+      } else {
+        showToast.error(
+          response?.data?.message || "Failed to update signup setting"
+        );
+      }
+    } catch (error) {
+      console.error("Toggle signup failed:", error);
+      showToast.error(
+        error?.response?.data?.message || "Failed to toggle global signup setting"
+      );
+    } finally {
+      setToggleLoading(false);
+    }
+  };
+
   // Email modal functions remain same...
   const handleSendEmail = (user) => {
     setSelectedUser(user);
@@ -456,8 +528,56 @@ const AdminUsers = () => {
       </div>
 
       {!showUserItineray && (
-        <div className="admin-section-header">
-          {/* <h2>User Management</h2> */}
+        <div className="admin-section-header admin-users-section-header">
+          {/* Allow Global Signup Toggle Option */}
+          <div className="admin-signup-toggle-card">
+            <div className="admin-signup-toggle-icon-wrap">
+              <Globe
+                size={18}
+                className={
+                  allowGlobalSignup === 1
+                    ? "admin-signup-icon-active"
+                    : "admin-signup-icon-inactive"
+                }
+              />
+            </div>
+            <div className="admin-signup-toggle-info">
+              <span className="admin-signup-toggle-title">
+                Allow Global Signup
+              </span>
+              <span
+                className={`admin-signup-toggle-status ${
+                  allowGlobalSignup === 1 ? "active" : "inactive"
+                }`}
+              >
+                {allowGlobalSignup === 1
+                  ? "Allow Global User"
+                  : "Existing User Only"}
+              </span>
+            </div>
+
+            <label
+              className="admin-toggle-switch"
+              title={
+                allowGlobalSignup === 1
+                  ? "Currently: Allow Global User (1) - Click to change to Existing User Only (0)"
+                  : "Currently: Existing User Only (0) - Click to change to Allow Global User (1)"
+              }
+            >
+              <input
+                type="checkbox"
+                checked={allowGlobalSignup === 1}
+                disabled={toggleLoading}
+                onChange={handleToggleGlobalSignup}
+              />
+              <span className="admin-slider"></span>
+            </label>
+
+            {toggleLoading && (
+              <Loader size={16} className="admin-signup-toggle-spinner" />
+            )}
+          </div>
+
           <div className="admin-action-buttons">
             <button
               className="admin-btn-primary"
@@ -557,6 +677,24 @@ const AdminUsers = () => {
                           <div className="user-info">
                             <div className="flex items-center gap-1">
                               <User size={14} /> {user.name}
+                              {user.allowGlobalSignup !== undefined && (
+                                <span
+                                  className={`text-[10px] px-1.5 py-0.5 rounded font-medium ml-1.5 ${
+                                    user.allowGlobalSignup === 1
+                                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                      : "bg-amber-50 text-amber-700 border border-amber-200"
+                                  }`}
+                                  title={
+                                    user.allowGlobalSignup === 1
+                                      ? "Global User (1)"
+                                      : "Admin Added User (0)"
+                                  }
+                                >
+                                  {user.allowGlobalSignup === 1
+                                    ? "Global"
+                                    : "Admin Added"}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </td>

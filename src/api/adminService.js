@@ -426,3 +426,13 @@ export const updateSTMP = (data) => {
 export const getDeletedItineraryDetails = () => {
     return api.get("/itineraries/deleted/details");
 };
+
+// Toggle Global Signup Setting (allow_global_signup: 1 = allow global user, 0 = admin added user)
+export const toggleSignupSetting = (data) => {
+    return api.post("/admin/settings/toggle-signup", data);
+};
+
+// Get Global Signup Setting
+export const getSignupSetting = () => {
+    return api.get("/admin/settings/toggle-signup");
+};

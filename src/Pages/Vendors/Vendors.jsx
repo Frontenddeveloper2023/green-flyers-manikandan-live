@@ -203,22 +203,20 @@ const Vendors = ({ vendors = [], vendorContent, loading }) => {
                                         }}
                                     >
                                         <div className="vendor-card">
-                                            <div className="vendor-card-header">
-                                                <Skeleton circle width={60} height={60} />
-                                                <Skeleton width={80} height={25} />
+                                            <div className="vendor-logo-container" style={{ border: 'none', boxShadow: 'none' }}>
+                                                <Skeleton circle width={72} height={72} />
                                             </div>
                                             <div className="vendor-card-body">
-                                                <Skeleton count={1} height={28} style={{ marginBottom: 10 }} />
-                                                <Skeleton count={1} height={18} style={{ marginBottom: 15 }} />
-                                                <Skeleton count={3} style={{ marginBottom: 5 }} />
+                                                <Skeleton count={1} height={26} style={{ width: '70%', margin: '0 auto 10px auto' }} />
+                                                <Skeleton count={1} height={18} style={{ width: '50%', margin: '0 auto 12px auto' }} />
+                                                <Skeleton count={3} style={{ marginBottom: 6 }} />
                                             </div>
                                             <div className="vendor-projects-section">
-                                                <Skeleton width={100} height={15} style={{ marginBottom: 10 }} />
+                                                <Skeleton width={80} height={14} style={{ marginBottom: 8 }} />
                                                 <div style={{ display: 'flex', gap: '8px' }}>
-                                                    <Skeleton width={80} height={24} />
+                                                    <Skeleton width={70} height={22} />
                                                 </div>
                                             </div>
-                                            <Skeleton height={45} style={{ borderRadius: '12px' }} />
                                         </div>
                                     </div>
                                 ))
@@ -277,7 +275,7 @@ const Vendors = ({ vendors = [], vendorContent, loading }) => {
                                                             vendor.name
                                                         )}
                                                     </h3>
-                                                     <div className="vendor-location">
+                                                    <div className="vendor-location">
                                                         <MapPin size={16} color="#22c55e" className="vendor-location-icon" />
                                                         <span>
                                                             {formatVendorLocation(vendor.state, vendor.country)}
