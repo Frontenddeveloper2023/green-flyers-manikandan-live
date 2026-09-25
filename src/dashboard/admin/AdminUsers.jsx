@@ -551,8 +551,8 @@ const AdminUsers = () => {
                 }`}
               >
                 {allowGlobalSignup === 1
-                  ? "Allow Global User"
-                  : "Existing User Only"}
+                  ? "Allow Global Users"
+                  : "Existing Users Only"}
               </span>
             </div>
 
@@ -560,8 +560,8 @@ const AdminUsers = () => {
               className="admin-toggle-switch"
               title={
                 allowGlobalSignup === 1
-                  ? "Currently: Allow Global User (1) - Click to change to Existing User Only (0)"
-                  : "Currently: Existing User Only (0) - Click to change to Allow Global User (1)"
+                  ? "Currently: Allow Global Users - Click to change to Existing Users Only"
+                  : "Currently: Existing Users Only - Click to change to Allow Global Users"
               }
             >
               <input
