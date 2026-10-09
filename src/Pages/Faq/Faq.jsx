@@ -7,9 +7,9 @@ import DynamicIcon from "../../components/DynamicIcon";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
-const Faq = ({ faqData = [], visual, loading }) => {
+const Faq = ({ faqData = [], visual, title, description, loading }) => {
   const [activeIndex, setActiveIndex] = useState(null);
-  // const [faqData, setFaqData] = useState([]); // Removed
+    // const [faqData, setFaqData] = useState([]); // Removed
   // const [visual, setVisual] = useState(null); // Removed
 
   // useEffect(() => {
@@ -41,6 +41,11 @@ const Faq = ({ faqData = [], visual, loading }) => {
   //   }
   // };
 
+  const faqHeaderTitle = title || "Frequently Asked Questions";
+  const faqHeaderDescription =
+    description ||
+    "Get answers to common questions about carbon offsetting and sustainable travel";
+
   const toggleAccordion = (index) => {
     setActiveIndex(activeIndex === index ? null : index);
   };
@@ -61,15 +66,12 @@ const Faq = ({ faqData = [], visual, loading }) => {
           {loading ? (
             <Skeleton width={300} height={40} />
           ) : (
-            <h2 className="section-title">Frequently Asked Questions</h2>
+            <h2 className="section-title">{faqHeaderTitle}</h2>
           )}
           {loading ? (
             <Skeleton count={1} width={500} />
           ) : (
-            <p className="section-subtitle">
-              Get answers to common questions about carbon offsetting and
-              sustainable travel
-            </p>
+            <p className="section-subtitle">{faqHeaderDescription}</p>
           )}
         </div>
 

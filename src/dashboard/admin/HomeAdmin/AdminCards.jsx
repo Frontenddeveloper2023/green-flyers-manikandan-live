@@ -21,6 +21,8 @@ import {
   getCard,
   updateCard,
   deleteCard,
+  getLandingContent,
+  updateCardContent,
 } from "../../../api/manageHome";
 
 // Render icon dynamically
@@ -37,10 +39,59 @@ const AdminCards = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [sectionTitle, setSectionTitle] = useState("");
+  const [savingTitle, setSavingTitle] = useState(false);
 
   useEffect(() => {
     fetchCards();
+    fetchSectionTitle();
   }, []);
+
+  const fetchSectionTitle = async () => {
+    try {
+      const res = await getLandingContent();
+      const cardContent = res.data?.cardContent;
+      if (cardContent?.title) {
+        setSectionTitle(cardContent.title);
+      } else {
+        setSectionTitle("Reimagining Voluntary Travel Offsets using Gamification");
+      }
+    } catch {
+      setSectionTitle("Reimagining Voluntary Travel Offsets using Gamification");
+    }
+  };
+
+  const saveSectionTitle = async () => {
+    if (!sectionTitle.trim()) {
+      showToast.error("Title cannot be empty");
+      return;
+    }
+
+    try {
+      setSavingTitle(true);
+      const payload = {
+        title: sectionTitle.trim(),
+      };
+
+      await updateCardContent(payload);
+
+      // Immediately update localStorage cache so landing page reflects change without delay
+      try {
+        const cached = localStorage.getItem("landing_content_cache");
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          parsed.cardTitle = sectionTitle.trim();
+          localStorage.setItem("landing_content_cache", JSON.stringify(parsed));
+        }
+      } catch {}
+
+      showToast.success("Card Section Title saved successfully!");
+    } catch (err) {
+      console.error(err);
+      showToast.error("Failed to save Card Section Title");
+    } finally {
+      setSavingTitle(false);
+    }
+  };
 
   const fetchCards = async () => {
     try {
@@ -49,6 +100,8 @@ const AdminCards = () => {
 
       const normalized = res.data.data.map((card) => ({
         ...card,
+        description: card.description || card.subtitle || "",
+        subtitle: card.description || card.subtitle || "",
         isActive:
           card.isActive === true ||
           card.isActive === 1 ||
@@ -69,6 +122,7 @@ const AdminCards = () => {
     const newCard = {
       id: Date.now(),
       title: "",
+      description: "",
       subtitle: "",
       image: "",
       gradient:
@@ -140,9 +194,11 @@ const AdminCards = () => {
 
     try {
       setLoading(true);
+      const cardDesc = editedCard.description || editedCard.subtitle || "";
       const formData = new FormData();
       formData.append("title", editedCard.title);
-      formData.append("subtitle", editedCard.subtitle);
+      formData.append("description", cardDesc);
+      formData.append("subtitle", cardDesc);
       formData.append("icon", editedCard.icon);
       formData.append("gradient", editedCard.gradient);
       formData.append("order", editedCard.order || cards.length + 1);
@@ -280,6 +336,39 @@ const AdminCards = () => {
         </div>
       </div>
 
+      {/* Edit Section Title */}
+      <div className="admin-table-container mb-4 p-4">
+        <h2 className="text-base font-semibold mb-3 text-[#1e6091]">
+          Edit Card Section Title
+        </h2>
+        <div className="flex flex-col sm:flex-row gap-3 items-end">
+          <div className="admin-form-group flex-1 w-full mb-0">
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              Section Title (Displayed on landing page)
+            </label>
+            <input
+              type="text"
+              value={sectionTitle}
+              onChange={(e) => setSectionTitle(e.target.value)}
+              placeholder="e.g. Reimagining Voluntary Travel Offsets using Gamification"
+              className="admin-input w-full"
+            />
+          </div>
+          <button
+            className="admin-btn-primary whitespace-nowrap min-w-[130px]"
+            onClick={saveSectionTitle}
+            disabled={savingTitle}
+          >
+            {savingTitle ? (
+              <Loader size={16} className="dashboard-btn-spinner" />
+            ) : (
+              <FontAwesomeIcon icon={faSave} />
+            )}
+            Save Title
+          </button>
+        </div>
+      </div>
+
       <div className="admin-section-header">
         <button className="admin-btn-primary" onClick={addNewCard}>
           <FontAwesomeIcon icon={faPlus} /> Add New Card
@@ -349,7 +438,7 @@ const AdminCards = () => {
 
                     <td className="admin-table-col-description">
                       <div className="admin-vendor-description">
-                        {truncateDescription(card.subtitle)}
+                        {truncateDescription(card.description || card.subtitle || "")}
                       </div>
                     </td>
 
@@ -450,10 +539,11 @@ const AdminCards = () => {
               <div className="admin-form-group">
                 <label>Description</label>
                 <textarea
-                  value={editedCard?.subtitle}
+                  value={editedCard?.description ?? editedCard?.subtitle ?? ""}
                   onChange={(e) =>
                     setEditedCard({
                       ...editedCard,
+                      description: e.target.value,
                       subtitle: e.target.value,
                     })
                   }

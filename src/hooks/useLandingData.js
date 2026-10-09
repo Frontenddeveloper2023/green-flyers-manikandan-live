@@ -29,6 +29,8 @@ const processRawData = (rawData) => {
                 .filter(slide => slide.isActive === true || slide.isActive === "true")
                 .sort(sortOrder)
             : [],
+        cardTitle: rawData.cardContent?.title || rawData.cardTitle || rawData.cardsTitle || null,
+        cardContent: rawData.cardContent || null,
         cards: Array.isArray(rawData.cards) ? rawData.cards.sort(sortOrder) : [],
         callToAction1: rawData.cta1 || null,
         callToAction2: rawData.cta2 || null,
@@ -37,6 +39,11 @@ const processRawData = (rawData) => {
                 .filter(item => item.isActive === true || item.isActive === "true")
                 .sort(sortOrder)
             : [],
+        faqTitle: (Array.isArray(rawData.faqContent) ? rawData.faqContent[0]?.title : rawData.faqContent?.title) || null,
+        faqDescription: (Array.isArray(rawData.faqContent)
+            ? (rawData.faqContent[0]?.description ?? rawData.faqContent[0]?.subtitle)
+            : (rawData.faqContent?.description ?? rawData.faqContent?.subtitle)) || null,
+        faqContent: Array.isArray(rawData.faqContent) ? rawData.faqContent[0] : (rawData.faqContent || null),
         faqVisual: rawData.visualSection || null,
         floatingCards: Array.isArray(rawData.visualSection?.floating_cards)
             ? rawData.visualSection.floating_cards

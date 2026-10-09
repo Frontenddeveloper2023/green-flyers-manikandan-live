@@ -19,6 +19,8 @@ import {
   createFAQ,
   updateFAQ,
   deleteFAQ,
+  getLandingContent,
+  updateFaqContent,
 } from "../../../api/manageHome";
 
 const AdminFaq = () => {
@@ -35,9 +37,79 @@ const AdminFaq = () => {
     answer: "",
   });
 
+  const [sectionTitle, setSectionTitle] = useState("");
+  const [sectionDescription, setSectionDescription] = useState("");
+  const [savingHeader, setSavingHeader] = useState(false);
+
   useEffect(() => {
     fetchFaqs();
+    fetchFaqHeader();
   }, []);
+
+  const fetchFaqHeader = async () => {
+    try {
+      const res = await getLandingContent();
+      const faqContent = Array.isArray(res.data?.faqContent)
+        ? res.data?.faqContent[0]
+        : res.data?.faqContent;
+
+      if (faqContent?.title) {
+        setSectionTitle(faqContent.title);
+      } else {
+        setSectionTitle("Frequently Asked Questions");
+      }
+
+      const desc = faqContent?.description ?? faqContent?.subtitle;
+      if (desc !== undefined && desc !== null && desc !== "") {
+        setSectionDescription(desc);
+      } else {
+        setSectionDescription(
+          "Get answers to common questions about carbon offsetting and sustainable travel",
+        );
+      }
+    } catch {
+      setSectionTitle("Frequently Asked Questions");
+      setSectionDescription(
+        "Get answers to common questions about carbon offsetting and sustainable travel",
+      );
+    }
+  };
+
+  const saveFaqHeader = async () => {
+    if (!sectionTitle.trim()) {
+      showToast.error("Title cannot be empty");
+      return;
+    }
+
+    try {
+      setSavingHeader(true);
+      const payload = {
+        title: sectionTitle.trim(),
+        description: sectionDescription.trim(),
+      };
+
+      await updateFaqContent(payload);
+
+      // Immediately update localStorage cache so landing page reflects change without delay
+      try {
+        const cached = localStorage.getItem("landing_content_cache");
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          parsed.faqTitle = sectionTitle.trim();
+          parsed.faqDescription = sectionDescription.trim();
+          localStorage.setItem("landing_content_cache", JSON.stringify(parsed));
+        }
+      } catch {}
+
+      showToast.success("FAQ Title & Description saved successfully!");
+      fetchFaqHeader();
+    } catch (err) {
+      console.error(err);
+      showToast.error("Failed to save FAQ Title & Description");
+    } finally {
+      setSavingHeader(false);
+    }
+  };
 
   const fetchFaqs = async () => {
     try {
@@ -221,6 +293,53 @@ const AdminFaq = () => {
           <span>Dashboard</span>
           <ArrowRight size={15} />
           <span>Manage FAQ</span>
+        </div>
+      </div>
+
+      {/* Edit FAQ Title & Description */}
+      <div className="admin-table-container mb-4 p-4">
+        <h2 className="text-base font-semibold mb-3 text-[#1e6091]">
+          Edit FAQ Title & Description
+        </h2>
+        <div className="flex flex-col gap-3">
+          <div className="admin-form-group mb-0">
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              Title
+            </label>
+            <input
+              type="text"
+              value={sectionTitle}
+              onChange={(e) => setSectionTitle(e.target.value)}
+              placeholder="e.g. Frequently Asked Questions"
+              className="admin-input w-full"
+            />
+          </div>
+          <div className="admin-form-group mb-0">
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              Description
+            </label>
+            <textarea
+              value={sectionDescription}
+              onChange={(e) => setSectionDescription(e.target.value)}
+              placeholder="e.g. Get answers to common questions about carbon offsetting and sustainable travel"
+              className="admin-input w-full"
+              rows="3"
+            />
+          </div>
+          <div className="flex justify-end">
+            <button
+              className="admin-btn-primary whitespace-nowrap min-w-[150px]"
+              onClick={saveFaqHeader}
+              disabled={savingHeader}
+            >
+              {savingHeader ? (
+                <Loader size={16} className="dashboard-btn-spinner" />
+              ) : (
+                <FontAwesomeIcon icon={faSave} />
+              )}
+              Save Title & Description
+            </button>
+          </div>
         </div>
       </div>
 

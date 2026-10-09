@@ -22,6 +22,7 @@ const Home = () => {
       <Suspense fallback={<div style={{ minHeight: '400px' }} />}>
         <HowItWorks
           steps={data?.cards || []}
+          title={data?.cardTitle}
           cta={data?.callToAction1}
           loading={loading}
         />
@@ -39,6 +40,8 @@ const Home = () => {
         <Faq
           faqData={data?.faq || []}
           visual={data?.faqVisual}
+          title={data?.faqTitle}
+          description={data?.faqDescription}
           loading={loading}
         />
       </Suspense>

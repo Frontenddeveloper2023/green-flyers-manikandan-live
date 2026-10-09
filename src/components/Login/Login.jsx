@@ -57,6 +57,18 @@ const Login = () => {
 
   const [backButtonVisible, setBackButtonVisible] = useState(false);
 
+  // Reset back to email input and clear old email
+  const resetToEmailInput = () => {
+    setIsOtpSent(false);
+    setEmailOpen(true);
+    setFormData({ email: "", firstName: "", lastName: "" });
+    setOtp(["", "", "", "", "", ""]);
+    setCountdown(0);
+    setResendCount(0);
+    setBackButtonVisible(true);
+    setError("");
+  };
+
   // Timer for resend countdown
   useEffect(() => {
     let timer;
@@ -81,17 +93,29 @@ const Login = () => {
     setError("");
   };
 
-  // OTP input logic: allow only digits, auto-focus next, handle backspace
+  // OTP input logic: allow only digits, auto-focus next, handle backspace, allow direct overwriting
   const handleOtpChange = (index, value) => {
-    if (value === "" || /^[0-9]$/.test(value)) {
+    if (value === "") {
       const next = [...otp];
-      next[index] = value;
+      next[index] = "";
       setOtp(next);
       setError("");
+      return;
+    }
 
-      if (value !== "" && index < 5) {
-        otpInputsRef.current[index + 1]?.focus();
-      }
+    // Extract only digits
+    const digitsOnly = value.replace(/\D/g, "");
+    if (!digitsOnly) return;
+
+    // Take the last typed digit to easily overwrite existing numbers
+    const lastDigit = digitsOnly.slice(-1);
+    const next = [...otp];
+    next[index] = lastDigit;
+    setOtp(next);
+    setError("");
+
+    if (index < 5) {
+      otpInputsRef.current[index + 1]?.focus();
     }
   };
 
@@ -109,10 +133,12 @@ const Login = () => {
   };
 
   const sendOtp = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     setError("");
 
-    if (!formData.email) {
+    const normalizedEmail = (formData.email || "").trim().toLowerCase();
+
+    if (!normalizedEmail) {
       setError("Please enter your email address");
       return;
     }
@@ -120,10 +146,8 @@ const Login = () => {
     setLoading(true);
 
     try {
-      // const generatedOtp = generateAndStoreOtp();
-
       const payload = {
-        email: formData.email,
+        email: normalizedEmail,
       };
 
       // await bootstrapCSRF(); // Handled in App.js
@@ -134,8 +158,11 @@ const Login = () => {
         setIsOtpSent(true);
         setNewUser(false);
         setOtp(["", "", "", "", "", ""]);
-        setCountdown(15); // 15 seconds
+        setCountdown(60); // 60 seconds
         setResendCount(0);
+        setTimeout(() => {
+          otpInputsRef.current[0]?.focus();
+        }, 100);
       } else {
         setError(response.data.message || "Failed to send OTP");
       }
@@ -164,8 +191,9 @@ const Login = () => {
     setLoading(true);
 
     try {
+      const normalizedEmail = (formData.email || "").trim().toLowerCase();
       const payload = {
-        email: formData.email,
+        email: normalizedEmail,
       };
 
       const response = await sendOTP(payload);
@@ -173,8 +201,11 @@ const Login = () => {
       if (response.data.status) {
         showToast.success("OTP resent successfully");
         setOtp(["", "", "", "", "", ""]);
-        setCountdown(15); // 15 seconds
+        setCountdown(60); // 60 seconds
         setResendCount((prev) => prev + 1); // ✅ increment count
+        setTimeout(() => {
+          otpInputsRef.current[0]?.focus();
+        }, 100);
       } else {
         setError(response.data.message || "Failed to resend OTP");
       }
@@ -195,6 +226,7 @@ const Login = () => {
     setLoading(true);
 
     const enteredOtp = otp.join("");
+    const normalizedEmail = (formData.email || "").trim().toLowerCase();
 
     // 1️⃣ OTP validation
     if (enteredOtp.length !== 6) {
@@ -205,12 +237,16 @@ const Login = () => {
 
     try {
       // 2️⃣ Verify OTP with backend
-      const verifyPayload = { email: formData.email, otp: enteredOtp };
+      const verifyPayload = { email: normalizedEmail, otp: enteredOtp };
 
       const verifyResponse = await veriflyOTP(verifyPayload);
 
       if (!verifyResponse.data.status) {
-        setError("OTP verification failed");
+        setError(verifyResponse.data.message || "OTP verification failed. Please try again.");
+        setOtp(["", "", "", "", "", ""]);
+        setTimeout(() => {
+          otpInputsRef.current[0]?.focus();
+        }, 50);
         setLoading(false);
         return;
       }
@@ -247,6 +283,10 @@ const Login = () => {
         error.response?.data?.message ||
         "Something went wrong. Please try again.",
       );
+      setOtp(["", "", "", "", "", ""]);
+      setTimeout(() => {
+        otpInputsRef.current[0]?.focus();
+      }, 50);
       setLoading(false);
     }
   };
@@ -288,9 +328,10 @@ const Login = () => {
     setLoading(true);
 
     try {
+      const normalizedEmail = (formData.email || "").trim().toLowerCase();
       const payload = {
         userName: `${firstName} ${lastName}`,
-        email: formData.email,
+        email: normalizedEmail,
       };
 
       const response = await registerUser(payload);
@@ -399,6 +440,11 @@ const Login = () => {
   });
 
   const handleBack = () => {
+    if (isOtpSent) {
+      // ✅ Back from OTP returns to email input and clears old email
+      resetToEmailInput();
+      return;
+    }
     setEmailOpen(false); // hide email form
     setIsOtpSent(false); // reset OTP state
     setNewUser(false); // reset new user registration
@@ -512,13 +558,14 @@ const Login = () => {
                               ref={(el) => (otpInputsRef.current[index] = el)}
                               type="text"
                               inputMode="numeric"
-                              maxLength="1"
+                              maxLength="2"
                               value={digit}
+                              onFocus={(e) => e.target.select()}
                               onChange={(e) =>
                                 handleOtpChange(index, e.target.value)
                               }
                               onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                              onPaste={(e) => handleOtpPaste(e)} // 🔥 Add this line
+                              onPaste={(e) => handleOtpPaste(e)}
                               className="newhome-otp-input"
                               placeholder="•"
                               aria-label={`OTP digit ${index + 1}`}
@@ -539,25 +586,40 @@ const Login = () => {
                         {loading ? "Verifying..." : "Verify & Continue"}
                       </button>
 
-                      <div className="flex justify-center items-center">
-                        {countdown > 0 ? (
-                          <span>
-                            Resend OTP in {countdown}s
-                          </span>
-                        ) : resendCount >= MAX_RESEND_LIMIT ? (
-                          <span className="text-red-500">
-                            Resend limit reached
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            className="newhome-resend-button"
-                            onClick={resendOtp}
-                            disabled={loading}
-                          >
-                            Resend OTP ({MAX_RESEND_LIMIT - resendCount} left)
-                          </button>
-                        )}
+                      <div className="flex flex-col items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={resetToEmailInput}
+                          className="flex items-center gap-2 text-sm font-semibold text-[#1e6091] hover:text-[#1565C0] hover:underline cursor-pointer bg-transparent border-none py-1"
+                        >
+                          <FaArrowLeft size={14} />
+                          <span>Back to Email</span>
+                        </button>
+
+                        <div className="flex justify-center items-center mt-1">
+                          {countdown > 0 ? (
+                            resendCount >= MAX_RESEND_LIMIT ? (
+                              <span className="text-red-500 text-sm">
+                                Resend limit reached ({countdown}s)
+                              </span>
+                            ) : (
+                              <span>Resend OTP in {countdown}s</span>
+                            )
+                          ) : resendCount >= MAX_RESEND_LIMIT ? (
+                            <span className="text-red-500 text-sm">
+                              Resend limit reached
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="newhome-resend-button"
+                              onClick={resendOtp}
+                              disabled={loading}
+                            >
+                              Resend OTP ({MAX_RESEND_LIMIT - resendCount} left)
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </form>
                   ) : (

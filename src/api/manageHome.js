@@ -239,4 +239,23 @@ export const updateVendorContent = (data) => {
     });
 };
 
+// Card Home Content (Title & Description) - Update via Admin
+export const updateCardContent = (data) => {
+    return api.put("/admin/home-manage/card-content", data, {
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+};
+
+// FAQ Home Content (Title & Description) - Update via Admin
+export const updateFaqContent = (data) => {
+    return api.put("/admin/home-manage/faq-content", data, {
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+};
+
+
 

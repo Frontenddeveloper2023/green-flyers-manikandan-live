@@ -5,7 +5,7 @@ import DynamicIcon from "../../components/DynamicIcon";
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 
-const HowItWorks = ({ steps, cta, loading }) => {
+const HowItWorks = ({ steps, title, cta, loading }) => {
   return (
     <section className="how-it-works-section">
       <div className="container">
@@ -14,7 +14,7 @@ const HowItWorks = ({ steps, cta, loading }) => {
             <Skeleton width={400} height={40} />
           ) : (
             <h1 className="section-title">
-              Reimagining Voluntary Travel Offsets using Gamification
+              {title || "Reimagining Voluntary Travel Offsets using Gamification"}
             </h1>
           )}
         </div>
@@ -46,7 +46,7 @@ const HowItWorks = ({ steps, cta, loading }) => {
 
                   <div className="card-body">
                     <h3 className="step-title">{step.title}</h3>
-                    <p className="step-description">{step.subtitle}</p>
+                    <p className="step-description">{step.description || step.subtitle}</p>
                   </div>
 
                   <div className="card-footer">
@@ -81,7 +81,7 @@ const HowItWorks = ({ steps, cta, loading }) => {
                   <h1>{cta.title}</h1>
                   <p>{cta.description}</p>
                 </div>
-                <Link to="/login" className="cta-button-white">
+                <Link to="/login" className="cta-button-white text-decoration-none">
                   Get Started Today
                 </Link>
               </div>
