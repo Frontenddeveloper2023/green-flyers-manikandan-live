@@ -587,14 +587,16 @@ const Login = () => {
                       </button>
 
                       <div className="flex flex-col items-center justify-center gap-2">
-                        <button
-                          type="button"
-                          onClick={resetToEmailInput}
-                          className="flex items-center gap-2 text-sm font-semibold text-[#1e6091] hover:text-[#1565C0] hover:underline cursor-pointer bg-transparent border-none py-1"
-                        >
-                          <FaArrowLeft size={14} />
-                          <span>Back to Email</span>
-                        </button>
+                        {resendCount >= MAX_RESEND_LIMIT && (
+                          <button
+                            type="button"
+                            onClick={resetToEmailInput}
+                            className="flex items-center gap-2 text-sm font-semibold text-[#1e6091] hover:text-[#1565C0] hover:underline cursor-pointer bg-transparent border-none py-1"
+                          >
+                            <FaArrowLeft size={14} />
+                            <span>Back to Login</span>
+                          </button>
+                        )}
 
                         <div className="flex justify-center items-center mt-1">
                           {countdown > 0 ? (
