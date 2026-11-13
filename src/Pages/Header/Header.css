@@ -56,14 +56,31 @@
     font-size: var(--font-size-base);
     background: var(--color-surface);
     color: var(--color-primary);
+    text-decoration: none;
+    white-space: nowrap;
 }
 
 .hero-auth-btn.primary {
     background: var(--color-surface);
-    /* color: var(--color-primary);
-    border: 2px solid var(--color-primary); */
     color: #1e6091;
     border: 2px solid #1e6091;
+    text-decoration: none;
+}
+
+.hero-auth-btn.newsroom-btn {
+    background: #198754;
+    color: #ffffff !important;
+    border: 2px solid #198754;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.hero-auth-btn.newsroom-btn:hover {
+    background: #157347;
+    color: #ffffff !important;
+    border-color: #157347;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(25, 135, 84, 0.25);
 }
 
 .hero-auth-btn:hover {

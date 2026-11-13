@@ -315,11 +315,6 @@ const Userltineray = ({ selectedUser }) => {
   };
 
   const handleOpenAddItinerary = () => {
-    const UsertotalItinarary = itineraries.length;
-    if (UsertotalItinarary >= limiteItineraries) {
-      showToast.warning(`You have reached the maximum Itineraries allowed`);
-      return;
-    }
     setAddingItinerary(true);
   };
 

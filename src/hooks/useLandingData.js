@@ -32,8 +32,44 @@ const processRawData = (rawData) => {
         cardTitle: rawData.cardContent?.title || rawData.cardTitle || rawData.cardsTitle || null,
         cardContent: rawData.cardContent || null,
         cards: Array.isArray(rawData.cards) ? rawData.cards.sort(sortOrder) : [],
-        callToAction1: rawData.cta1 || null,
-        callToAction2: rawData.cta2 || null,
+        callToAction1: rawData.cta1
+            ? {
+                ...rawData.cta1,
+                button_name:
+                    rawData.cta1.button_name ??
+                    rawData.cta1.button_text ??
+                    rawData.cta1.buttonText ??
+                    rawData.cta1.btn_text ??
+                    localStorage.getItem("cta1_button_name") ??
+                    "Get Started Today",
+                button_text:
+                    rawData.cta1.button_name ??
+                    rawData.cta1.button_text ??
+                    rawData.cta1.buttonText ??
+                    rawData.cta1.btn_text ??
+                    localStorage.getItem("cta1_button_name") ??
+                    "Get Started Today",
+            }
+            : null,
+        callToAction2: rawData.cta2
+            ? {
+                ...rawData.cta2,
+                button_name:
+                    rawData.cta2.button_name ??
+                    rawData.cta2.button_text ??
+                    rawData.cta2.buttonText ??
+                    rawData.cta2.btn_text ??
+                    localStorage.getItem("cta2_button_name") ??
+                    "Get Started Today",
+                button_text:
+                    rawData.cta2.button_name ??
+                    rawData.cta2.button_text ??
+                    rawData.cta2.buttonText ??
+                    rawData.cta2.btn_text ??
+                    localStorage.getItem("cta2_button_name") ??
+                    "Get Started Today",
+            }
+            : null,
         faq: Array.isArray(rawData.faq)
             ? rawData.faq
                 .filter(item => item.isActive === true || item.isActive === "true")

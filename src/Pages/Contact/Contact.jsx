@@ -15,9 +15,8 @@ const Contact = ({ cta, formContent, loading }) => {
   // const [cta, setCta] = useState(null); // Removed
   const [form, setForm] = useState({
     firstName: "",
-    lastName: "",
-    email: "",
     phone: "",
+    email: "",
     message: "",
   });
   const [showCaptcha, setShowCaptcha] = useState(false);
@@ -49,7 +48,7 @@ const Contact = ({ cta, formContent, loading }) => {
   // const fetchSteps = async () => {
   //   try {
   //     const res = await getCalltoAction2();
-
+  //
   //     if (res?.status && res.data?.data) {
   //       setCta(res.data.data);
   //     }
@@ -67,40 +66,42 @@ const Contact = ({ cta, formContent, loading }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const firstName = (form.firstName || "").trim();
-    const lastName = (form.lastName || "").trim();
+    const name = (form.firstName || "").trim();
+    const phone = (form.phone || "").trim();
+    const message = (form.message || "").trim();
 
-    // 🟢 REGEX for only letters and spaces
+    // 🟢 REGEX for letters and spaces
     const nameRegex = /^[A-Za-z\s]+$/;
 
     // VALIDATION
-    if (!firstName) {
-      showToast.error("First Name is required");
+    if (!name) {
+      showToast.error("Name is required");
       return;
     }
-    if (firstName.length < 3) {
-      showToast.error("First Name must be at least 3 characters");
+    if (name.length < 3) {
+      showToast.error("Name must be at least 3 characters");
       return;
     }
-    if (firstName.length > 15) {
-      showToast.error("First Name must not exceed 15 characters");
+    if (name.length > 50) {
+      showToast.error("Name must not exceed 50 characters");
       return;
     }
-    if (!nameRegex.test(firstName)) {
-      showToast.error("First Name should only contain letters");
+    if (!nameRegex.test(name)) {
+      showToast.error("Name should only contain letters");
       return;
     }
 
-    if (!lastName) {
-      showToast.error("Last Name is required");
+    if (phone && phone.length > 20) {
+      showToast.error("Phone Number must not exceed 20 characters");
       return;
     }
-    if (lastName.length > 15) {
-      showToast.error("Last Name must not exceed 15 characters");
+
+    if (!message) {
+      showToast.error("Message is required");
       return;
     }
-    if (!nameRegex.test(lastName)) {
-      showToast.error("Last Name should only contain letters");
+    if (message.length > 300) {
+      showToast.error("Message must not exceed 300 characters");
       return;
     }
 
@@ -148,7 +149,7 @@ const Contact = ({ cta, formContent, loading }) => {
             </h3>
 
             <p style="font-size:15px;color:#333;margin-top:0;">
-              You have received a new contact request from <strong>${String(form.firstName).trim()} ${String(form.lastName).trim()}</strong>:
+              You have received a new contact request from <strong>${String(form.firstName).trim()}</strong>:
             </p>
 
             <!-- Contact Details Box -->
@@ -157,7 +158,7 @@ const Contact = ({ cta, formContent, loading }) => {
               
               <tr style="background:#f9f9f9;">
                 <td style="width:140px;"><strong>Name</strong></td>
-                <td>${form.firstName} ${form.lastName}</td>
+                <td>${form.firstName}</td>
               </tr>
 
               <tr>
@@ -236,9 +237,8 @@ const Contact = ({ cta, formContent, loading }) => {
       showToast.success("Email sent successfully!", { autoClose: 1500 });
       setForm({
         firstName: "",
-        lastName: "",
-        email: "",
         phone: "",
+        email: "",
         message: "",
       });
       setCaptchaVal(null); // Reset captcha
@@ -252,7 +252,7 @@ const Contact = ({ cta, formContent, loading }) => {
   };
 
   return (
-    <section className="contact-section py-5">
+    <section className="contact-section py-4 py-lg-5">
       <div className="container position-relative">
         <div className="row align-items-center position-relative">
           {/* Left Side - Content */}
@@ -273,7 +273,14 @@ const Contact = ({ cta, formContent, loading }) => {
 
                 <div className="d-flex flex-wrap gap-3">
                   <Link to="/login" className="btn btn-outline-primary">
-                    <FontAwesomeIcon icon={faBolt} /> Get Started Today
+                    <FontAwesomeIcon icon={faBolt} className="me-2" />
+                    {cta.button_name ||
+                      cta.button_text ||
+                      cta.buttonText ||
+                      cta.btn_text ||
+                      localStorage.getItem("cta2_button_name") ||
+                      localStorage.getItem("cta2_button_text") ||
+                      "Get Started Today"}
                   </Link>
                 </div>
               </div>
@@ -282,13 +289,13 @@ const Contact = ({ cta, formContent, loading }) => {
 
           {/* Right Side - Form */}
           <div className="col-lg-6">
-            <div className="contact-form-card shadow-sm border-0 p-5 position-relative">
-              <h4 className="mb-3">
+            <div className="contact-form-card shadow-sm border-0 position-relative">
+              <h4 className="mb-2">
                 {Array.isArray(formContent)
                   ? formContent[0]?.title
                   : formContent?.title || "Get Started Today"}
               </h4>
-              <p className="text-muted mb-4">
+              <p className="text-muted mb-3">
                 {Array.isArray(formContent)
                   ? formContent[0]?.description
                   : formContent?.description ||
@@ -296,82 +303,72 @@ const Contact = ({ cta, formContent, loading }) => {
               </p>
 
               <form onSubmit={handleSubmit}>
-                <div className="row">
-                  <div className="col-md-6 mb-3">
-                    <label className="form-label">First Name *</label>
+                <div className="row g-2 mb-2">
+                  <div className="col-md-6">
+                    <label className="form-label mb-1">Name *</label>
                     <input
                       type="text"
                       id="firstName"
-                      className="form-control"
+                      className="form-control form-control-compact"
                       value={form.firstName}
                       onChange={handleChange}
                       required
-                      placeholder="Enter your first name"
+                      placeholder="Name"
                       minLength="3"
-                      maxLength="15"
+                      maxLength="50"
                     />
                   </div>
 
-                  <div className="col-md-6 mb-3">
-                    <label className="form-label">Last Name *</label>
+                  <div className="col-md-6">
+                    <label className="form-label mb-1">Phone Number</label>
                     <input
-                      type="text"
-                      id="lastName"
-                      className="form-control"
-                      value={form.lastName}
+                      type="tel"
+                      id="phone"
+                      className="form-control form-control-compact"
+                      value={form.phone}
                       onChange={handleChange}
-                      required
-                      placeholder="Enter your last name"
-                      minLength="1"
-                      maxLength="15"
+                      placeholder="Phone Number (Optional)"
+                      maxLength="20"
                     />
                   </div>
                 </div>
 
-                <div className="row">
-                  <div className="col-md-12 mb-3">
-                    <label className="form-label">Email Address *</label>
-                    <input
-                      type="email"
-                      id="email"
-                      className="form-control"
-                      value={form.email}
-                      onChange={handleChange}
-                      required
-                      placeholder="Enter your email"
-                    />
-                  </div>
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label">Phone Number</label>
+                <div className="mb-2">
+                  <label className="form-label mb-1">Email Address *</label>
                   <input
-                    type="tel"
-                    id="phone"
-                    className="form-control"
-                    value={form.phone}
+                    type="email"
+                    id="email"
+                    className="form-control form-control-compact"
+                    value={form.email}
                     onChange={handleChange}
-                    placeholder="Enter your phone number"
+                    required
+                    placeholder="Enter your email"
                   />
                 </div>
 
-                <div className="mb-3">
-                  <label className="form-label">Your Message *</label>
+                <div className="mb-2">
+                  <div className="d-flex justify-content-between align-items-center mb-1">
+                    <label className="form-label mb-0">Your Message *</label>
+                    <span className="char-counter text-muted">
+                      {form.message.length}/300
+                    </span>
+                  </div>
                   <textarea
                     id="message"
-                    rows="4"
-                    className="form-control"
+                    rows="3"
+                    className="form-control form-control-compact message-textarea"
                     value={form.message}
                     onChange={handleChange}
                     required
+                    maxLength="300"
                     placeholder="Add details of your Org and Trips as applicable"
                   />
                 </div>
 
                 <div
                   ref={captchaContainerRef}
-                  className="mb-3"
-                  style={{ minHeight: "80px" }}
+                  className="mb-2 d-flex justify-content-center"
+                  style={{ minHeight: "78px" }}
                 >
                   {showCaptcha && (
                     <ReCAPTCHA
@@ -383,7 +380,7 @@ const Contact = ({ cta, formContent, loading }) => {
 
                 <button
                   type="submit"
-                  className="btn btn-success w-100"
+                  className="btn btn-success w-100 btn-compact"
                   disabled={sending}
                 >
                   {sending ? "Sending..." : "Contact Us"}

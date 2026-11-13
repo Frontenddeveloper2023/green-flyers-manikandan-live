@@ -692,6 +692,14 @@ input[type="number"] {
   animation-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
+:root {
+  --toastify-z-index: 9999999 !important;
+}
+
+.Toastify__toast-container {
+  z-index: 9999999 !important;
+}
+
 .Toastify__toast {
   border-radius: 14px !important;
   padding: 14px 18px !important;
@@ -699,7 +707,7 @@ input[type="number"] {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
   margin-bottom: 12px !important;
 }
 

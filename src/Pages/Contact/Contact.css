@@ -145,45 +145,52 @@ content: "";
 .contact-form-card {
   border: 2px solid var(--color-primary) !important;
   border-radius: 12px;
-  /* background: white; */
-  /* background: transparent; */
   background: #f8fdf89f;
+  padding: 1.5rem 1.75rem !important;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   position: relative;
   z-index: 2;
 }
 
 .contact-form-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
 }
 
 .contact-form-card h4 {
   color: var(--color-primary);
   font-weight: 700;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
+  margin-bottom: 0.75rem !important;
 }
 
 .contact-form-card .text-muted {
   color: var(--color-text-muted) !important;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
+  margin-bottom: 1 rem !important;
 }
 
 /* Form Styles */
 .form-label {
   font-weight: 600;
   color: var(--color-text);
-  margin-bottom: 0.5rem;
-  font-size: 0.9rem;
+  margin-bottom: 0.25rem !important;
+  font-size: 0.82rem;
 }
 
 .form-control {
-  border: 2px solid #e8f5e9;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  font-size: 1rem;
+  border: 1.5px solid #e8f5e9;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
   transition: all 0.3s ease;
   background: #fff;
+}
+
+.form-control-compact {
+  padding: 0.45rem 0.75rem !important;
+  font-size: 0.88rem !important;
+  min-height: 38px;
 }
 
 .form-control:focus {
@@ -194,12 +201,19 @@ content: "";
 
 .form-control::placeholder {
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
-textarea.form-control {
+textarea.form-control.message-textarea {
   resize: vertical;
-  min-height: 120px;
+  min-height: 72px;
+  max-height: 140px;
+  line-height: 1.4;
+  font-size: 0.88rem;
+}
+
+.char-counter {
+  font-size: 0.75rem;
 }
 
 /* Submit Button */
@@ -207,11 +221,16 @@ textarea.form-control {
   background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
   border: none;
   border-radius: 8px;
-  padding: 1rem;
+  padding: 0.6rem 1rem;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.95rem;
   transition: all 0.3s ease;
   box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+}
+
+.btn-compact {
+  padding: 0.6rem 1rem !important;
+  min-height: 40px;
 }
 
 .btn-success:hover {

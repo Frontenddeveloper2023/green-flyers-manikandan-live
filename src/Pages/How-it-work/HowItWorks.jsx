@@ -82,7 +82,13 @@ const HowItWorks = ({ steps, title, cta, loading }) => {
                   <p>{cta.description}</p>
                 </div>
                 <Link to="/login" className="cta-button-white text-decoration-none">
-                  Get Started Today
+                  {cta.button_name ||
+                    cta.button_text ||
+                    cta.buttonText ||
+                    cta.btn_text ||
+                    localStorage.getItem("cta1_button_name") ||
+                    localStorage.getItem("cta1_button_text") ||
+                    "Get Started Today"}
                 </Link>
               </div>
             </div>

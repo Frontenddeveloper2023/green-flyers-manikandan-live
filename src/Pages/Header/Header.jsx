@@ -1,35 +1,44 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser, faChevronDown, faSignOutAlt, faCog } from "@fortawesome/free-solid-svg-icons";
+import { faUser, faChevronDown, faSignOutAlt, faCog, faNewspaper } from "@fortawesome/free-solid-svg-icons";
 import logo from '../../assets/images/logo-backup.webp';
-import './header.css';
-import '../../dashboard/user-dashboard/Dashboard.css'
+import './Header.css';
+import '../../dashboard/user-dashboard/Dashboard.css';
 import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../../slices/userSlice";
 import { logoutUser } from '../../api/userService';
+import useLandingData from '../../hooks/useLandingData';
 
 const Header = () => {
-
     const [showDropdown, setShowDropdown] = useState(false);
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const headerRef = useRef(null);
 
+    // ✅ Landing data for dynamic button names
+    const { data: landingData } = useLandingData();
+
+    // CTA 2 controls Green Skies Newsroom button name
+    const cta2BtnName =
+        landingData?.callToAction2?.button_name ||
+        landingData?.callToAction2?.button_text ||
+        localStorage.getItem("cta2_button_name") ||
+        localStorage.getItem("cta2_button_text") ||
+        "Green Skies Newsroom";
+
+    // CTA 1 controls Get Started button name
+    const cta1BtnName =
+        landingData?.callToAction1?.button_name ||
+        landingData?.callToAction1?.button_text ||
+        localStorage.getItem("cta1_button_name") ||
+        localStorage.getItem("cta1_button_text") ||
+        "Get Started";
+
     // ✅ USE REDUX AS SINGLE SOURCE OF TRUTH
     const { isLoggedIn, userId, name, email, profilePic } = useSelector(state =>
         state.userData || {}
     );
-    // bg-image handled via CSS media query (no JS listener needed)
-
-    // -----------------------------------------------------
-    // 📌 Logout
-    // -----------------------------------------------------
-    // const handleLogout = () => {
-    //     dispatch(logout());
-    //     setShowDropdown(false);
-    //     navigate("/");
-    // };
 
     const handleLogout = async () => {
         try {
@@ -40,30 +49,22 @@ const Header = () => {
 
         // 1️⃣ Clear Redux auth state
         dispatch(logout());
-
         setShowDropdown(false);
 
         // 2️⃣ Redirect AFTER logout is done
         navigate("/");
     };
 
-
     const handleLogin = () => { navigate("/login"); };
     const toggleDropdown = () => setShowDropdown(prev => !prev);
     const handleDashboard = () => {
-        setShowDropdown(false); navigate("/dashboard");
+        setShowDropdown(false);
+        navigate("/dashboard");
     };
-    const handleProfile = () => { setShowDropdown(false); };
 
     const resolveProfileImage = (profilePic) => {
-        if (!profilePic) return profile;
-
-        // Google / CDN / external
-        if (profilePic.startsWith("http")) {
-            return profilePic;
-        }
-
-        // Backend image
+        if (!profilePic) return "";
+        if (profilePic.startsWith("http")) return profilePic;
         return `${import.meta.env.VITE_IMAGE_API_URL}${profilePic}`;
     };
 
@@ -72,7 +73,6 @@ const Header = () => {
             ref={headerRef}
             className="hero-modern-header header-bg-responsive"
         >
-
             <div className="container">
                 <div className="row align-items-center">
 
@@ -93,9 +93,14 @@ const Header = () => {
                     {/* RIGHT SIDE */}
                     <div className="col-6 text-end">
                         <nav className="hero-nav">
+                            {/* EXTRA BUTTON: Green Skies Newsroom */}
+                            <Link to="/greenskies" className="hero-auth-btn newsroom-btn" title={cta2BtnName}>
+                                <FontAwesomeIcon icon={faNewspaper} />
+                                <span>{cta2BtnName}</span>
+                            </Link>
 
                             {/* ------------------------------------- */}
-                            {/*   LOGGED IN USER                    */}
+                            {/*   LOGGED IN USER                      */}
                             {/* ------------------------------------- */}
                             {isLoggedIn ? (
                                 <div className="hero-user-menu">
@@ -129,24 +134,6 @@ const Header = () => {
                                     {/* DROPDOWN */}
                                     {showDropdown && (
                                         <div className="profile-dropdown">
-
-                                            {/* <div className="dropdown-profile-info">
-                                                <div className="profile-header">
-
-                                                    {userData?.profilePic ? (
-                                                        <img src={resolveProfileImage(userData.profilePic)} className="dropdown-profile-pic" />
-                                                    ) : (
-                                                        <div className="dropdown-profile-placeholder">
-                                                            <FontAwesomeIcon icon={faUser} />
-                                                        </div>
-                                                    )}
-
-                                                    <div className="profile-details">
-                                                        <h4>{userData?.name}</h4>
-                                                    </div>
-                                                </div>
-                                            </div> */}
-
                                             <div className="dropdown-divider-user"></div>
 
                                             {/* Dashboard */}
@@ -162,17 +149,16 @@ const Header = () => {
                                                 <FontAwesomeIcon icon={faSignOutAlt} />
                                                 <span>Logout</span>
                                             </button>
-
                                         </div>
                                     )}
                                 </div>
                             ) : (
                                 // -------------------------------------
-                                // NOT LOGGED IN
+                                // NOT LOGGED IN - Get Started
                                 // -------------------------------------
                                 <button className="hero-auth-btn primary" onClick={handleLogin}>
                                     <FontAwesomeIcon icon={faUser} />
-                                    <span>Get Started</span>
+                                    <span>{cta1BtnName}</span>
                                 </button>
                             )}
                         </nav>

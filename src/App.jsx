@@ -22,6 +22,7 @@ const Admin = lazy(() => import("./dashboard/admin/Admin"));
 const AdminLogin = lazy(() => import("./dashboard/admin/AdminLogin"));
 const TeamOfSevice = lazy(() => import("./components/TeamOfSevice"));
 const PrivatePolicy = lazy(() => import("./components/PrivatePolicy"));
+const GreenSkies = lazy(() => import("./Pages/GreenSkies/GreenSkies"));
 const LazyNetworkError = lazy(() => import("./components/NetworkError/NetworkError"));
 
 
@@ -119,6 +120,8 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="TermsOfService" element={<TeamOfSevice />} />
               <Route path="privacyPolicy" element={<PrivatePolicy />} />
+              <Route path="greenskies" element={<GreenSkies />} />
+              <Route path="GreenSkies" element={<GreenSkies />} />
               {/* <Route path="linkedin/callback" element={<LinkedInCallback />} /> */}
             </Route>
 
