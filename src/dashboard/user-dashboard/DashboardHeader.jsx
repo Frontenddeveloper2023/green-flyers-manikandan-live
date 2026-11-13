@@ -13,6 +13,7 @@ import {
   faExclamationTriangle,
   faEdit,
   faChevronDown,
+  faNewspaper,
 } from "@fortawesome/free-solid-svg-icons";
 import { useSelector, useDispatch } from "react-redux";
 import { updateProfile, logout } from "../../slices/userSlice";
@@ -22,6 +23,8 @@ import profile from "../../assets/images/profile.png";
 import bgLarge from "/header-bg3.webp";
 import bgSmall from "/5.webp";
 import { Link, useNavigate } from "react-router-dom";
+import useLandingData from "../../hooks/useLandingData";
+import "../../Pages/Header/Header.css";
 import {
   editUser,
   getNotificationSend,
@@ -33,6 +36,25 @@ import {
 const DashboardHeader = ({ onOpenTripDetails }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+
+  // Dynamic Landing data for CTA 2 Green Skies Newsroom button
+  const { data: landingData } = useLandingData();
+
+  const cta2BtnName =
+    landingData?.callToAction2?.button_name ||
+    landingData?.callToAction2?.button_text ||
+    localStorage.getItem("cta2_button_name") ||
+    localStorage.getItem("cta2_button_text") ||
+    "Green Skies Newsroom";
+
+  const cta2BtnUrl =
+    landingData?.callToAction2?.button_url ||
+    landingData?.callToAction2?.button_link ||
+    landingData?.callToAction2?.url ||
+    landingData?.callToAction2?.link ||
+    localStorage.getItem("cta2_button_url") ||
+    "/greenskies";
+
   const [isEditOptionOpen, setIsEditOptionOpen] = useState(false);
   const [editFirstName, setEditFirstName] = useState("");
   const [editLastName, setEditLastName] = useState("");
@@ -377,6 +399,34 @@ const DashboardHeader = ({ onOpenTripDetails }) => {
 
         {/* Right Side - User Actions */}
         <div className="header-actions">
+          {/* Green Skies Newsroom Button (CTA 2) - displayed after login */}
+          {(() => {
+            const isExternal =
+              cta2BtnUrl.startsWith("http://") ||
+              cta2BtnUrl.startsWith("https://");
+            return isExternal ? (
+              <a
+                href={cta2BtnUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hero-auth-btn newsroom-btn"
+                title={cta2BtnName}
+              >
+                <FontAwesomeIcon icon={faNewspaper} />
+                <span>{cta2BtnName}</span>
+              </a>
+            ) : (
+              <Link
+                to={cta2BtnUrl}
+                className="hero-auth-btn newsroom-btn"
+                title={cta2BtnName}
+              >
+                <FontAwesomeIcon icon={faNewspaper} />
+                <span>{cta2BtnName}</span>
+              </Link>
+            );
+          })()}
+
           {/* Notifications Bell */}
           <div className="notification-wrapper" ref={notificationsRef}>
             <button

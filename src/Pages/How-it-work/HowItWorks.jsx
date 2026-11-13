@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import DynamicIcon from "../../components/DynamicIcon";
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
+import { getCta1Prefix } from "../../utils/prefixHelper";
 
 const HowItWorks = ({ steps, title, cta, loading }) => {
   return (
@@ -81,7 +82,10 @@ const HowItWorks = ({ steps, title, cta, loading }) => {
                   <h1>{cta.title}</h1>
                   <p>{cta.description}</p>
                 </div>
-                <Link to="/login" className="cta-button-white text-decoration-none">
+                <Link
+                  to={`/${getCta1Prefix(cta?.button_name || cta?.button_text)}/login`}
+                  className="cta-button-white text-decoration-none"
+                >
                   {cta.button_name ||
                     cta.button_text ||
                     cta.buttonText ||

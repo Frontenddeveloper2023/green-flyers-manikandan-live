@@ -272,16 +272,42 @@ const Contact = ({ cta, formContent, loading }) => {
                 </p>
 
                 <div className="d-flex flex-wrap gap-3">
-                  <Link to="/login" className="btn btn-outline-primary">
-                    <FontAwesomeIcon icon={faBolt} className="me-2" />
-                    {cta.button_name ||
+                  {(() => {
+                    const btnUrl =
+                      cta.button_url ||
+                      cta.button_link ||
+                      cta.url ||
+                      cta.link ||
+                      localStorage.getItem("cta2_button_url") ||
+                      "/greenskies";
+                    const btnText =
+                      cta.button_name ||
                       cta.button_text ||
                       cta.buttonText ||
                       cta.btn_text ||
                       localStorage.getItem("cta2_button_name") ||
                       localStorage.getItem("cta2_button_text") ||
-                      "Get Started Today"}
-                  </Link>
+                      "Green Skies Newsroom";
+                    const isExternal =
+                      btnUrl.startsWith("http://") || btnUrl.startsWith("https://");
+
+                    return isExternal ? (
+                      <a
+                        href={btnUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-outline-primary"
+                      >
+                        <FontAwesomeIcon icon={faBolt} className="me-2" />
+                        {btnText}
+                      </a>
+                    ) : (
+                      <Link to={btnUrl} className="btn btn-outline-primary">
+                        <FontAwesomeIcon icon={faBolt} className="me-2" />
+                        {btnText}
+                      </Link>
+                    );
+                  })()}
                 </div>
               </div>
             )

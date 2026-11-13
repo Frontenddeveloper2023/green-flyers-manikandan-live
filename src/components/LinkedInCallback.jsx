@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { linkedInLogin } from "../api/userService";
 import Loader from "./Loader/Loader";
+import { getCta1Prefix } from "../utils/prefixHelper";
 
 const LinkedInCallback = () => {
     const navigate = useNavigate();
@@ -16,23 +17,23 @@ const LinkedInCallback = () => {
 
         if (error) {
             console.error("LinkedIn error:", error);
-            navigate("/login");
+            navigate(`/${getCta1Prefix()}/login`);
             return;
         }
 
         if (!code) {
-            navigate("/login");
+            navigate(`/${getCta1Prefix()}/login`);
             return;
         }
 
         linkedInLogin({ code })
             .then((res) => {
                 // server should set auth cookie; no token stored client-side
-                navigate("/dashboard");
+                navigate(`/${getCta1Prefix()}/dashboard`);
             })
             .catch((err) => {
                 console.error("LinkedIn login error:", err);
-                navigate("/login");
+                navigate(`/${getCta1Prefix()}/login`);
             });
     }, []);
 

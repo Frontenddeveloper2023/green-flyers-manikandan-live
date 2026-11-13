@@ -3,7 +3,7 @@ import { Home, ArrowRight, Loader } from "lucide-react";
 import { showToast } from "../../../utils/toast";
 import { getCalltoAction1, updateCalltoAction1 } from "../../../api/manageHome";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSave, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faSave } from "@fortawesome/free-solid-svg-icons";
 
 const AdminCta1 = () => {
   const [sectionTitle, setSectionTitle] = useState("");
@@ -140,48 +140,14 @@ const AdminCta1 = () => {
           </div>
 
           <div className="admin-form-group">
-            <label>Edit Button Name (Navbar "Get Started" & CTA 1)</label>
+            <label>Edit Button Name (Navbar & CTA 1)</label>
             <input
               type="text"
               value={buttonText}
               onChange={(e) => setButtonText(e.target.value)}
-              placeholder="Get Started"
+              placeholder=""
               className="admin-input"
             />
-          </div>
-
-          <div className="admin-form-group mt-2">
-            <label className="text-muted text-sm font-semibold mb-2 block">
-              Navbar Button Preview
-            </label>
-            <div
-              style={{
-                background: "#f8fafc",
-                padding: "14px 18px",
-                borderRadius: "8px",
-                border: "1px dashed #cbd5e1",
-                display: "inline-flex",
-                alignItems: "center",
-              }}
-            >
-              <button
-                type="button"
-                style={{
-                  color: "#1e6091",
-                  backgroundColor: "#ffffff",
-                  border: "1.5px solid #1e6091",
-                  padding: "8px 18px",
-                  borderRadius: "8px",
-                  fontWeight: "600",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  cursor: "default",
-                }}
-              >
-                <FontAwesomeIcon icon={faUser} /> {buttonText || "Get Started"}
-              </button>
-            </div>
           </div>
 
           <div className="faq-v-footer">

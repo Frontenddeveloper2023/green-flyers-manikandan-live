@@ -15,13 +15,23 @@ import TreesPlanted from '../../components/TreesPlanted';
 import { getDashboardStats, getPendingList } from '../../api/adminService';
 import { showToast } from "../../utils/toast";
 
-const AdminDashboard = () => {
+const AdminDashboard = ({ adminStats }) => {
 
     const [isFullScreen, setIsFullScreen] = useState(null);
     const [selectedVerification, setSelectedVerification] = useState(null);
     const [showUserDetails, setShowUserDetails] = useState(false);
-    const [totals, setTotals] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [totals, setTotals] = useState(() => {
+        if (adminStats && (adminStats.total_users !== undefined || adminStats.totalUsers !== undefined)) {
+            return adminStats;
+        }
+        try {
+            const cached = localStorage.getItem("admin_dashboard_totals");
+            return cached ? JSON.parse(cached) : null;
+        } catch {
+            return null;
+        }
+    });
+    const [loading, setLoading] = useState(!totals);
     const [pendingList, setPendingList] = useState([]);
     const [pendingLoading, setPendingLoading] = useState(false);
     const navigate = useNavigate();
@@ -31,14 +41,25 @@ const AdminDashboard = () => {
     }
 
     useEffect(() => {
+        if (adminStats && (adminStats.total_users !== undefined || adminStats.totalUsers !== undefined)) {
+            setTotals(adminStats);
+            setLoading(false);
+        }
+    }, [adminStats]);
+
+    useEffect(() => {
         const fetchTotals = async () => {
             try {
-                setLoading(true);
+                if (!totals) setLoading(true);
                 const res = await getDashboardStats();
-                setTotals(res.data);
+                if (res.data) {
+                    setTotals(res.data);
+                    try {
+                        localStorage.setItem("admin_dashboard_totals", JSON.stringify(res.data));
+                    } catch {}
+                }
             } catch (err) {
                 console.error(err);
-                showToast.error("Dashborad fetch failer");
             } finally {
                 setLoading(false);
             }
@@ -303,12 +324,6 @@ const AdminDashboard = () => {
                 {/* Pending Verifications */}
 
             </div>
-
-            {loading && (
-                <div className="deleteLoading">
-                    <Loader className="dashboard-btn-spinner" />
-                </div>
-            )}
         </div>
     );
 };

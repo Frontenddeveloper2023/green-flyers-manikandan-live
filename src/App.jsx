@@ -14,6 +14,8 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import Loader from "./components/Loader/Loader";
 import PublicLayout from "./components/PublicLayout.jsx";
 import Home from "./components/Home";
+import useLandingData from "./hooks/useLandingData";
+import { getCta1Prefix } from "./utils/prefixHelper";
 
 // Lazy load components
 const Login = lazy(() => import("./components/Login/Login"));
@@ -71,7 +73,7 @@ const ProtectedRoute = ({ children }) => {
   }, [dispatch, isLoggedIn]);
 
   if (restoring) return <Loader />;
-  if (!isLoggedIn) return <Navigate to="/login" replace />;
+  if (!isLoggedIn) return <Navigate to={`/${getCta1Prefix()}/login`} replace />;
 
   return children;
 };
@@ -88,7 +90,7 @@ const GuestRoute = ({ children }) => {
   }, [dispatch, isLoggedIn]);
 
   if (restoring) return <Loader />;
-  return isLoggedIn ? <Navigate to="/dashboard" replace /> : children;
+  return isLoggedIn ? <Navigate to={`/${getCta1Prefix()}/dashboard`} replace /> : children;
 };
 
 
@@ -98,6 +100,11 @@ const GuestRoute = ({ children }) => {
 
 
 function App() {
+  const { data: landingData } = useLandingData();
+  const cta1Name =
+    landingData?.callToAction1?.button_name ||
+    landingData?.callToAction1?.button_text;
+  const prefix = getCta1Prefix(cta1Name);
 
   useEffect(() => {
     AOS.init({
@@ -125,16 +132,28 @@ function App() {
               {/* <Route path="linkedin/callback" element={<LinkedInCallback />} /> */}
             </Route>
 
-            {/* LOGIN (No Header/Footer) */}
-            <Route path="/login" element={
+            {/* ADMIN ROUTES */}
+            <Route path="/admin" element={<AdminLogin />} />
+            <Route path="/admin/*" element={<Admin />} />
+
+            {/* CTA 1 PREFIXED LOGIN (No Header/Footer) */}
+            <Route path={`/${prefix}/login`} element={
               <GuestRoute>
                 <Login />
               </GuestRoute>
             } />
 
-            {/* USER DASHBOARD */}
+            {/* CTA 1 PREFIXED USER DASHBOARD */}
             <Route
-              path="/dashboard/*"
+              path={`/${prefix}/dashboard`}
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path={`/${prefix}/dashboard/*`}
               element={
                 <ProtectedRoute>
                   <Dashboard />
@@ -142,9 +161,28 @@ function App() {
               }
             />
 
-            {/* ADMIN */}
-            <Route path="/admin" element={<AdminLogin />} />
-            <Route path="/admin/*" element={<Admin />} />
+            {/* Fallback for default GetStarted if different from current prefix */}
+            {prefix !== "GetStarted" && (
+              <>
+                <Route path="/GetStarted/login" element={<Navigate to={`/${prefix}/login`} replace />} />
+                <Route path="/GetStarted/dashboard" element={<Navigate to={`/${prefix}/dashboard`} replace />} />
+                <Route path="/GetStarted/dashboard/*" element={<Navigate to={`/${prefix}/dashboard`} replace />} />
+              </>
+            )}
+
+            {/* Case-insensitive fallback */}
+            {prefix.toLowerCase() !== prefix && (
+              <>
+                <Route path={`/${prefix.toLowerCase()}/login`} element={<Navigate to={`/${prefix}/login`} replace />} />
+                <Route path={`/${prefix.toLowerCase()}/dashboard`} element={<Navigate to={`/${prefix}/dashboard`} replace />} />
+                <Route path={`/${prefix.toLowerCase()}/dashboard/*`} element={<Navigate to={`/${prefix}/dashboard`} replace />} />
+              </>
+            )}
+
+            {/* Fallback direct routes redirect to prefixed routes */}
+            <Route path="/login" element={<Navigate to={`/${prefix}/login`} replace />} />
+            <Route path="/dashboard" element={<Navigate to={`/${prefix}/dashboard`} replace />} />
+            <Route path="/dashboard/*" element={<Navigate to={`/${prefix}/dashboard`} replace />} />
 
           </Routes>
         </Suspense>
