@@ -49,7 +49,7 @@ const AdminSidebar = ({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) 
         { id: 'cta2', label: 'Call To Action(2)', icon: Megaphone },
         { id: 'vendorContent', label: 'Vendor Section', icon: FileText },
         { id: 'formContent', label: 'Form-Content', icon: FileText },
-        { id: 'bgAdmin', label: 'Admin Login', icon: FaEdit },
+        { id: 'bgAdmin', label: 'Login Page', icon: FaEdit },
         { id: 'team', label: 'Terms of Service', icon: FaFileContract },
         { id: 'policy', label: 'Privacy Policy', icon: AiOutlineFileProtect },
     ];

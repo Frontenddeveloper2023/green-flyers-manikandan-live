@@ -14,6 +14,7 @@ import { useGoogleLogin } from "@react-oauth/google";
 import { FcGoogle } from "react-icons/fc";
 import { MdEmail } from "react-icons/md";
 import { showToast } from "../../utils/toast";
+import { getCta1Prefix } from "../../utils/prefixHelper";
 
 import { useDispatch } from "react-redux";
 import { login } from "../../slices/userSlice";
@@ -29,10 +30,71 @@ import {
 import { bootstrapCSRF } from "../../api/api";
 import Header from "../../Pages/Header/Header";
 import Footer from "../../Pages/Footer/Footer";
+import useLandingData from "../../hooks/useLandingData";
+import { getLoginPageContent } from "../../api/manageHome";
 
 const Login = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
+  // Dynamic Landing data for Welcome & Sign In With editable content
+  const { data: landingData } = useLandingData();
+
+  const [liveLoginTitle, setLiveLoginTitle] = useState(() => {
+    return (
+      landingData?.loginContent?.title ||
+      localStorage.getItem("login_page_title") ||
+      "Welcome"
+    );
+  });
+
+  const [liveLoginSubtitle, setLiveLoginSubtitle] = useState(() => {
+    return (
+      landingData?.loginContent?.description ||
+      landingData?.loginContent?.subtitle ||
+      localStorage.getItem("login_page_description") ||
+      localStorage.getItem("login_page_subtitle") ||
+      "Sign In With"
+    );
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+    getLoginPageContent()
+      .then((res) => {
+        if (!isMounted) return;
+        const data = res.data?.data || res.data;
+        if (data) {
+          if (data.title) {
+            setLiveLoginTitle(data.title);
+            localStorage.setItem("login_page_title", data.title);
+          }
+          if (data.description || data.subtitle) {
+            const desc = data.description || data.subtitle;
+            setLiveLoginSubtitle(desc);
+            localStorage.setItem("login_page_description", desc);
+            localStorage.setItem("login_page_subtitle", desc);
+          }
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (landingData?.loginContent?.title) {
+      setLiveLoginTitle(landingData.loginContent.title);
+    }
+    if (landingData?.loginContent?.description || landingData?.loginContent?.subtitle) {
+      setLiveLoginSubtitle(landingData.loginContent.description || landingData.loginContent.subtitle);
+    }
+  }, [landingData]);
+
+  const loginTitle = liveLoginTitle;
+  const loginSubtitle = liveLoginSubtitle;
 
   // form & auth states
   const [isOtpSent, setIsOtpSent] = useState(false);
@@ -276,7 +338,7 @@ const Login = () => {
         }),
       );
 
-      navigate("/dashboard");
+      navigate(`/${getCta1Prefix()}/dashboard`);
     } catch (error) {
       console.error("OTP verify error:", error);
       setError(
@@ -352,7 +414,7 @@ const Login = () => {
       );
 
       setLoading(false);
-      navigate("/dashboard");
+      navigate(`/${getCta1Prefix()}/dashboard`);
     } catch (error) {
       console.error("Add New User error:", error);
       setError("Something went wrong. Please try again.");
@@ -418,7 +480,7 @@ const Login = () => {
           }),
         );
 
-        navigate("/dashboard");
+        navigate(`/${getCta1Prefix()}/dashboard`);
       } catch {
         setError("Google login failed");
       } finally {
@@ -464,9 +526,9 @@ const Login = () => {
           <div className="newlogin-form-side">
             <div className="newhome-form-container">
               <div className="newhome-form-header">
-                <h2>Welcome</h2>
+                <h2>{loginTitle}</h2>
                 <div className="newhome-auth-toggle">
-                  <p>Sign In With</p>
+                  <p>{loginSubtitle}</p>
                 </div>
               </div>
 

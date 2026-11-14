@@ -252,8 +252,18 @@ const Contact = ({ cta, formContent, loading }) => {
   };
 
   return (
-    <section className="contact-section py-4 py-lg-5">
-      <div className="container position-relative">
+    <section className="contact-section py-4 py-lg-5 relative overflow-hidden">
+      {/* Dim, gentle overlay so the background image is visible with a soft, light presence */}
+      <div
+        className="position-absolute top-0 start-0 w-100 h-100"
+        style={{
+          backgroundColor: "rgba(248, 253, 248, 0.45)",
+          pointerEvents: "none",
+          zIndex: 0,
+        }}
+        aria-hidden="true"
+      />
+      <div className="container position-relative" style={{ zIndex: 1 }}>
         <div className="row align-items-center position-relative">
           {/* Left Side - Content */}
 
@@ -272,16 +282,42 @@ const Contact = ({ cta, formContent, loading }) => {
                 </p>
 
                 <div className="d-flex flex-wrap gap-3">
-                  <Link to="/login" className="btn btn-outline-primary">
-                    <FontAwesomeIcon icon={faBolt} className="me-2" />
-                    {cta.button_name ||
+                  {(() => {
+                    const btnUrl =
+                      cta.button_url ||
+                      cta.button_link ||
+                      cta.url ||
+                      cta.link ||
+                      localStorage.getItem("cta2_button_url") ||
+                      "/greenskies";
+                    const btnText =
+                      cta.button_name ||
                       cta.button_text ||
                       cta.buttonText ||
                       cta.btn_text ||
                       localStorage.getItem("cta2_button_name") ||
                       localStorage.getItem("cta2_button_text") ||
-                      "Get Started Today"}
-                  </Link>
+                      "Green Skies Newsroom";
+                    const isExternal =
+                      btnUrl.startsWith("http://") || btnUrl.startsWith("https://");
+
+                    return isExternal ? (
+                      <a
+                        href={btnUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-outline-primary"
+                      >
+                        <FontAwesomeIcon icon={faBolt} className="me-2" />
+                        {btnText}
+                      </a>
+                    ) : (
+                      <Link to={btnUrl} className="btn btn-outline-primary">
+                        <FontAwesomeIcon icon={faBolt} className="me-2" />
+                        {btnText}
+                      </Link>
+                    );
+                  })()}
                 </div>
               </div>
             )
@@ -289,85 +325,95 @@ const Contact = ({ cta, formContent, loading }) => {
 
           {/* Right Side - Form */}
           <div className="col-lg-6">
-            <div className="contact-form-card shadow-sm border-0 position-relative">
-              <h4 className="mb-2">
+            <div className="contact-form-card position-relative !border !border-[#c8e6c9]/60 !rounded-[20px] !p-5 sm:!p-7 md:!p-8 !shadow-sm hover:!shadow-md !transition-all !duration-300">
+              <h4 className="mb-2 !text-[20px] sm:!text-[22px] !font-bold !text-[#1e6091] !tracking-tight">
                 {Array.isArray(formContent)
                   ? formContent[0]?.title
                   : formContent?.title || "Get Started Today"}
               </h4>
-              <p className="text-muted mb-3">
+              <p className="text-muted mb-3 !text-[13.5px] sm:!text-[14px] !leading-relaxed">
                 {Array.isArray(formContent)
                   ? formContent[0]?.description
                   : formContent?.description ||
                     "We'll help you make a real impact"}
               </p>
 
-              <form onSubmit={handleSubmit}>
-                <div className="row g-2 mb-2">
-                  <div className="col-md-6">
-                    <label className="form-label mb-1">Name *</label>
+              <form onSubmit={handleSubmit} className="!space-y-3">
+                <div className="row g-3">
+                  <div className="col-12 col-md-6">
+                    <label className="form-label mb-1.5 !text-[12.5px] sm:!text-[13px] !font-semibold !text-neutral-700">
+                      Name <span className="!text-red-500">*</span>
+                    </label>
                     <input
                       type="text"
                       id="firstName"
-                      className="form-control form-control-compact"
+                      className="form-control form-control-compact !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-xl !px-3.5 !py-2.5 !text-[13.5px] sm:!text-[14px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all"
                       value={form.firstName}
                       onChange={handleChange}
                       required
-                      placeholder="Name"
+                      placeholder="Your full name"
                       minLength="3"
                       maxLength="50"
                     />
                   </div>
 
-                  <div className="col-md-6">
-                    <label className="form-label mb-1">Phone Number</label>
+                  <div className="col-12 col-md-6">
+                    <label className="form-label mb-1.5 !text-[12.5px] sm:!text-[13px] !font-semibold !text-neutral-700">
+                      Phone Number
+                    </label>
                     <input
                       type="tel"
                       id="phone"
-                      className="form-control form-control-compact"
+                      className="form-control form-control-compact !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-xl !px-3.5 !py-2.5 !text-[13.5px] sm:!text-[14px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all"
                       value={form.phone}
                       onChange={handleChange}
-                      placeholder="Phone Number (Optional)"
+                      placeholder="Phone number (optional)"
                       maxLength="20"
                     />
                   </div>
                 </div>
 
-                <div className="mb-2">
-                  <label className="form-label mb-1">Email Address *</label>
-                  <input
-                    type="email"
-                    id="email"
-                    className="form-control form-control-compact"
-                    value={form.email}
-                    onChange={handleChange}
-                    required
-                    placeholder="Enter your email"
-                  />
-                </div>
-
-                <div className="mb-2">
-                  <div className="d-flex justify-content-between align-items-center mb-1">
-                    <label className="form-label mb-0">Your Message *</label>
-                    <span className="char-counter text-muted">
-                      {form.message.length}/300
-                    </span>
+                <div className="row g-3">
+                  <div className="col-12 col-md-6">
+                    <label className="form-label mb-1.5 !text-[12.5px] sm:!text-[13px] !font-semibold !text-neutral-700">
+                      Email Address <span className="!text-red-500">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      className="form-control form-control-compact !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-xl !px-3.5 !py-2.5 !text-[13.5px] sm:!text-[14px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all"
+                      value={form.email}
+                      onChange={handleChange}
+                      required
+                      placeholder="name@company.com"
+                    />
                   </div>
-                  <textarea
-                    id="message"
-                    rows="3"
-                    className="form-control form-control-compact message-textarea"
-                    value={form.message}
-                    onChange={handleChange}
-                    required
-                    maxLength="300"
-                    placeholder="Add details of your Org and Trips as applicable"
-                  />
+
+                  <div className="col-12 col-md-6">
+                    <div className="d-flex justify-content-between align-items-center mb-1.5">
+                      <label className="form-label mb-0 !text-[12.5px] sm:!text-[13px] !font-semibold !text-neutral-700">
+                        Your Message <span className="!text-red-500">*</span>
+                      </label>
+                      <span className="char-counter text-muted !text-[11.5px] sm:!text-[12px]">
+                        {form.message.length}/300
+                      </span>
+                    </div>
+                    <textarea
+                      id="message"
+                      rows="2"
+                      className="form-control form-control-compact message-textarea !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-xl !px-3.5 !py-2 !text-[13.5px] sm:!text-[14px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all !min-h-[42px] sm:!min-h-[42px]"
+                      value={form.message}
+                      onChange={handleChange}
+                      required
+                      maxLength="300"
+                      placeholder="Add details of your Org and Trips..."
+                    />
+                  </div>
                 </div>
 
                 <div
                   ref={captchaContainerRef}
-                  className="mb-2 d-flex justify-content-center"
+                  className="pt-1 d-flex justify-content-center !overflow-x-auto"
                   style={{ minHeight: "78px" }}
                 >
                   {showCaptcha && (
@@ -378,13 +424,15 @@ const Contact = ({ cta, formContent, loading }) => {
                   )}
                 </div>
 
-                <button
-                  type="submit"
-                  className="btn btn-success w-100 btn-compact"
-                  disabled={sending}
-                >
-                  {sending ? "Sending..." : "Contact Us"}
-                </button>
+                <div className="d-flex justify-content-center !pt-2">
+                  <button
+                    type="submit"
+                    className="btn btn-success btn-compact !w-auto !min-w-[170px] sm:!min-w-[200px] !px-6 !py-2.5 !text-[15px] sm:!text-[16px] !font-semibold !rounded-xl !mx-auto !shadow-sm hover:!shadow-md hover:!-translate-y-0.5 !transition-all !cursor-pointer"
+                    disabled={sending}
+                  >
+                    {sending ? "Sending..." : "Contact Us"}
+                  </button>
+                </div>
               </form>
             </div>
           </div>

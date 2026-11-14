@@ -18,32 +18,61 @@
   margin-bottom: 20px;
 }
 
-/* Steps Grid */
-.steps-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 30px;
+/* Steps Carousel & Slider (Matching Section 3 Vendors) */
+.steps-carousel-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  position: relative;
+  margin: 0 auto;
+}
+
+.steps-slider-overflow {
+  flex-grow: 1;
+  overflow: hidden;
+  width: 100%;
+  border-radius: 24px;
+  padding: 16px 8px;
+  margin: -16px -8px;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.steps-slider-track {
+  display: flex;
+  gap: 24px;
+  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.step-card-slide {
+  box-sizing: border-box;
 }
 
 /* Step Card */
 .step-card {
-  background: var(--color-background);
+  background: var(--color-background, #ffffff);
   border-radius: 20px;
   padding: 30px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(0, 0, 0, 0.04);
 }
 
 .step-card:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
-  border-color: var(--color-primary);
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
 }
 
 /* Card Header */
 .card-header {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   margin-bottom: 25px;
 }
 
@@ -56,33 +85,90 @@
   justify-content: center;
   color: white;
   font-size: 1.5rem;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
 }
 
 .step-number {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #f0f0f0;
+  color: #e2e8f0;
 }
 
 /* Card Body */
+.step-card .card-body {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .step-title {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 700;
-  color: #333;
-  margin-bottom: 15px;
+  color: #1e293b;
+  margin-bottom: 14px;
 }
 
 .step-description {
-  color: #666;
+  color: #64748b;
   line-height: 1.6;
   font-size: 0.95rem;
+  margin-bottom: 20px;
 }
 
 /* Card Footer */
+.card-footer {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
 .progress-bar {
   height: 6px;
   border-radius: 3px;
   transition: width 0.3s ease;
+}
+
+/* Bottom Navigation Controls (Matching Section 3 Vendors exactly) */
+.vendors-bottom-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.vendor-nav-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  color: #198754;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+}
+
+.vendor-nav-arrow:hover:not(:disabled),
+.vendor-nav-arrow:focus:not(:disabled),
+.vendor-nav-arrow:active:not(:disabled) {
+  background-color: #198754;
+  color: #ffffff;
+  border-color: #198754;
+  box-shadow: 0 6px 20px rgba(25, 135, 84, 0.25);
+  transform: translateY(-2px);
+}
+
+.vendor-nav-arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background-color: #f9fafb;
+  border-color: #e5e7eb;
+  color: #d1d5db;
+  box-shadow: none;
 }
 
 /* CTA */
@@ -137,25 +223,29 @@
     box-shadow: 0 10px 20px #0003;
 }
 
-/* Responsive Grid */
+/* Responsive Grid & Carousel Rules */
 @media (max-width: 1024px) {
-  .steps-grid { grid-template-columns: repeat(2, 1fr); gap: 25px; }
   .cta-content-green { flex-direction: column; text-align: center; gap: 30px; }
   .cta-text h1 { font-size: 2rem; }
 }
 
 @media (max-width: 768px) {
-  .steps-grid { grid-template-columns: 1fr; gap: 20px; }
-  .section-title { font-size: 2.5rem; }
-  .step-title { font-size: 1.3rem; }
+  .section-title { font-size: 2.2rem; }
+  .step-title { font-size: 1.25rem; }
+  .step-card { padding: 24px 20px; }
+  .vendor-nav-arrow { width: 40px; height: 40px; }
   .cta-text h1 { font-size: 1.75rem; }
   .full-width-cta { padding: 40px 0; }
 }
 
 @media (max-width: 480px) {
-  .section-title { font-size: 2rem; }
-  .step-icon { width: 50px; height: 50px; font-size: 1.2rem; }
+  .section-title { font-size: 1.8rem; }
+  .step-card { padding: 20px 16px; border-radius: 16px; }
+  .step-icon { width: 48px; height: 48px; font-size: 1.2rem; }
   .step-number { font-size: 2rem; }
+  .step-title { font-size: 1.15rem; margin-bottom: 10px; }
+  .step-description { font-size: 0.88rem; margin-bottom: 16px; line-height: 1.5; }
+  .vendor-nav-arrow { width: 38px; height: 38px; }
   .cta-text h1 { font-size: 1.5rem; }
   .cta-button-white { padding: 12px 25px; font-size: 0.9rem; }
 }

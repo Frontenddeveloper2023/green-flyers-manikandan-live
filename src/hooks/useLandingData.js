@@ -24,6 +24,36 @@ const processRawData = (rawData) => {
 
     return {
         backgroundImage: rawData.backgroundImage || null,
+        loginContent: {
+            title:
+                rawData.loginpageContent?.title ??
+                rawData.loginPageContent?.title ??
+                rawData.loginContent?.title ??
+                rawData.backgroundImage?.title ??
+                rawData.backgroundImage?.login_title ??
+                localStorage.getItem("login_page_title") ??
+                "Welcome",
+            subtitle:
+                rawData.loginpageContent?.description ??
+                rawData.loginPageContent?.description ??
+                rawData.loginContent?.description ??
+                rawData.loginContent?.subtitle ??
+                rawData.backgroundImage?.subtitle ??
+                rawData.backgroundImage?.login_subtitle ??
+                localStorage.getItem("login_page_description") ??
+                localStorage.getItem("login_page_subtitle") ??
+                "Sign In With",
+            description:
+                rawData.loginpageContent?.description ??
+                rawData.loginPageContent?.description ??
+                rawData.loginContent?.description ??
+                rawData.loginContent?.subtitle ??
+                rawData.backgroundImage?.subtitle ??
+                rawData.backgroundImage?.login_subtitle ??
+                localStorage.getItem("login_page_description") ??
+                localStorage.getItem("login_page_subtitle") ??
+                "Sign In With",
+        },
         carousel: Array.isArray(rawData.carousel)
             ? rawData.carousel
                 .filter(slide => slide.isActive === true || slide.isActive === "true")
@@ -60,14 +90,21 @@ const processRawData = (rawData) => {
                     rawData.cta2.buttonText ??
                     rawData.cta2.btn_text ??
                     localStorage.getItem("cta2_button_name") ??
-                    "Get Started Today",
+                    "Green Skies Newsroom",
                 button_text:
                     rawData.cta2.button_name ??
                     rawData.cta2.button_text ??
                     rawData.cta2.buttonText ??
                     rawData.cta2.btn_text ??
                     localStorage.getItem("cta2_button_name") ??
-                    "Get Started Today",
+                    "Green Skies Newsroom",
+                button_url:
+                    rawData.cta2.button_url ??
+                    rawData.cta2.button_link ??
+                    rawData.cta2.url ??
+                    rawData.cta2.link ??
+                    localStorage.getItem("cta2_button_url") ??
+                    "/greenskies",
             }
             : null,
         faq: Array.isArray(rawData.faq)

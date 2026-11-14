@@ -466,7 +466,7 @@ const BlogDetail = () => {
             ) : (
               /* FULL BLOG DETAIL VIEW */
               <div
-                className="!w-full !rounded-[20px] !p-6 sm:!p-[30px] "
+                className="!w-full !rounded-[20px]  sm:!p-[30px] "
                
               >
                 {/* Category Badge & Date */}
@@ -483,55 +483,58 @@ const BlogDetail = () => {
                 </div>
 
                 {/* Main Blog Title */}
-                <h1 className="!font-[700] !leading-[1.25] !text-[var(--color-text)] !my-[var(--spacing-lg)] !text-[1.5rem] sm:!text-[1.85rem] md:!text-[2.2rem]">
+                <h1 className="!font-[700] !leading-[1.25] !text-[var(--color-text)] !my-[var(--spacing-lg)] !text-[1.15rem] xs:!text-[1.25rem] sm:!text-[1.85rem] md:!text-[2.2rem]">
                   {currentPost.title}
                 </h1>
 
                 {/* Social Media Share Bar */}
-                <div className="!flex !flex-wrap !items-center !gap-2.5 sm:!gap-3 !mb-7 !pb-5 !border-b !border-[#c8e6c9]/50">
-                  <span className="!text-[12px] !font-bold !tracking-wider !text-neutral-500 !mr-1 !hidden sm:!inline">
+                <div className="!flex !flex-wrap !items-center !gap-2 sm:!gap-3 !mb-7 !pb-5 !border-b !border-[#c8e6c9]/50">
+                  <span className="!text-[12px] !font-bold !tracking-wider !text-neutral-500 !mr-1">
                     Share :
                   </span>
                   <button
                     onClick={() => handleShare("facebook")}
-                    className="!inline-flex !items-center !gap-2 !px-3 !py-1.5 !bg-[#1877f2] hover:!bg-[#1567d3] !text-white !text-[12px] !font-semibold !rounded-lg !border-0 !cursor-pointer !transition-all !shadow-sm"
+                    className="!inline-flex !items-center !justify-center !gap-2 !p-2 sm:!px-3 sm:!py-1.5 !w-8 !h-8 sm:!w-auto sm:!h-auto !bg-[#1877f2] hover:!bg-[#1567d3] !text-white !text-[12px] !font-semibold !rounded-lg !border-0 !cursor-pointer !transition-all !shadow-sm"
                     title="Share on Facebook"
+                    aria-label="Share on Facebook"
                   >
                     <FaFacebookF className="!text-xs" />
-                    <span>Facebook</span>
+                    <span className="!hidden sm:!inline">Facebook</span>
                   </button>
                   <button
                     onClick={() => handleShare("linkedin")}
-                    className="!inline-flex !items-center !gap-2 !px-3 !py-1.5 !bg-[#0a66c2] hover:!bg-[#084e96] !text-white !text-[12px] !font-semibold !rounded-lg !border-0 !cursor-pointer !transition-all !shadow-sm"
+                    className="!inline-flex !items-center !justify-center !gap-2 !p-2 sm:!px-3 sm:!py-1.5 !w-8 !h-8 sm:!w-auto sm:!h-auto !bg-[#0a66c2] hover:!bg-[#084e96] !text-white !text-[12px] !font-semibold !rounded-lg !border-0 !cursor-pointer !transition-all !shadow-sm"
                     title="Share on LinkedIn"
+                    aria-label="Share on LinkedIn"
                   >
                     <FaLinkedinIn className="!text-xs" />
-                    <span>LinkedIn</span>
+                    <span className="!hidden sm:!inline">LinkedIn</span>
                   </button>
                   <button
                     onClick={() => handleShare("whatsapp")}
-                    className="!inline-flex !items-center !gap-2 !px-3 !py-1.5 !bg-[#25d366] hover:!bg-[#20bd5a] !text-white !text-[12px] !font-semibold !rounded-lg !border-0 !cursor-pointer !transition-all !shadow-sm"
+                    className="!inline-flex !items-center !justify-center !gap-2 !p-2 sm:!px-3 sm:!py-1.5 !w-8 !h-8 sm:!w-auto sm:!h-auto !bg-[#25d366] hover:!bg-[#20bd5a] !text-white !text-[12px] !font-semibold !rounded-lg !border-0 !cursor-pointer !transition-all !shadow-sm"
                     title="Share on WhatsApp"
+                    aria-label="Share on WhatsApp"
                   >
                     <FaWhatsapp className="!text-sm" />
-                    <span>WhatsApp</span>
+                    <span className="!hidden sm:!inline">WhatsApp</span>
                   </button>
 
                   {/* Copy Link Option */}
                   <button
                     onClick={handleCopyLink}
-                    className={`!inline-flex !items-center !gap-2 !px-3 !py-1.5 !text-[12px] !font-semibold !rounded-lg !border !cursor-pointer !transition-all !shadow-sm ${copied
+                    className={`!inline-flex !items-center !justify-center !gap-2 !p-2 sm:!px-3 sm:!py-1.5 !w-8 !h-8 sm:!w-auto sm:!h-auto !text-[12px] !font-semibold !rounded-lg !border !cursor-pointer !transition-all !shadow-sm ${copied
                         ? "!bg-[#2e7d32] !border-[#2e7d32] !text-white"
                         : "!bg-white !border-[#c8e6c9] hover:!border-[#2e7d32] !text-neutral-700 hover:!text-[#2e7d32]"
                       }`}
-                    title="Copy page link"
+                    title={copied ? "Link Copied!" : "Copy page link"}
                     aria-label="Copy page link"
                   >
                     <FontAwesomeIcon
                       icon={copied ? faCheck : faLink}
                       className={`!text-xs ${copied ? "!text-white" : "!text-[#2e7d32]"}`}
                     />
-                    <span>{copied ? "Link Copied!" : "Copy Link"}</span>
+                    <span className="!hidden sm:!inline">{copied ? "Link Copied!" : "Copy Link"}</span>
                   </button>
 
                   {/* More Share Options */}
@@ -566,7 +569,7 @@ const BlogDetail = () => {
 
           {/* Right Column: Sticky Category Widget */}
           <aside className="lg:!col-span-4 !w-full lg:!sticky lg:!top-[20px] !space-y-6">
-            <div className="!w-full !rounded-[20px] !p-6 sm:!p-7">
+            <div className="!w-full !rounded-[20px] ">
               {/* Categories Header */}
               <div className="!flex !items-center !justify-between !mb-5">
                 <h3 className="!text-[22px] sm:!text-[24px] !font-bold !text-neutral-900 !tracking-tight !m-0">
@@ -589,9 +592,9 @@ const BlogDetail = () => {
               <div className="!flex !flex-wrap !gap-2">
                 {categories.map((cat) => {
                   const isSelected =
-                    activeCategoryFilter !== "All"
-                      ? activeCategoryFilter === cat
-                      : currentPost.category === cat;
+                    activeCategoryFilter === "All"
+                      ? cat === "All"
+                      : activeCategoryFilter === cat;
 
                   return (
                     <button
@@ -614,20 +617,19 @@ const BlogDetail = () => {
         </div>
 
         {/* Related Blogs Section at Bottom */}
-        <section className="!mt-16 !pt-10 !border-t !border-[#c8e6c9]">
-          <div className="!flex !items-center !justify-between !mb-8">
+        <section className="!mt-12 sm:!mt-16 !pt-8 sm:!pt-10 !border-t !border-[#c8e6c9]">
+          <div className="!flex !items-center !justify-between !mb-6 sm:!mb-8">
             <div>
-             
-              <h2 className="!text-[24px] sm:!text-[28px] !font-bold !text-neutral-900 !mt-1 !mb-0 !tracking-tight">
+              <h2 className="!text-[18px] xs:!text-[20px] sm:!text-[28px] !font-bold !text-neutral-900 !mt-1 !mb-0 !tracking-tight">
                 Related News
               </h2>
             </div>
             <Link
               to="/blog"
-              className="!inline-flex !items-center !gap-1.5 !text-xs !font-bold !uppercase !tracking-wider !text-[#2e7d32] hover:!text-[#1b5e20] !no-underline"
+              className="!inline-flex !items-center !gap-1.5 !text-[11px] sm:!text-xs !font-bold !tracking-wider !text-[#2e7d32] hover:!text-[#1b5e20] !no-underline"
             >
               <span>View All</span>
-              <FontAwesomeIcon icon={faArrowRight} className="!text-[10px]" />
+              <FontAwesomeIcon icon={faArrowRight} className="!text-[9px] sm:!text-[10px]" />
             </Link>
           </div>
 
@@ -653,26 +655,26 @@ const BlogDetail = () => {
                   </div>
                 </div>
 
-                <div className="!p-5 !flex !flex-col !flex-1">
-                  <div className="!flex !items-center !justify-between !text-[11px] !font-semibold !text-[#2e7d32] !mb-2">
+                <div className="!p-4 sm:!p-5 !flex !flex-col !flex-1">
+                  <div className="!flex !items-center !justify-between !text-[10.5px] sm:!text-[11px] !font-semibold !text-[#2e7d32] !mb-2">
                     <span className="!bg-[#e8f5e9] !text-[#2e7d32] !px-2.5 !py-0.5 !rounded-full !font-bold">
                       {post.category}
                     </span>
                     <span className="!text-neutral-500">{post.date}</span>
                   </div>
 
-                  <h3 className="!text-[16px] sm:!text-[17px] !font-bold !leading-[1.35] !text-[#333333] group-hover:!text-[#2e7d32] !mb-2.5 line-clamp-2 !transition-colors">
+                  <h3 className="!text-[14.5px] xs:!text-[15px] sm:!text-[17px] !font-bold !leading-[1.35] !text-[#333333] group-hover:!text-[#2e7d32] !mb-2 line-clamp-2 !transition-colors">
                     {post.title}
                   </h3>
 
-                  <p className="!text-[13px] !leading-relaxed !text-[#666666] !mb-4 line-clamp-2 !flex-1">
+                  <p className="!text-[12px] sm:!text-[13px] !leading-relaxed !text-[#666666] !mb-3 sm:!mb-4 line-clamp-2 !flex-1">
                     {post.summary}
                   </p>
 
                   <div className="!pt-3 !border-t !border-[#c8e6c9]/40">
-                    <span className="!inline-flex !items-center !gap-1.5 !text-xs !font-bold !uppercase !tracking-wider !text-[#2e7d32] group-hover:!translate-x-1 !transition-all">
+                    <span className="!inline-flex !items-center !gap-1.5 !text-[11px] sm:!text-xs !font-bold !tracking-wider !text-[#2e7d32] group-hover:!translate-x-1 !transition-all">
                       <span>Read More</span>
-                      <FontAwesomeIcon icon={faArrowRight} className="!text-[10px]" />
+                      <FontAwesomeIcon icon={faArrowRight} className="!text-[9px] sm:!text-[10px]" />
                     </span>
                   </div>
                 </div>
@@ -686,7 +688,7 @@ const BlogDetail = () => {
       {showScrollTop && (
         <button
           onClick={scrollToTop}
-          className="!fixed !bottom-7 !right-7 !w-11 !h-11 !bg-[#2e7d32] !text-white !shadow-lg !flex !items-center !justify-center !cursor-pointer !z-50 !rounded-full hover:!bg-[#1b5e20] !transition-all !text-sm"
+          className="!fixed !bottom-5 !right-5 sm:!bottom-7 sm:!right-7 !w-9 !h-9 sm:!w-11 sm:!h-11 !bg-[#2e7d32] !text-white !shadow-lg !flex !items-center !justify-center !cursor-pointer !z-50 !rounded-full hover:!bg-[#1b5e20] !transition-all !text-xs sm:!text-sm active:!scale-95"
           aria-label="Back to top"
         >
           <FontAwesomeIcon icon={faArrowUp} />

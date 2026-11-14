@@ -257,5 +257,19 @@ export const updateFaqContent = (data) => {
     });
 };
 
+// Login Page Content (Title & Description)
+export const getLoginPageContent = () => {
+    return api.get("/admin/home-manage/loginpage-content");
+};
+
+export const updateLoginPageContent = (data) => {
+    return api.put("/admin/home-manage/loginpage-content", data, {
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+};
+
+
 
 

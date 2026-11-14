@@ -9,6 +9,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../../slices/userSlice";
 import { logoutUser } from '../../api/userService';
 import useLandingData from '../../hooks/useLandingData';
+import { getCta1Prefix } from '../../utils/prefixHelper';
 
 const Header = () => {
     const [showDropdown, setShowDropdown] = useState(false);
@@ -19,13 +20,21 @@ const Header = () => {
     // ✅ Landing data for dynamic button names
     const { data: landingData } = useLandingData();
 
-    // CTA 2 controls Green Skies Newsroom button name
+    // CTA 2 controls Green Skies Newsroom button name & link
     const cta2BtnName =
         landingData?.callToAction2?.button_name ||
         landingData?.callToAction2?.button_text ||
         localStorage.getItem("cta2_button_name") ||
         localStorage.getItem("cta2_button_text") ||
         "Green Skies Newsroom";
+
+    const cta2BtnUrl =
+        landingData?.callToAction2?.button_url ||
+        landingData?.callToAction2?.button_link ||
+        landingData?.callToAction2?.url ||
+        landingData?.callToAction2?.link ||
+        localStorage.getItem("cta2_button_url") ||
+        "/greenskies";
 
     // CTA 1 controls Get Started button name
     const cta1BtnName =
@@ -55,11 +64,13 @@ const Header = () => {
         navigate("/");
     };
 
-    const handleLogin = () => { navigate("/login"); };
+    const cta1Prefix = getCta1Prefix(cta1BtnName);
+
+    const handleLogin = () => { navigate(`/${cta1Prefix}/login`); };
     const toggleDropdown = () => setShowDropdown(prev => !prev);
     const handleDashboard = () => {
         setShowDropdown(false);
-        navigate("/dashboard");
+        navigate(`/${cta1Prefix}/dashboard`);
     };
 
     const resolveProfileImage = (profilePic) => {
@@ -92,12 +103,32 @@ const Header = () => {
 
                     {/* RIGHT SIDE */}
                     <div className="col-6 text-end">
-                        <nav className="hero-nav">
-                            {/* EXTRA BUTTON: Green Skies Newsroom */}
-                            <Link to="/blog" className="hero-auth-btn newsroom-btn" title={cta2BtnName}>
-                                <FontAwesomeIcon icon={faNewspaper} />
-                                <span>{cta2BtnName}</span>
-                            </Link>
+                        <nav className="hero-nav !flex !flex-col sm:!flex-row !items-end sm:!items-center !justify-end !gap-2 sm:!gap-3">
+                            {/* EXTRA BUTTON: Driven by CTA 2 name & url from admin */}
+                            {(() => {
+                                const isExternal = cta2BtnUrl.startsWith("http://") || cta2BtnUrl.startsWith("https://");
+                                return isExternal ? (
+                                    <a
+                                        href={cta2BtnUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="hero-auth-btn newsroom-btn !text-[12px] sm:!text-[13px] md:!text-[14px] !py-1.5 sm:!py-2 !px-3 sm:!px-4 !rounded-lg sm:!rounded-xl !inline-flex !items-center !justify-center !gap-1.5 sm:!gap-2 !shadow-sm !leading-tight !w-auto"
+                                        title={cta2BtnName}
+                                    >
+                                        <FontAwesomeIcon icon={faNewspaper} className="!text-[11px] sm:!text-[12px]" />
+                                        <span className="!whitespace-nowrap">{cta2BtnName}</span>
+                                    </a>
+                                ) : (
+                                    <Link
+                                        to={cta2BtnUrl}
+                                        className="hero-auth-btn newsroom-btn !text-[12px] sm:!text-[13px] md:!text-[14px] !py-1.5 sm:!py-2 !px-3 sm:!px-4 !rounded-lg sm:!rounded-xl !inline-flex !items-center !justify-center !gap-1.5 sm:!gap-2 !shadow-sm !leading-tight !w-auto"
+                                        title={cta2BtnName}
+                                    >
+                                        <FontAwesomeIcon icon={faNewspaper} className="!text-[11px] sm:!text-[12px]" />
+                                        <span className="!whitespace-nowrap">{cta2BtnName}</span>
+                                    </Link>
+                                );
+                            })()}
 
                             {/* ------------------------------------- */}
                             {/*   LOGGED IN USER                      */}
@@ -156,9 +187,12 @@ const Header = () => {
                                 // -------------------------------------
                                 // NOT LOGGED IN - Get Started
                                 // -------------------------------------
-                                <button className="hero-auth-btn primary" onClick={handleLogin}>
-                                    <FontAwesomeIcon icon={faUser} />
-                                    <span>{cta1BtnName}</span>
+                                <button
+                                    className="hero-auth-btn primary !text-[12px] sm:!text-[13px] md:!text-[14px] !py-1.5 sm:!py-2 !px-3 sm:!px-4 !rounded-lg sm:!rounded-xl !inline-flex !items-center !justify-center !gap-1.5 sm:!gap-2 !shadow-sm !leading-tight !w-auto"
+                                    onClick={handleLogin}
+                                >
+                                    <FontAwesomeIcon icon={faUser} className="!text-[11px] sm:!text-[12px]" />
+                                    <span className="!whitespace-nowrap">{cta1BtnName}</span>
                                 </button>
                             )}
                         </nav>

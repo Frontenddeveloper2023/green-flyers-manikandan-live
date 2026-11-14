@@ -13,6 +13,7 @@ import {
   faExclamationTriangle,
   faEdit,
   faChevronDown,
+  faNewspaper,
 } from "@fortawesome/free-solid-svg-icons";
 import { useSelector, useDispatch } from "react-redux";
 import { updateProfile, logout } from "../../slices/userSlice";
@@ -22,6 +23,8 @@ import profile from "../../assets/images/profile.png";
 import bgLarge from "/header-bg3.webp";
 import bgSmall from "/5.webp";
 import { Link, useNavigate } from "react-router-dom";
+import useLandingData from "../../hooks/useLandingData";
+import "../../Pages/Header/Header.css";
 import {
   editUser,
   getNotificationSend,
@@ -33,6 +36,25 @@ import {
 const DashboardHeader = ({ onOpenTripDetails }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+
+  // Dynamic Landing data for CTA 2 Green Skies Newsroom button
+  const { data: landingData } = useLandingData();
+
+  const cta2BtnName =
+    landingData?.callToAction2?.button_name ||
+    landingData?.callToAction2?.button_text ||
+    localStorage.getItem("cta2_button_name") ||
+    localStorage.getItem("cta2_button_text") ||
+    "Green Skies Newsroom";
+
+  const cta2BtnUrl =
+    landingData?.callToAction2?.button_url ||
+    landingData?.callToAction2?.button_link ||
+    landingData?.callToAction2?.url ||
+    landingData?.callToAction2?.link ||
+    localStorage.getItem("cta2_button_url") ||
+    "/greenskies";
+
   const [isEditOptionOpen, setIsEditOptionOpen] = useState(false);
   const [editFirstName, setEditFirstName] = useState("");
   const [editLastName, setEditLastName] = useState("");
@@ -376,183 +398,217 @@ const DashboardHeader = ({ onOpenTripDetails }) => {
         </div>
 
         {/* Right Side - User Actions */}
-        <div className="header-actions">
-          {/* Notifications Bell */}
-          <div className="notification-wrapper" ref={notificationsRef}>
-            <button
-              className={`notification-btn ${adminNotifications.length > 0 ? "has-notifications" : ""}`}
-              onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-            >
-              <FontAwesomeIcon icon={faBell} />
-              {unreadCount > 0 && (
-                <span className="notification-badge">{unreadCount}</span>
-              )}
-            </button>
+        <div className="header-actions !flex !flex-col sm:!flex-row !items-end sm:!items-center !gap-1.5 sm:!gap-3">
+          {/* Green Skies Newsroom Button (CTA 2) - TOP on mobile, FIRST on md/lg desktop */}
+          <div className="order-1">
+            {(() => {
+              const isExternal =
+                cta2BtnUrl.startsWith("http://") ||
+                cta2BtnUrl.startsWith("https://");
+              return isExternal ? (
+                <a
+                  href={cta2BtnUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-auth-btn newsroom-btn !text-[11px] sm:!text-[13px] md:!text-[14px] !py-1 sm:!py-1.5 md:!py-2 !px-2.5 sm:!px-3.5 !rounded-lg sm:!rounded-xl !inline-flex !items-center !justify-center !gap-1.5 !shadow-sm !leading-tight !w-auto"
+                  title={cta2BtnName}
+                >
+                  <FontAwesomeIcon icon={faNewspaper} className="!text-[10px] sm:!text-[11px]" />
+                  <span className="!whitespace-nowrap">{cta2BtnName}</span>
+                </a>
+              ) : (
+                <Link
+                  to={cta2BtnUrl}
+                  className="hero-auth-btn newsroom-btn !text-[11px] sm:!text-[13px] md:!text-[14px] !py-1 sm:!py-1.5 md:!py-2 !px-2.5 sm:!px-3.5 !rounded-lg sm:!rounded-xl !inline-flex !items-center !justify-center !gap-1.5 !shadow-sm !leading-tight !w-auto"
+                  title={cta2BtnName}
+                >
+                  <FontAwesomeIcon icon={faNewspaper} className="!text-[10px] sm:!text-[11px]" />
+                  <span className="!whitespace-nowrap">{cta2BtnName}</span>
+                </Link>
+              );
+            })()}
+          </div>
 
-            {isNotificationsOpen && (
-              <div className="notifications-dropdown">
-                <div className="notifications-header">
-                  <h3>Notifications</h3>
-                </div>
+          {/* DOWNSIDE on mobile, SECOND & THIRD on md/lg desktop: Notification Bell then User Profile */}
+          <div className="!flex !items-center !gap-2 sm:!gap-3 order-2">
+            {/* Notifications Bell */}
+            <div className="notification-wrapper" ref={notificationsRef}>
+              <button
+                className={`notification-btn ${adminNotifications.length > 0 ? "has-notifications" : ""} !w-[32px] !h-[32px] sm:!w-[40px] sm:!h-[40px] !text-[12px] sm:!text-[15px]`}
+                onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
+              >
+                <FontAwesomeIcon icon={faBell} />
+                {unreadCount > 0 && (
+                  <span className="notification-badge !w-[15px] !h-[15px] !text-[9px] -top-1 -right-1">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
 
-                {adminNotifications.length > 0 ? (
-                  <div className="notifications-list">
-                    {adminNotifications.map((item) => {
-                      const isRead = item.is_read === "true";
+              {isNotificationsOpen && (
+                <div className="notifications-dropdown">
+                  <div className="notifications-header">
+                    <h3>Notifications</h3>
+                  </div>
 
-                      return (
-                        <div key={item.id} className={`notification-item`}>
-                          <FontAwesomeIcon
-                            icon={faExclamationTriangle}
-                            className="notification-icon"
-                          />
+                  {adminNotifications.length > 0 ? (
+                    <div className="notifications-list">
+                      {adminNotifications.map((item) => {
+                        const isRead = item.is_read === "true";
 
-                          <div className="notification-content">
-                            <>
-                              <h4>{item.title}</h4>
-                              <p>{item.message}</p>
-                            </>
+                        return (
+                          <div key={item.id} className={`notification-item`}>
+                            <FontAwesomeIcon
+                              icon={faExclamationTriangle}
+                              className="notification-icon"
+                            />
 
-                            <span className="notification-date">
+                            <div className="notification-content">
+                              <>
+                                <h4>{item.title}</h4>
+                                <p>{item.message}</p>
+                              </>
+
                               <span className="notification-date">
-                                {formatDate(item.created_at)}
+                                <span className="notification-date">
+                                  {formatDate(item.created_at)}
+                                </span>
                               </span>
-                            </span>
-                          </div>
+                            </div>
 
-                          <button
-                            className={`action-btn 
+                            <button
+                              className={`action-btn 
         ${item.status === "approved" ? "btn-approved" : ""} 
         ${item.status === "rejected" || item.status === "deleted" ? "btn-rejected" : ""}
         ${item.is_read === "true" ? "btn-disabled" : ""}
     `}
-                            disabled={item.is_read === "true"}
-                            onClick={() => {
-                              if (item.is_read === "true") return;
-                              handleNotificationClick(item);
+                              disabled={item.is_read === "true"}
+                              onClick={() => {
+                                if (item.is_read === "true") return;
+                                handleNotificationClick(item);
+                              }}
+                            >
+                              {item.status === "deleted" ||
+                                item.status === "reminder"
+                                ? "Read"
+                                : "View"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="no-notifications">
+                      <p>No notifications</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* User Profile Dropdown */}
+            <div className="hero-user-menu" ref={dropdownRef}>
+              <button
+                className="user-profile-btn !p-0.5 sm:!p-2 !gap-1"
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                aria-label="User menu"
+                aria-expanded={isDropdownOpen}
+              >
+                <div className="profile-pic !w-[32px] !h-[32px] sm:!w-[40px] sm:!h-[40px] !m-0">
+                  <img
+                    src={resolveProfileImage(userData.profilePic)}
+                    alt="Profile"
+                    className="profile-pic !w-[32px] !h-[32px] sm:!w-[40px] sm:!h-[40px] !m-0"
+                    onError={(e) => {
+                      e.target.src = profile;
+                    }}
+                  />
+                </div>
+                <span className="user-name header-user-name !hidden sm:!inline !text-[13px] md:!text-[14px]">
+                  {(userData?.name || "").length > 10
+                    ? (userData?.name || "").substring(0, 10) + "…"
+                    : userData?.name || ""}
+                </span>
+
+                <FontAwesomeIcon
+                  icon={faChevronDown}
+                  className={`dropdown-arrow header-dropdown-icon !text-[10px] sm:!text-xs ${isDropdownOpen ? "rotate" : ""}`}
+                />
+              </button>
+
+              {isDropdownOpen && (
+                <div className="profile-home">
+                  <div className="dropdown-profile-info">
+                    <div className="profile-header">
+                      <div className="profile-image-section">
+                        <div className="profile-image-container">
+                          <img
+                            src={resolveProfileImage(userData.profilePic)}
+                            alt="Profile"
+                            className="dropdown-profile-pic"
+                            onError={(e) => {
+                              e.target.src = profile;
                             }}
+                          />
+                          <button
+                            className="edit-profile-icon"
+                            onClick={handleEditProfilePicture}
+                            title="Edit profile picture"
+                            aria-label="Edit profile picture"
                           >
-                            {item.status === "deleted" ||
-                              item.status === "reminder"
-                              ? "Read"
-                              : "View"}
+                            <FontAwesomeIcon icon={faEdit} />
                           </button>
                         </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="no-notifications">
-                    <p>No notifications</p>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* User Profile Dropdown */}
-          <div className="hero-user-menu" ref={dropdownRef}>
-            <button
-              className="user-profile-btn"
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              aria-label="User menu"
-              aria-expanded={isDropdownOpen}
-            >
-              <div className="profile-pic">
-                <img
-                  src={resolveProfileImage(userData.profilePic)}
-                  alt="Profile"
-                  className="profile-pic"
-                  onError={(e) => {
-                    e.target.src = profile;
-                  }}
-                />
-              </div>
-              <span className="user-name header-user-name">
-                {(userData?.name || "").length > 10
-                  ? (userData?.name || "").substring(0, 10) + "…"
-                  : userData?.name || ""}
-                {/* {userData.name} */}
-              </span>
-
-              <FontAwesomeIcon
-                icon={faChevronDown}
-                className={`dropdown-arrow header-dropdown-icon ${isDropdownOpen ? "rotate" : ""}`}
-              />
-            </button>
-
-            {isDropdownOpen && (
-              <div className="profile-home">
-                <div className="dropdown-profile-info">
-                  <div className="profile-header">
-                    <div className="profile-image-section">
-                      <div className="profile-image-container">
-                        <img
-                          src={resolveProfileImage(userData.profilePic)}
-                          alt="Profile"
-                          className="dropdown-profile-pic"
-                          onError={(e) => {
-                            e.target.src = profile;
-                          }}
-                        />
-                        <button
-                          className="edit-profile-icon"
-                          onClick={handleEditProfilePicture}
-                          title="Edit profile picture"
-                          aria-label="Edit profile picture"
-                        >
-                          <FontAwesomeIcon icon={faEdit} />
-                        </button>
+                      </div>
+                      <div className="profile-details">
+                        <div className="name-section text-left">
+                          <h4>{userData?.name}</h4>
+                          {userData?.lastModified && (
+                            <p
+                              style={{
+                                fontSize: "11px",
+                                color: "#666",
+                                marginTop: "2px",
+                                marginBottom: "0",
+                              }}
+                            >
+                              Last updated:{" "}
+                              {new Date(userData.lastModified).toLocaleString(
+                                "en-US",
+                                {
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                  hour12: true,
+                                },
+                              )}
+                            </p>
+                          )}
+                        </div>
+                        {/* <p>{userData.email}</p> */}
                       </div>
                     </div>
-                    <div className="profile-details">
-                      <div className="name-section text-left">
-                        <h4>{userData?.name}</h4>
-                        {userData?.lastModified && (
-                          <p
-                            style={{
-                              fontSize: "11px",
-                              color: "#666",
-                              marginTop: "2px",
-                              marginBottom: "0",
-                            }}
-                          >
-                            Last updated:{" "}
-                            {new Date(userData.lastModified).toLocaleString(
-                              "en-US",
-                              {
-                                year: "numeric",
-                                month: "short",
-                                day: "numeric",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                                hour12: true,
-                              },
-                            )}
-                          </p>
-                        )}
-                      </div>
-                      {/* <p>{userData.email}</p> */}
-                    </div>
+                  </div>
+
+                  <div className="dropdown-divider-user"></div>
+
+                  <div className="dropdown-menu1">
+                    <button
+                      className="dropdown-item1 logout-item"
+                      onClick={handleLogout}
+                    >
+                      <FontAwesomeIcon
+                        icon={faSignOutAlt}
+                        className="dropdown-icon"
+                      />
+                      <span>Logout</span>
+                    </button>
                   </div>
                 </div>
-
-                <div className="dropdown-divider-user"></div>
-
-                <div className="dropdown-menu1">
-                  <button
-                    className="dropdown-item1 logout-item"
-                    onClick={handleLogout}
-                  >
-                    <FontAwesomeIcon
-                      icon={faSignOutAlt}
-                      className="dropdown-icon"
-                    />
-                    <span>Logout</span>
-                  </button>
-                </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </div>

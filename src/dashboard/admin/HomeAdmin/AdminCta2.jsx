@@ -3,12 +3,13 @@ import { Home, ArrowRight, Loader } from "lucide-react";
 import { showToast } from "../../../utils/toast";
 import { getCalltoAction2, updateCalltoAction2 } from "../../../api/manageHome";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSave, faNewspaper } from "@fortawesome/free-solid-svg-icons";
+import { faSave } from "@fortawesome/free-solid-svg-icons";
 
 const AdminCta2 = () => {
   const [sectionTitle, setSectionTitle] = useState("");
   const [sectionDescription, setSectionDescription] = useState("");
   const [buttonText, setButtonText] = useState("");
+  const [buttonUrl, setButtonUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [mainLoading, SetMainLoading] = useState(false);
 
@@ -34,7 +35,16 @@ const AdminCta2 = () => {
           localStorage.getItem("cta2_button_name") ??
           "Green Skies Newsroom";
 
+        const bUrl =
+          res.data.data.button_url ??
+          res.data.data.button_link ??
+          res.data.data.url ??
+          res.data.data.link ??
+          localStorage.getItem("cta2_button_url") ??
+          "/greenskies";
+
         setButtonText(bText);
+        setButtonUrl(bUrl);
       }
     } catch (err) {
       console.error(err);
@@ -55,6 +65,10 @@ const AdminCta2 = () => {
         button_name: buttonText || "Green Skies Newsroom",
         button_text: buttonText || "Green Skies Newsroom",
         btn_text: buttonText || "Green Skies Newsroom",
+        button_url: buttonUrl || "/greenskies",
+        button_link: buttonUrl || "/greenskies",
+        url: buttonUrl || "/greenskies",
+        link: buttonUrl || "/greenskies",
       };
 
       await updateCalltoAction2(payload);
@@ -62,6 +76,8 @@ const AdminCta2 = () => {
       // Save to localStorage for client-side persistence & fallback
       localStorage.setItem("cta2_button_name", buttonText || "Green Skies Newsroom");
       localStorage.setItem("cta2_button_text", buttonText || "Green Skies Newsroom");
+      localStorage.setItem("cta2_button_url", buttonUrl || "/greenskies");
+      localStorage.setItem("cta2_button_link", buttonUrl || "/greenskies");
 
       // Immediately update landing content cache
       try {
@@ -75,6 +91,8 @@ const AdminCta2 = () => {
               description: sectionDescription,
               button_name: buttonText || "Green Skies Newsroom",
               button_text: buttonText || "Green Skies Newsroom",
+              button_url: buttonUrl || "/greenskies",
+              button_link: buttonUrl || "/greenskies",
             };
           }
           localStorage.setItem("landing_content_cache", JSON.stringify(parsed));
@@ -140,7 +158,7 @@ const AdminCta2 = () => {
           </div>
 
           <div className="admin-form-group">
-            <label>Edit Button Name (Navbar "Green Skies Newsroom" & CTA 2)</label>
+            <label>Edit Button Name (Navbar & CTA 2)</label>
             <input
               type="text"
               value={buttonText}
@@ -150,39 +168,15 @@ const AdminCta2 = () => {
             />
           </div>
 
-          <div className="admin-form-group mt-2">
-            <label className="text-muted text-sm font-semibold mb-2 block">
-              Navbar Button Preview
-            </label>
-            <div
-              style={{
-                background: "#f8fafc",
-                padding: "14px 18px",
-                borderRadius: "8px",
-                border: "1px dashed #cbd5e1",
-                display: "inline-flex",
-                alignItems: "center",
-              }}
-            >
-              <button
-                type="button"
-                style={{
-                  color: "#ffffff",
-                  backgroundColor: "#198754",
-                  border: "1.5px solid #198754",
-                  padding: "8px 18px",
-                  borderRadius: "8px",
-                  fontWeight: "600",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  cursor: "default",
-                  boxShadow: "0 2px 8px rgba(25, 135, 84, 0.2)",
-                }}
-              >
-                <FontAwesomeIcon icon={faNewspaper} /> {buttonText || "Green Skies Newsroom"}
-              </button>
-            </div>
+          <div className="admin-form-group">
+            <label>Edit Button Link (URL / Route for CTA 2 & Navbar Newsroom)</label>
+            <input
+              type="text"
+              value={buttonUrl}
+              onChange={(e) => setButtonUrl(e.target.value)}
+              placeholder="/greenskies or https://greenflyers.club/greenskies"
+              className="admin-input"
+            />
           </div>
 
           <div className="faq-v-footer">
