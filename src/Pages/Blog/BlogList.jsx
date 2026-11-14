@@ -1,0 +1,339 @@
+import React, { useEffect, useState, useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faArrowUp,
+  faArrowRight,
+  faSearch,
+  faTimes,
+  faChevronLeft,
+  faChevronRight,
+  faCalendarAlt,
+} from "@fortawesome/free-solid-svg-icons";
+import { getBlogList, categories } from "../../data/blogData";
+
+const BlogList = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categoryParam = searchParams.get("category");
+  const searchParam = searchParams.get("search");
+
+  const [searchTerm, setSearchTerm] = useState(searchParam || "");
+  const [selectedCategory, setSelectedCategory] = useState(
+    categoryParam && categories.includes(categoryParam) ? categoryParam : "All"
+  );
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const postsPerPage = 6;
+
+  const allPosts = getBlogList();
+
+  // Sync state if query params change
+  useEffect(() => {
+    if (categoryParam && categories.includes(categoryParam)) {
+      setSelectedCategory(categoryParam);
+    }
+    if (searchParam !== null) {
+      setSearchTerm(searchParam);
+    }
+  }, [categoryParam, searchParam]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.title = "Newsroom & Aviation Insights | Green Flyers Club";
+
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyOverflowX = document.body.style.overflowX;
+
+    document.documentElement.style.overflow = "visible";
+    document.body.style.overflow = "visible";
+    document.body.style.overflowX = "visible";
+
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 300);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.overflowX = prevBodyOverflowX;
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, selectedCategory]);
+
+  // Filter blogs based on search keyword AND selected category
+  const filteredPosts = useMemo(() => {
+    return allPosts.filter((post) => {
+      const matchesCategory =
+        selectedCategory === "All" || post.category === selectedCategory;
+      const term = searchTerm.toLowerCase().trim();
+      const matchesSearch =
+        !term ||
+        post.title.toLowerCase().includes(term) ||
+        post.summary.toLowerCase().includes(term);
+      return matchesCategory && matchesSearch;
+    });
+  }, [searchTerm, selectedCategory, allPosts]);
+
+  const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
+  const paginatedPosts = useMemo(() => {
+    const startIndex = (currentPage - 1) * postsPerPage;
+    return filteredPosts.slice(startIndex, startIndex + postsPerPage);
+  }, [filteredPosts, currentPage, postsPerPage]);
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+    window.scrollTo({ top: 120, behavior: "smooth" });
+  };
+
+  return (
+    <div
+      className="!w-full !bg-gray-100/30 !min-h-screen !py-8  !font-sans"
+  
+    >
+      {/* Standard Home Page Container (aligns exactly with Header, Hero, and Sections) */}
+      <div className="container">
+        {/* Breadcrumb Navigation */}
+        <nav
+          aria-label="Breadcrumb"
+          className="!flex !items-center !gap-2 !text-[13px] !text-neutral-500 !mb-5"
+        >
+          <Link
+            to="/"
+            className="!text-neutral-500 hover:!text-[#2e7d32] !no-underline !transition-colors"
+          >
+            Home
+          </Link>
+          <span className="!text-neutral-400">/</span>
+          <span className="!text-[#2e7d32] !font-semibold">
+            Green Skies Newsroom
+          </span>
+        </nav>
+
+        {/* Section Header: Left Title + Right Search Bar Directly Beside It */}
+        <div
+          className="!flex !flex-col md:!flex-row md:!items-center !justify-between !gap-4 md:!gap-6 !pb-4 !mb-6 !border-b"
+          style={{ borderColor: "#c8e6c9" }}
+        >
+          {/* Section Heading with Left Image */}
+          <div className="!flex !items-center  !shrink-0">
+           
+            <h1 className="!text-[28px] sm:!text-[38px] !font-bold !tracking-tight !m-0 !leading-none !bg-gradient-to-r !from-[#2e7d32] !to-[#1565c0] !bg-clip-text !text-transparent">
+              Green Skies Newsroom
+            </h1>
+          </div>
+
+          {/* Search Blogs Input Moved to Right Corner with Rounded Borders matching Image */}
+          <div className="!relative !w-full sm:!w-80 md:!w-[340px] lg:!w-[380px] md:!ml-auto">
+            <span className="!absolute !inset-y-0 !left-0 !flex !items-center !pl-3.5 !pointer-events-none !text-neutral-400">
+              <FontAwesomeIcon icon={faSearch} className="!text-xs !text-[#2e7d32]" />
+            </span>
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search news & insights..."
+              className="!w-full !pl-9 !pr-9 !py-2 !text-[13.5px] !bg-white !border !border-[#c8e6c9] !rounded-2xl focus:!outline-none focus:!border-[#2e7d32] focus:!ring-1 focus:!ring-[#2e7d32]/30 !transition-all !text-neutral-800 placeholder:!text-neutral-400 !shadow-none"
+            />
+            {searchTerm && (
+              <button
+                onClick={() => setSearchTerm("")}
+                className="!absolute !inset-y-0 !right-0 !flex !items-center !pr-3 !text-neutral-400 hover:!text-neutral-700 !cursor-pointer !bg-transparent !border-0"
+                aria-label="Clear search"
+              >
+                <FontAwesomeIcon icon={faTimes} className="!text-xs" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Category NavLinks Bar on Top: Horizontal scroll on mobile, row-by-row centered wrapping on md/lg screens, no background */}
+        <div className="!relative !mb-9 !w-full !flex !justify-center">
+          <div className="!flex !items-center !gap-2 sm:!gap-2.5 !overflow-x-auto md:!overflow-visible md:!flex-wrap md:!justify-center !pb-2 md:!pb-0 no-scrollbar !max-w-full">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  setSearchParams(
+                    cat === "All"
+                      ? searchTerm ? { search: searchTerm } : {}
+                      : searchTerm ? { category: cat, search: searchTerm } : { category: cat }
+                  );
+                }}
+                className={`!px-3.5 sm:!px-4 !py-1.5 sm:!py-2 !rounded-xl !text-[13px] sm:!text-[14px] !font-medium !whitespace-nowrap !transition-all !cursor-pointer !border ${
+                  selectedCategory === cat
+                    ? "!bg-[#2e7d32] !text-white !border-[#2e7d32] !font-semibold !shadow-sm"
+                    : "!bg-transparent hover:!bg-[#f0f9ff] !text-[#0369a1] hover:!text-[#075985] !border-[#bae6fd]/80 hover:!border-[#7dd3fc]"
+                }`}
+              >
+                <span>{cat}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Full-width Blog Grid */}
+        <main className="!w-full">
+          {filteredPosts.length === 0 ? (
+            <div
+              className="!py-16 !text-center !rounded-[20px] !border !p-8 !bg-[var(--color-background)]"
+              style={{
+                backgroundColor: "var(--color-background, #f8fdf8)",
+                borderColor: "var(--color-border, #c8e6c9)",
+                boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
+              }}
+            >
+              <p className="!text-base !font-semibold !text-neutral-700 !mb-2">
+                No News found in this category matching your search.
+              </p>
+              <button
+                onClick={() => {
+                  setSearchTerm("");
+                  setSelectedCategory("All");
+                }}
+                className="!text-xs !font-bold !text-[#2e7d32] !uppercase !tracking-wider hover:!underline !bg-transparent !border-0 !cursor-pointer"
+              >
+                Reset filters & view all News
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Blog Post Grid: Exactly matching standard layout & rounded corners */}
+              <div className="!grid !grid-cols-1 md:!grid-cols-2 lg:!grid-cols-3 !gap-8">
+                {paginatedPosts.map((post) => (
+                  <article
+                    key={post.id}
+                    className="!flex !flex-col !rounded-[20px] !overflow-hidden !border !border-[#c8e6c9]/20 hover:!border-[#2e7d32]/20 hover:-!translate-y-2 !transition-all !duration-300 group !bg-[var(--color-background)]"
+                    style={{
+                      backgroundColor: "var(--color-background, #dffcdfff)",
+                      boxShadow: "0 10px 30px rgba(0,0,0,0.06)",
+                    }}
+                  >
+                    {/* Image Thumbnail with Rounded Corners matching site */}
+                    <div className="!p-4 !pb-0">
+                      <Link
+                        to={`/blog/${post.id}`}
+                        className="!w-full !aspect-[16/10] !overflow-hidden !rounded-[16px] !bg-neutral-100 !block"
+                      >
+                        <img
+                          src={post.image}
+                          alt={post.title}
+                          className="!w-full !h-full !object-cover !rounded-[16px] !transition-transform !duration-400 group-hover:!scale-105"
+                          loading="lazy"
+                        />
+                      </Link>
+                    </div>
+
+                    {/* Card Content - matches HowItWorks padding (30px) */}
+                    <div className="!p-[30px] !pt-5 !flex !flex-col !flex-1">
+                      {/* Category Badge & Date */}
+                      <div className="!flex !items-center !justify-between !text-[11px] !font-semibold !text-[#2e7d32] !mb-2.5">
+                        <span className="!bg-[#e8f5e9] !text-[#2e7d32] !px-2.5 !py-0.5 !rounded-full !font-bold">
+                          {post.category}
+                        </span>
+                        <div className="!flex !items-center !gap-1.5 !text-neutral-600 !normal-case">
+                          <FontAwesomeIcon icon={faCalendarAlt} className="!text-[10px]" />
+                          <span>{post.date}</span>
+                        </div>
+                      </div>
+
+                      {/* Blog Title: Exact match with HowItWorks .step-title (1.5rem / 24px, #333, bold) */}
+                      <h2 className="!text-[1.25rem] sm:!text-[1.5rem] !font-[700] !leading-[1.3] !text-[#333333] !mb-3 !tracking-tight">
+                        <Link
+                          to={`/blog/${post.id}`}
+                          className="!text-[#333333]/90 hover:!text-[#2e7d32] !no-underline !transition-colors"
+                        >
+                          {post.title}
+                        </Link>
+                      </h2>
+
+                      {/* Short Description: Exact match with HowItWorks .step-description (0.95rem / 15.2px, #666, line-height 1.6) */}
+                      <p className="!text-[0.95rem] !leading-[1.6] !text-[#666666] !mb-4 line-clamp-3 !font-normal !flex-1">
+                        {post.summary}
+                      </p>
+
+                      {/* Read More Link */}
+                      <div className="!pt-3 !border-t !border-[#c8e6c9]/40">
+                        <Link
+                          to={`/blog/${post.id}`}
+                          className="!inline-flex !items-center !gap-1.5 !text-xs !font-bold  !tracking-wider !text-[#2e7d32] hover:!text-[#1b5e20] group-hover:!translate-x-1 !transition-all !no-underline"
+                        >
+                          <span>Read More</span>
+                          <FontAwesomeIcon
+                            icon={faArrowRight}
+                            className="!text-[10px]"
+                          />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              {/* Pagination Controls */}
+              {totalPages > 1 && (
+                <div className="!flex !items-center !justify-center !gap-2 !mt-14 !pt-8 !border-t !border-[#c8e6c9]">
+                  <button
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="!inline-flex !items-center !justify-center !w-10 !h-10 !border !border-[#c8e6c9] !text-neutral-600 hover:!border-[#2e7d32] hover:!text-[#2e7d32] disabled:!opacity-30 disabled:!cursor-not-allowed disabled:hover:!border-[#c8e6c9] disabled:hover:!text-neutral-600 !rounded-xl !bg-white !transition-colors !cursor-pointer !text-xs !shadow-sm"
+                    aria-label="Previous Page"
+                  >
+                    <FontAwesomeIcon icon={faChevronLeft} />
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(
+                    (page) => (
+                      <button
+                        key={page}
+                        onClick={() => handlePageChange(page)}
+                        className={`!inline-flex !items-center !justify-center !w-10 !h-10 !text-xs !font-bold !transition-all !cursor-pointer !rounded-xl !border !shadow-sm ${currentPage === page
+                            ? "!bg-[#2e7d32] !text-white !border-[#2e7d32]"
+                            : "!bg-white !text-neutral-700 !border-[#c8e6c9] hover:!border-[#2e7d32] hover:!text-[#2e7d32]"
+                          }`}
+                      >
+                        {page}
+                      </button>
+                    )
+                  )}
+
+                  <button
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="!inline-flex !items-center !justify-center !w-10 !h-10 !border !border-[#c8e6c9] !text-neutral-600 hover:!border-[#2e7d32] hover:!text-[#2e7d32] disabled:!opacity-30 disabled:!cursor-not-allowed disabled:hover:!border-[#c8e6c9] disabled:hover:!text-neutral-600 !rounded-xl !bg-white !transition-colors !cursor-pointer !text-xs !shadow-sm"
+                    aria-label="Next Page"
+                  >
+                    <FontAwesomeIcon icon={faChevronRight} />
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </main>
+      </div>
+
+      {/* Floating Back to Top Button */}
+      {showScrollTop && (
+        <button
+          onClick={scrollToTop}
+          className="!fixed !bottom-7 !right-7 !w-11 !h-11 !bg-[#2e7d32] !text-white !shadow-lg !flex !items-center !justify-center !cursor-pointer !z-50 !rounded-full hover:!bg-[#1b5e20] !transition-all !text-sm"
+          aria-label="Back to top"
+        >
+          <FontAwesomeIcon icon={faArrowUp} />
+        </button>
+      )}
+    </div>
+  );
+};
+
+export default BlogList;

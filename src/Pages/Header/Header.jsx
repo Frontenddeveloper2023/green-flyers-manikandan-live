@@ -94,7 +94,7 @@ const Header = () => {
                     <div className="col-6 text-end">
                         <nav className="hero-nav">
                             {/* EXTRA BUTTON: Green Skies Newsroom */}
-                            <Link to="/greenskies" className="hero-auth-btn newsroom-btn" title={cta2BtnName}>
+                            <Link to="/blog" className="hero-auth-btn newsroom-btn" title={cta2BtnName}>
                                 <FontAwesomeIcon icon={faNewspaper} />
                                 <span>{cta2BtnName}</span>
                             </Link>
