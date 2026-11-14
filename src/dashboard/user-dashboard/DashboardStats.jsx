@@ -63,11 +63,11 @@ const DashboardStats = ({ itineraries = [], userId, refreshKey }) => {
     e.preventDefault();
     const x = e.pageX - gridRef.current.offsetLeft;
     const walk = (x - startX) * 2; // Scroll-fast multiplier
-    
+
     if (Math.abs(walk) > 5) {
       setHasDragged(true);
     }
-    
+
     // Constrain the drag to a maximum of one card width to prevent multi-card skipping on drag
     const cardWidth = gridRef.current.children[0]?.offsetWidth || 0;
     const itemWidth = cardWidth + 16; // 16px gap
@@ -99,16 +99,16 @@ const DashboardStats = ({ itineraries = [], userId, refreshKey }) => {
   useEffect(() => {
     if (!isMobile || !gridRef.current) return;
     const grid = gridRef.current;
-    
+
     // Jump to the middle set (index 4) so there is huge scroll buffer on both sides
     setTimeout(() => {
       const cardWidth = grid.children[0]?.offsetWidth || 0;
       if (cardWidth > 0 && grid.children[4]) {
         grid.style.scrollBehavior = 'auto';
-        
+
         // Use scrollIntoView to align the 5th item to the left without complex math
         grid.children[4].scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'start' });
-        
+
         setTimeout(() => grid.style.scrollBehavior = 'smooth', 50);
       }
     }, 200);
@@ -183,13 +183,16 @@ const DashboardStats = ({ itineraries = [], userId, refreshKey }) => {
         options.width = 1200;
         options.height = 627;
         options.pixelRatio = 1;
+        options.type = "image/jpeg";
+        options.quality = 0.88;
+        options.skipFonts = true; // ✅ Skips heavy font network downloads, drastically speeding up capture on mobile
       }
 
       const blob = await htmlToImage.toBlob(targetRef.current, options);
       if (!blob) throw new Error("Image generation failed");
 
       const formData = new FormData();
-      formData.append("image", blob, isSocialShare ? "social-share.png" : "share.png");
+      formData.append("image", blob, isSocialShare ? "social-share.jpg" : "share.png");
       formData.append("social_meta_tag_id", type);
       formData.append("user_id", userId);
 
@@ -209,11 +212,53 @@ const DashboardStats = ({ itineraries = [], userId, refreshKey }) => {
         );
         showToast.success("Opening Facebook share…");
       } else if (platform === "linkedin") {
-        window.open(
-          `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(urlToShare)}`,
-          "_blank",
-        );
-        showToast.success("Opening LinkedIn share…");
+        // 📱 Detect Mobile & Tablet Devices (iOS, Android, < 768px touch devices)
+        // Explicitly excludes Windows NT desktops so the Windows OS share modal never triggers on PC
+        const isMobileOrTablet =
+          /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+          (window.innerWidth <= 1024 &&
+            ('ontouchstart' in window || navigator.maxTouchPoints > 0) &&
+            !/Windows NT/i.test(navigator.userAgent));
+
+        // 📱 Direct Native Image Sharing for Mobile & Tablet:
+        // Passes the generated high-resolution photo directly into the native share sheet (files: [shareFile]).
+        // When user taps LinkedIn, the photo is already attached with 0-second scraper delay!
+        if (isMobileOrTablet && navigator.canShare) {
+          try {
+            const shareFile = new File([blob], "green-flyers-stats.jpg", {
+              type: blob.type || "image/jpeg",
+              lastModified: Date.now(),
+            });
+
+            if (navigator.canShare({ files: [shareFile] })) {
+              await navigator.share({
+                title: "Green Flyers Club",
+                text: `Proud to offset my air travel emissions with Green Flyers Club! 🌱\n${urlToShare}`,
+                files: [shareFile],
+              });
+              showToast.success("Shared successfully!");
+              return;
+            }
+          } catch (shareErr) {
+            if (shareErr.name === "AbortError") {
+              // User dismissed the share sheet
+              return;
+            }
+            console.warn("Mobile native share fallback:", shareErr);
+          }
+        }
+
+        // 💻 Desktop Web Share: Opens LinkedIn directly in a NEW TAB
+        try {
+          fetch(
+            `https://www.linkedin.com/post-inspector/inspect?url=${encodeURIComponent(urlToShare)}`,
+            { mode: "no-cors" },
+          ).catch(() => {});
+        } catch {}
+
+        const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(urlToShare)}`;
+        window.open(linkedinUrl, "_blank");
+        showToast.success("Opening LinkedIn in new tab…");
       } else if (platform === "copy") {
         try {
           // Try to copy the image blob directly (modern browsers)
@@ -474,8 +519,8 @@ const DashboardStats = ({ itineraries = [], userId, refreshKey }) => {
         }
 
         return (
-          <div 
-            className="dashboard-stats-grid" 
+          <div
+            className="dashboard-stats-grid"
             ref={gridRef}
             onMouseDown={handleMouseDown}
             onMouseLeave={handleMouseLeave}
@@ -490,26 +535,26 @@ const DashboardStats = ({ itineraries = [], userId, refreshKey }) => {
             onScroll={(e) => {
               if (!isMobile || isDragging) return;
               const grid = e.target;
-              
+
               if (window.scrollTimeoutRef) {
-                  clearTimeout(window.scrollTimeoutRef);
+                clearTimeout(window.scrollTimeoutRef);
               }
-              
+
               window.scrollTimeoutRef = setTimeout(() => {
-                  const cardWidth = grid.children[0]?.offsetWidth || 0;
-                  const gap = 16;
-                  const itemWidth = cardWidth + gap;
-                  
-                  if (grid.scrollLeft <= itemWidth * 1.5) {
-                    grid.style.scrollBehavior = 'auto';
-                    grid.scrollLeft += itemWidth * 4; 
-                    setTimeout(() => grid.style.scrollBehavior = 'smooth', 50);
-                  } 
-                  else if (grid.scrollLeft >= itemWidth * 9.5) {
-                    grid.style.scrollBehavior = 'auto';
-                    grid.scrollLeft -= itemWidth * 4; 
-                    setTimeout(() => grid.style.scrollBehavior = 'smooth', 50);
-                  }
+                const cardWidth = grid.children[0]?.offsetWidth || 0;
+                const gap = 16;
+                const itemWidth = cardWidth + gap;
+
+                if (grid.scrollLeft <= itemWidth * 1.5) {
+                  grid.style.scrollBehavior = 'auto';
+                  grid.scrollLeft += itemWidth * 4;
+                  setTimeout(() => grid.style.scrollBehavior = 'smooth', 50);
+                }
+                else if (grid.scrollLeft >= itemWidth * 9.5) {
+                  grid.style.scrollBehavior = 'auto';
+                  grid.scrollLeft -= itemWidth * 4;
+                  setTimeout(() => grid.style.scrollBehavior = 'smooth', 50);
+                }
               }, 150);
             }}
           >
