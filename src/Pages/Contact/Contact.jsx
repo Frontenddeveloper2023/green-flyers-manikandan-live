@@ -413,14 +413,16 @@ const Contact = ({ cta, formContent, loading }) => {
 
                 <div
                   ref={captchaContainerRef}
-                  className="pt-1 d-flex justify-content-center !overflow-x-auto"
-                  style={{ minHeight: "78px" }}
+                  className="pt-1 d-flex justify-content-center !overflow-hidden"
+                  style={{ minHeight: "62px" }}
                 >
                   {showCaptcha && (
-                    <ReCAPTCHA
-                      sitekey={import.meta.env.VITE_SITE_KEY}
-                      onChange={setCaptchaVal}
-                    />
+                    <div className="scale-[0.75] sm:scale-100 origin-center">
+                      <ReCAPTCHA
+                        sitekey={import.meta.env.VITE_SITE_KEY}
+                        onChange={setCaptchaVal}
+                      />
+                    </div>
                   )}
                 </div>
 
