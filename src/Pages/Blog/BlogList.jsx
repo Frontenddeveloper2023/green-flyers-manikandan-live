@@ -9,6 +9,8 @@ import {
   faChevronLeft,
   faChevronRight,
   faCalendarAlt,
+  faAnglesRight,
+  faLayerGroup,
 } from "@fortawesome/free-solid-svg-icons";
 import { getBlogList, categories } from "../../data/blogData";
 
@@ -23,6 +25,7 @@ const BlogList = () => {
   );
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isMobileCategoryDrawerOpen, setIsMobileCategoryDrawerOpen] = useState(false);
   const postsPerPage = 6;
 
   const allPosts = getBlogList();
@@ -121,13 +124,13 @@ const BlogList = () => {
 
         {/* Section Header: Left Title + Right Search Bar Directly Beside It */}
         <div
-          className="!flex !flex-col md:!flex-row md:!items-center !justify-between !gap-4 md:!gap-6 !pb-4 !mb-6 !border-b"
+          className="!flex !flex-col md:!flex-row md:!items-center !justify-between !gap-4 md:!gap-6 !pb-4 "
           style={{ borderColor: "#c8e6c9" }}
         >
           {/* Section Heading with Left Image */}
           <div className="!flex !items-center  !shrink-0">
            
-            <h1 className="!text-[28px] sm:!text-[38px] !font-bold !tracking-tight !m-0 !leading-none !bg-gradient-to-r !from-[#2e7d32] !to-[#1565c0] !bg-clip-text !text-transparent">
+            <h1 className="!text-[20px] xs:!text-[22px] sm:!text-[38px] !font-bold !tracking-tight !m-0 !leading-none !bg-gradient-to-r !from-[#2e7d32] !to-[#1565c0] !bg-clip-text !text-transparent">
               Green Skies Newsroom
             </h1>
           </div>
@@ -156,9 +159,10 @@ const BlogList = () => {
           </div>
         </div>
 
-        {/* Category NavLinks Bar on Top: Horizontal scroll on mobile, row-by-row centered wrapping on md/lg screens, no background */}
-        <div className="!relative !mb-9 !w-full !flex !justify-center">
-          <div className="!flex !items-center !gap-2 sm:!gap-2.5 !overflow-x-auto md:!overflow-visible md:!flex-wrap md:!justify-center !pb-2 md:!pb-0 no-scrollbar !max-w-full">
+        {/* Category Selection: On mobile, vertical sticky button on left edge; on md/lg, row-by-row centered pills */}
+        <div className="!relative  !w-full !flex !justify-center">
+          {/* Desktop/Tablet (md+) Centered Category Pills */}
+          <div className="!hidden md:!flex !items-center !gap-2.5 !flex-wrap !justify-center !max-w-full">
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -181,6 +185,102 @@ const BlogList = () => {
             ))}
           </div>
         </div>
+
+        {/* Mobile ONLY: Sticky Category Icon Button on Left Edge */}
+        <div className="md:!hidden !fixed !left-0 !top-[50%] !-translate-y-1/2 !z-[9990]">
+          <button
+            onClick={() => setIsMobileCategoryDrawerOpen(true)}
+            className="!flex !items-center !justify-center !bg-[#2e7d32] hover:!bg-[#1b5e20] !text-white !p-1 !rounded-r-2xl !border-0 !cursor-pointer !transition-transform active:!scale-95"
+            style={{
+              boxShadow: "3px 0 14px rgba(46, 125, 50, 0.4)",
+            }}
+            aria-label="Open Categories Drawer"
+            title="View All Categories"
+          >
+            {/* White Circular Badge with categories layer-group icon in brand green */}
+            <span className="!w-7 !h-7 !bg-white !rounded-full !flex !items-center !justify-center !text-[#2e7d32] !shadow-xs">
+              <FontAwesomeIcon icon={faLayerGroup} className="!text-[14px]" />
+            </span>
+          </button>
+        </div>
+
+        {/* Mobile Sticky Left Drawer for All Categories */}
+        {isMobileCategoryDrawerOpen && (
+          <div className="md:!hidden !fixed !inset-0 !z-[9999] !flex">
+            {/* Backdrop */}
+            <div
+              className="!fixed !inset-0 !bg-black/50 !backdrop-blur-xs !transition-opacity"
+              onClick={() => setIsMobileCategoryDrawerOpen(false)}
+            />
+
+            {/* Left-side Drawer Panel */}
+            <div className="!relative !w-[82%] !max-w-[320px] !h-full !bg-white !shadow-2xl !z-10 !flex !flex-col !animate-in !slide-in-from-left !duration-300">
+              {/* Drawer Header */}
+              <div className="!flex !items-center !justify-between !px-5 !py-4 !border-b !border-[#c8e6c9]/60 !bg-[#f8fdf8]">
+                <div className="!flex !items-center !gap-2">
+                  <h3 className="!text-[16px] !font-bold !text-[#2e7d32] !m-0 !tracking-tight">
+                    All Categories
+                  </h3>
+                  <span className="!text-[11px] !bg-[#e8f5e9] !text-[#2e7d32] !px-2 !py-0.5 !rounded-full !font-semibold">
+                    {categories.length}
+                  </span>
+                </div>
+                <button
+                  onClick={() => setIsMobileCategoryDrawerOpen(false)}
+                  className="!w-8 !h-8 !rounded-full !bg-white hover:!bg-neutral-100 !text-neutral-600 !flex !items-center !justify-center !border !border-neutral-200 !cursor-pointer !transition-colors"
+                  aria-label="Close categories drawer"
+                >
+                  <FontAwesomeIcon icon={faTimes} className="!text-xs" />
+                </button>
+              </div>
+
+              {/* Drawer Categories List with Scroll */}
+              <div className="!flex-1 !overflow-y-auto !p-4 !space-y-1.5 no-scrollbar">
+                {categories.map((cat) => {
+                  const isSelected = selectedCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => {
+                        setSelectedCategory(cat);
+                        setSearchParams(
+                          cat === "All"
+                            ? searchTerm ? { search: searchTerm } : {}
+                            : searchTerm ? { category: cat, search: searchTerm } : { category: cat }
+                        );
+                        setIsMobileCategoryDrawerOpen(false);
+                      }}
+                      className={`!w-full !flex !items-center !justify-between !px-3.5 !py-2.5 !rounded-xl !text-[13px] !font-medium !transition-all !cursor-pointer !border !text-left ${
+                        isSelected
+                          ? "!bg-[#2e7d32] !text-white !border-[#2e7d32] !font-semibold !shadow-sm"
+                          : "!bg-[#f0f9ff]/60 hover:!bg-[#f0f9ff] !text-[#0369a1] !border-[#bae6fd]/50"
+                      }`}
+                    >
+                      <span>{cat}</span>
+                      {isSelected && (
+                        <span className="!w-2 !h-2 !rounded-full !bg-white" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Drawer Footer */}
+              <div className="!p-4 !border-t !border-[#c8e6c9]/40 !bg-[#f8fdf8]">
+                <button
+                  onClick={() => {
+                    setSelectedCategory("All");
+                    setSearchParams(searchTerm ? { search: searchTerm } : {});
+                    setIsMobileCategoryDrawerOpen(false);
+                  }}
+                  className="!w-full !py-2 !text-[13px] !font-semibold !text-neutral-600 hover:!text-[#2e7d32] !bg-white !border !border-[#c8e6c9] !rounded-xl !cursor-pointer"
+                >
+                  Clear & View All
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Full-width Blog Grid */}
         <main className="!w-full">
@@ -248,7 +348,7 @@ const BlogList = () => {
                       </div>
 
                       {/* Blog Title: Exact match with HowItWorks .step-title (1.5rem / 24px, #333, bold) */}
-                      <h2 className="!text-[1.25rem] sm:!text-[1.5rem] !font-[700] !leading-[1.3] !text-[#333333] !mb-3 !tracking-tight">
+                      <h2 className="!text-[1.05rem] xs:!text-[1.15rem] sm:!text-[1.5rem] !font-[700] !leading-[1.3] !text-[#333333] !mb-3 !tracking-tight">
                         <Link
                           to={`/blog/${post.id}`}
                           className="!text-[#333333]/90 hover:!text-[#2e7d32] !no-underline !transition-colors"
@@ -258,7 +358,7 @@ const BlogList = () => {
                       </h2>
 
                       {/* Short Description: Exact match with HowItWorks .step-description (0.95rem / 15.2px, #666, line-height 1.6) */}
-                      <p className="!text-[0.95rem] !leading-[1.6] !text-[#666666] !mb-4 line-clamp-3 !font-normal !flex-1">
+                      <p className="!text-[0.82rem] xs:!text-[0.86rem] sm:!text-[0.95rem] !leading-[1.5] sm:!leading-[1.6] !text-[#666666] !mb-3 sm:!mb-4 line-clamp-3 !font-normal !flex-1">
                         {post.summary}
                       </p>
 
@@ -326,7 +426,7 @@ const BlogList = () => {
       {showScrollTop && (
         <button
           onClick={scrollToTop}
-          className="!fixed !bottom-7 !right-7 !w-11 !h-11 !bg-[#2e7d32] !text-white !shadow-lg !flex !items-center !justify-center !cursor-pointer !z-50 !rounded-full hover:!bg-[#1b5e20] !transition-all !text-sm"
+          className="!fixed !bottom-5 !right-5 sm:!bottom-7 sm:!right-7 !w-9 !h-9 sm:!w-11 sm:!h-11 !bg-[#2e7d32] !text-white !shadow-lg !flex !items-center !justify-center !cursor-pointer !z-50 !rounded-full hover:!bg-[#1b5e20] !transition-all !text-xs sm:!text-sm active:!scale-95"
           aria-label="Back to top"
         >
           <FontAwesomeIcon icon={faArrowUp} />

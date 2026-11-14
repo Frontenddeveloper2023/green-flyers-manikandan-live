@@ -112,20 +112,20 @@ const Header = () => {
                                         href={cta2BtnUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="hero-auth-btn newsroom-btn"
+                                        className="hero-auth-btn newsroom-btn !text-[12px] sm:!text-[13px] md:!text-[14px] !py-1.5 sm:!py-2 !px-3 sm:!px-4 !rounded-lg sm:!rounded-xl !inline-flex !items-center !justify-center !gap-1.5 sm:!gap-2 !shadow-sm !leading-tight !w-auto"
                                         title={cta2BtnName}
                                     >
-                                        <FontAwesomeIcon icon={faNewspaper} />
-                                        <span>{cta2BtnName}</span>
+                                        <FontAwesomeIcon icon={faNewspaper} className="!text-[11px] sm:!text-[12px]" />
+                                        <span className="!whitespace-nowrap">{cta2BtnName}</span>
                                     </a>
                                 ) : (
                                     <Link
                                         to={cta2BtnUrl}
-                                        className="hero-auth-btn newsroom-btn"
+                                        className="hero-auth-btn newsroom-btn !text-[12px] sm:!text-[13px] md:!text-[14px] !py-1.5 sm:!py-2 !px-3 sm:!px-4 !rounded-lg sm:!rounded-xl !inline-flex !items-center !justify-center !gap-1.5 sm:!gap-2 !shadow-sm !leading-tight !w-auto"
                                         title={cta2BtnName}
                                     >
-                                        <FontAwesomeIcon icon={faNewspaper} />
-                                        <span>{cta2BtnName}</span>
+                                        <FontAwesomeIcon icon={faNewspaper} className="!text-[11px] sm:!text-[12px]" />
+                                        <span className="!whitespace-nowrap">{cta2BtnName}</span>
                                     </Link>
                                 );
                             })()}
@@ -187,9 +187,12 @@ const Header = () => {
                                 // -------------------------------------
                                 // NOT LOGGED IN - Get Started
                                 // -------------------------------------
-                                <button className="hero-auth-btn primary" onClick={handleLogin}>
-                                    <FontAwesomeIcon icon={faUser} />
-                                    <span>{cta1BtnName}</span>
+                                <button
+                                    className="hero-auth-btn primary !text-[12px] sm:!text-[13px] md:!text-[14px] !py-1.5 sm:!py-2 !px-3 sm:!px-4 !rounded-lg sm:!rounded-xl !inline-flex !items-center !justify-center !gap-1.5 sm:!gap-2 !shadow-sm !leading-tight !w-auto"
+                                    onClick={handleLogin}
+                                >
+                                    <FontAwesomeIcon icon={faUser} className="!text-[11px] sm:!text-[12px]" />
+                                    <span className="!whitespace-nowrap">{cta1BtnName}</span>
                                 </button>
                             )}
                         </nav>
