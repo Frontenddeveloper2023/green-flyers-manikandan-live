@@ -26,15 +26,31 @@ const processRawData = (rawData) => {
         backgroundImage: rawData.backgroundImage || null,
         loginContent: {
             title:
+                rawData.loginpageContent?.title ??
+                rawData.loginPageContent?.title ??
+                rawData.loginContent?.title ??
                 rawData.backgroundImage?.title ??
                 rawData.backgroundImage?.login_title ??
-                rawData.loginContent?.title ??
                 localStorage.getItem("login_page_title") ??
                 "Welcome",
             subtitle:
+                rawData.loginpageContent?.description ??
+                rawData.loginPageContent?.description ??
+                rawData.loginContent?.description ??
+                rawData.loginContent?.subtitle ??
                 rawData.backgroundImage?.subtitle ??
                 rawData.backgroundImage?.login_subtitle ??
+                localStorage.getItem("login_page_description") ??
+                localStorage.getItem("login_page_subtitle") ??
+                "Sign In With",
+            description:
+                rawData.loginpageContent?.description ??
+                rawData.loginPageContent?.description ??
+                rawData.loginContent?.description ??
                 rawData.loginContent?.subtitle ??
+                rawData.backgroundImage?.subtitle ??
+                rawData.backgroundImage?.login_subtitle ??
+                localStorage.getItem("login_page_description") ??
                 localStorage.getItem("login_page_subtitle") ??
                 "Sign In With",
         },
