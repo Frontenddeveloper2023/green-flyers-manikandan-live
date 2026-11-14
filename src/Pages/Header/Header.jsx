@@ -103,7 +103,7 @@ const Header = () => {
 
                     {/* RIGHT SIDE */}
                     <div className="col-6 text-end">
-                        <nav className="hero-nav">
+                        <nav className="hero-nav !flex !flex-col sm:!flex-row !items-end sm:!items-center !justify-end !gap-2 sm:!gap-3">
                             {/* EXTRA BUTTON: Driven by CTA 2 name & url from admin */}
                             {(() => {
                                 const isExternal = cta2BtnUrl.startsWith("http://") || cta2BtnUrl.startsWith("https://");

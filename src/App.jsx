@@ -164,7 +164,6 @@ function App() {
                 </ProtectedRoute>
               }
             />
-
             {/* Fallback for default GetStarted if different from current prefix */}
             {prefix !== "GetStarted" && (
               <>

@@ -335,7 +335,7 @@ const Contact = ({ cta, formContent, loading }) => {
                 {Array.isArray(formContent)
                   ? formContent[0]?.description
                   : formContent?.description ||
-                    "We'll help you make a real impact"}
+                  "We'll help you make a real impact"}
               </p>
 
               <form onSubmit={handleSubmit} className="!space-y-3">
@@ -367,7 +367,7 @@ const Contact = ({ cta, formContent, loading }) => {
                       className="form-control form-control-compact !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-xl !px-3.5 !py-2.5 !text-[13.5px] sm:!text-[14px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all"
                       value={form.phone}
                       onChange={handleChange}
-                      placeholder="Phone number (optional)"
+                      placeholder="Phone number"
                       maxLength="20"
                     />
                   </div>
