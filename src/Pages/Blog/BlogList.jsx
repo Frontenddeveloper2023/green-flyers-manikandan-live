@@ -160,7 +160,7 @@ const BlogList = () => {
         </div>
 
         {/* Category Selection: On mobile, vertical sticky button on left edge; on md/lg, row-by-row centered pills */}
-        <div className="!relative  !w-full !flex !justify-center">
+        <div className="!relative mb-3  !w-full !flex !justify-center">
           {/* Desktop/Tablet (md+) Centered Category Pills */}
           <div className="!hidden md:!flex !items-center !gap-2.5 !flex-wrap !justify-center !max-w-full">
             {categories.map((cat) => (

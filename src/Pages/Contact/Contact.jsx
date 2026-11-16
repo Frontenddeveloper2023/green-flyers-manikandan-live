@@ -275,13 +275,13 @@ const Contact = ({ cta, formContent, loading }) => {
             </div>
           ) : (
             cta && (
-              <div className="col-lg-6 mb-4 mb-lg-0">
+              <div className="col-lg-6 mb-4 mb-lg-0 max-lg:!text-center">
                 <h2 className="section-title mb-3">{cta.title}</h2>
                 <p className="contact-description mb-4 whitespace-pre-line">
                   {cta.description}
                 </p>
 
-                <div className="d-flex flex-wrap gap-3">
+                <div className="d-flex flex-wrap gap-3 max-lg:!justify-center">
                   {(() => {
                     const btnUrl =
                       cta.button_url ||

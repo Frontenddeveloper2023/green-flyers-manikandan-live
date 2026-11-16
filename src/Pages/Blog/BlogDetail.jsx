@@ -308,7 +308,7 @@ const BlogDetail = () => {
         {/* Breadcrumb Navigation */}
         <nav
           aria-label="Breadcrumb"
-          className="!flex !items-center !gap-2 !text-[13px] !text-neutral-500 !mb-5"
+          className="!flex !items-center !flex-wrap !gap-1.5 sm:!gap-2 !text-[12px] sm:!text-[13px] !text-neutral-500 !mb-5"
         >
           <Link
             to="/"
@@ -321,31 +321,35 @@ const BlogDetail = () => {
             to="/blog"
             className="!text-neutral-500 hover:!text-[#2e7d32] !no-underline !transition-colors"
           >
-            Newsroom
+            Green Skies Newsroom
           </Link>
           <span className="!text-neutral-400">/</span>
           {activeCategoryFilter !== "All" ? (
+            <span className="!text-[#2e7d32] !font-semibold">
+              {activeCategoryFilter}
+            </span>
+          ) : (
             <>
-              <button
-                onClick={() => setActiveCategoryFilter("All")}
-                className="!text-neutral-500 hover:!text-[#2e7d32] !bg-transparent !border-0 !p-0 !cursor-pointer"
-              >
+              {currentPost.category && (
+                <>
+                  <button
+                    onClick={() => handleCategoryClick(currentPost.category)}
+                    className="!text-neutral-500 hover:!text-[#2e7d32] !bg-transparent !border-0 !p-0 !cursor-pointer !font-medium"
+                  >
+                    {currentPost.category}
+                  </button>
+                  <span className="!text-neutral-400">/</span>
+                </>
+              )}
+              <span className="!text-[#2e7d32] !font-semibold !truncate !max-w-[220px] xs:!max-w-[320px] sm:!max-w-[450px]">
                 {currentPost.title}
-              </button>
-              <span className="!text-neutral-400">/</span>
-              <span className="!text-[#2e7d32] !font-semibold">
-                Category: {activeCategoryFilter}
               </span>
             </>
-          ) : (
-            <span className="!text-[#2e7d32] !font-semibold !truncate !max-w-[260px] sm:!max-w-[400px]">
-              {currentPost.title}
-            </span>
           )}
         </nav>
 
         {/* Back Link */}
-        <div className="!mb-6 !flex !items-center !gap-4">
+        {/* <div className="!mb-6 !flex !items-center !gap-4">
           <Link
             to="/blog"
             className="!inline-flex !items-center !gap-2 !text-xs !font-bold !uppercase !tracking-wider !text-[#2e7d32] hover:!text-[#1b5e20] !no-underline !transition-colors"
@@ -353,10 +357,7 @@ const BlogDetail = () => {
             <FontAwesomeIcon icon={faArrowLeft} />
             <span>Back to All Blogs</span>
           </Link>
-
-         
-
-        </div>
+        </div> */}
 
         {/* 2-Column Responsive Layout: Left Article / Category Cards + Right Sticky Categories */}
         <div className="!grid !grid-cols-1 lg:!grid-cols-12 !gap-8 !items-start">
@@ -487,64 +488,60 @@ const BlogDetail = () => {
                   {currentPost.title}
                 </h1>
 
-                {/* Social Media Share Bar */}
-                <div className="!flex !flex-wrap !items-center !gap-2 sm:!gap-3 !mb-7 !pb-5 !border-b !border-[#c8e6c9]/50">
+                {/* Social Media Share Bar: Clean Colored Icons Only (No Background, No Border Radius) */}
+                <div className="!flex !items-center !gap-1 sm:!gap-0.5 !mb-7 !pb-4 !border-b !border-[#c8e6c9]/50">
                   <span className="!text-[12px] !font-bold !tracking-wider !text-neutral-500 !mr-1">
                     Share :
                   </span>
                   <button
                     onClick={() => handleShare("facebook")}
-                    className="!inline-flex !items-center !justify-center !gap-2 !p-2 sm:!px-3 sm:!py-1.5 !w-8 !h-8 sm:!w-auto sm:!h-auto !bg-[#1877f2] hover:!bg-[#1567d3] !text-white !text-[12px] !font-semibold !rounded-lg !border-0 !cursor-pointer !transition-all !shadow-sm"
+                    className="!inline-flex !items-center !justify-center !p-1.5 !bg-transparent !text-[#1877f2] hover:!text-[#0d65d9] !border-0 !cursor-pointer !transition-all !shadow-none"
                     title="Share on Facebook"
                     aria-label="Share on Facebook"
                   >
-                    <FaFacebookF className="!text-xs" />
-                    <span className="!hidden sm:!inline">Facebook</span>
+                    <FaFacebookF className="!text-[17px] hover:!scale-115 !transition-transform" />
                   </button>
                   <button
                     onClick={() => handleShare("linkedin")}
-                    className="!inline-flex !items-center !justify-center !gap-2 !p-2 sm:!px-3 sm:!py-1.5 !w-8 !h-8 sm:!w-auto sm:!h-auto !bg-[#0a66c2] hover:!bg-[#084e96] !text-white !text-[12px] !font-semibold !rounded-lg !border-0 !cursor-pointer !transition-all !shadow-sm"
+                    className="!inline-flex !items-center !justify-center !p-1.5 !bg-transparent !text-[#0a66c2] hover:!text-[#084e96] !border-0 !cursor-pointer !transition-all !shadow-none"
                     title="Share on LinkedIn"
                     aria-label="Share on LinkedIn"
                   >
-                    <FaLinkedinIn className="!text-xs" />
-                    <span className="!hidden sm:!inline">LinkedIn</span>
+                    <FaLinkedinIn className="!text-[17px] hover:!scale-115 !transition-transform" />
                   </button>
                   <button
                     onClick={() => handleShare("whatsapp")}
-                    className="!inline-flex !items-center !justify-center !gap-2 !p-2 sm:!px-3 sm:!py-1.5 !w-8 !h-8 sm:!w-auto sm:!h-auto !bg-[#25d366] hover:!bg-[#20bd5a] !text-white !text-[12px] !font-semibold !rounded-lg !border-0 !cursor-pointer !transition-all !shadow-sm"
+                    className="!inline-flex !items-center !justify-center !p-1.5 !bg-transparent !text-[#25d366] hover:!text-[#1da851] !border-0 !cursor-pointer !transition-all !shadow-none"
                     title="Share on WhatsApp"
                     aria-label="Share on WhatsApp"
                   >
-                    <FaWhatsapp className="!text-sm" />
-                    <span className="!hidden sm:!inline">WhatsApp</span>
+                    <FaWhatsapp className="!text-[19px] hover:!scale-115 !transition-transform" />
                   </button>
 
                   {/* Copy Link Option */}
-                  <button
+                  {/* <button
                     onClick={handleCopyLink}
-                    className={`!inline-flex !items-center !justify-center !gap-2 !p-2 sm:!px-3 sm:!py-1.5 !w-8 !h-8 sm:!w-auto sm:!h-auto !text-[12px] !font-semibold !rounded-lg !border !cursor-pointer !transition-all !shadow-sm ${copied
-                        ? "!bg-[#2e7d32] !border-[#2e7d32] !text-white"
-                        : "!bg-white !border-[#c8e6c9] hover:!border-[#2e7d32] !text-neutral-700 hover:!text-[#2e7d32]"
+                    className={`!inline-flex !items-center !justify-center !p-1.5 !bg-transparent !border-0 !cursor-pointer !transition-all !shadow-none ${copied
+                        ? "!text-[#2e7d32]"
+                        : "!text-[#1e6091] hover:!text-[#2e7d32]"
                       }`}
                     title={copied ? "Link Copied!" : "Copy page link"}
                     aria-label="Copy page link"
                   >
                     <FontAwesomeIcon
                       icon={copied ? faCheck : faLink}
-                      className={`!text-xs ${copied ? "!text-white" : "!text-[#2e7d32]"}`}
+                      className={`!text-[16px] ${copied ? "!text-[#2e7d32]" : "hover:!scale-115"} !transition-transform`}
                     />
-                    <span className="!hidden sm:!inline">{copied ? "Link Copied!" : "Copy Link"}</span>
-                  </button>
+                  </button> */}
 
                   {/* More Share Options */}
                   <button
                     onClick={() => handleShare("more")}
-                    className="!inline-flex !items-center !justify-center !w-8 !h-8 !bg-white !border !border-[#c8e6c9] hover:!border-[#2e7d32] hover:!bg-neutral-50 !text-neutral-600 hover:!text-[#2e7d32] !rounded-lg !cursor-pointer !transition-all !shadow-sm"
+                    className="!inline-flex !items-center !justify-center !p-1.5 !bg-transparent !text-[#2e7d32] hover:!text-[#1b5e20] !border-0 !cursor-pointer !transition-all !shadow-none"
                     title="More share options"
                     aria-label="More share options"
                   >
-                    <FontAwesomeIcon icon={faShareNodes} className="!text-xs" />
+                    <FontAwesomeIcon icon={faShareNodes} className="!text-[16.5px] hover:!scale-115 !transition-transform" />
                   </button>
                 </div>
 
@@ -638,10 +635,10 @@ const BlogDetail = () => {
               <article
                 key={post.id}
                 onClick={() => handleSelectPost(post.id)}
-                className="!flex !flex-col !rounded-[20px] !overflow-hidden !border !border-transparent hover:!border-[#2e7d32] hover:-!translate-y-2 !transition-all !duration-300 group !bg-[var(--color-background)] !cursor-pointer"
+                className="!flex !flex-col !rounded-[20px] !overflow-hidden !border !border-[#c8e6c9]/20 hover:!border-[#2e7d32]/20 hover:-!translate-y-2 !transition-all !duration-300 group !bg-[var(--color-background)] !cursor-pointer"
                 style={{
                   backgroundColor: "var(--color-background, #f8fdf8)",
-                  boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
+                  boxShadow: "0 10px 30px rgba(0,0,0,0.04)",
                 }}
               >
                 <div className="!p-3.5 !pb-0">
