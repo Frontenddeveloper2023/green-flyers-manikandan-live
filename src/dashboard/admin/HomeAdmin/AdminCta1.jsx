@@ -92,6 +92,7 @@ const AdminCta1 = () => {
       console.error(err);
       showToast.error("Failed to save CTA section");
     } finally {
+      setLoading(false);
       SetMainLoading(false);
     }
   };
