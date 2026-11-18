@@ -3,6 +3,7 @@ import "./Contact.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBolt } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
+import { formatCta2Url } from "../../utils/prefixHelper";
 // import { getCalltoAction2 } from "../../api/manageHome"; // Removed
 import { emailSend, getSTMP } from "../../api/adminService";
 import { showToast } from "../../utils/toast";
@@ -283,13 +284,14 @@ const Contact = ({ cta, formContent, loading }) => {
 
                 <div className="d-flex flex-wrap gap-3 max-lg:!justify-center">
                   {(() => {
-                    const btnUrl =
+                    const btnUrl = formatCta2Url(
                       cta.button_url ||
                       cta.button_link ||
                       cta.url ||
                       cta.link ||
                       localStorage.getItem("cta2_button_url") ||
-                      "/greenskies";
+                      "/greenskies"
+                    );
                     const btnText =
                       cta.button_name ||
                       cta.button_text ||
@@ -339,8 +341,9 @@ const Contact = ({ cta, formContent, loading }) => {
               </p>
 
               <form onSubmit={handleSubmit} className="!space-y-3">
+                {/* Line 1 - Name */}
                 <div className="row g-3">
-                  <div className="col-12 col-md-6">
+                  <div className="col-12">
                     <label className="form-label mb-1.5 !text-[12.5px] sm:!text-[13px] !font-semibold !text-neutral-700">
                       Name <span className="!text-red-500">*</span>
                     </label>
@@ -356,7 +359,10 @@ const Contact = ({ cta, formContent, loading }) => {
                       maxLength="50"
                     />
                   </div>
+                </div>
 
+                {/* Line 2 - Phone & Email */}
+                <div className="row g-3">
                   <div className="col-12 col-md-6">
                     <label className="form-label mb-1.5 !text-[12.5px] sm:!text-[13px] !font-semibold !text-neutral-700">
                       Phone Number
@@ -371,9 +377,7 @@ const Contact = ({ cta, formContent, loading }) => {
                       maxLength="20"
                     />
                   </div>
-                </div>
 
-                <div className="row g-3">
                   <div className="col-12 col-md-6">
                     <label className="form-label mb-1.5 !text-[12.5px] sm:!text-[13px] !font-semibold !text-neutral-700">
                       Email Address <span className="!text-red-500">*</span>
@@ -388,8 +392,11 @@ const Contact = ({ cta, formContent, loading }) => {
                       placeholder="name@company.com"
                     />
                   </div>
+                </div>
 
-                  <div className="col-12 col-md-6">
+                {/* Line 3 - Message */}
+                <div className="row g-3">
+                  <div className="col-12">
                     <div className="d-flex justify-content-between align-items-center mb-1.5">
                       <label className="form-label mb-0 !text-[12.5px] sm:!text-[13px] !font-semibold !text-neutral-700">
                         Your Message <span className="!text-red-500">*</span>
@@ -400,8 +407,8 @@ const Contact = ({ cta, formContent, loading }) => {
                     </div>
                     <textarea
                       id="message"
-                      rows="2"
-                      className="form-control form-control-compact message-textarea !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-xl !px-3.5 !py-2 !text-[13.5px] sm:!text-[14px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all !min-h-[42px] sm:!min-h-[42px]"
+                      rows="3"
+                      className="form-control form-control-compact message-textarea !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-xl !px-3.5 !py-2.5 !text-[13.5px] sm:!text-[14px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all !min-h-[70px]"
                       value={form.message}
                       onChange={handleChange}
                       required

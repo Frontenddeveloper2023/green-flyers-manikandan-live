@@ -61,10 +61,19 @@
 }
 
 .hero-auth-btn.primary {
-    background: var(--color-surface);
-    color: #1e6091;
-    border: 2px solid #1e6091;
+    background: #007cc6;
+    color: #ffffff !important;
+    border: 2px solid #007cc6;
     text-decoration: none;
+    font-weight: 600;
+}
+
+.hero-auth-btn.primary:hover {
+    background: #006bb0;
+    color: #ffffff !important;
+    border-color: #006bb0;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 124, 198, 0.3);
 }
 
 .hero-auth-btn.newsroom-btn {

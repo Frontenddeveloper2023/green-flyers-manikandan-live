@@ -24,6 +24,7 @@ import bgLarge from "/header-bg3.webp";
 import bgSmall from "/5.webp";
 import { Link, useNavigate } from "react-router-dom";
 import useLandingData from "../../hooks/useLandingData";
+import { formatCta2Url } from "../../utils/prefixHelper";
 import "../../Pages/Header/Header.css";
 import {
   editUser,
@@ -47,13 +48,14 @@ const DashboardHeader = ({ onOpenTripDetails }) => {
     localStorage.getItem("cta2_button_text") ||
     "Green Skies Newsroom";
 
-  const cta2BtnUrl =
+  const cta2BtnUrl = formatCta2Url(
     landingData?.callToAction2?.button_url ||
     landingData?.callToAction2?.button_link ||
     landingData?.callToAction2?.url ||
     landingData?.callToAction2?.link ||
     localStorage.getItem("cta2_button_url") ||
-    "/greenskies";
+    "/greenskies"
+  );
 
   const [isEditOptionOpen, setIsEditOptionOpen] = useState(false);
   const [editFirstName, setEditFirstName] = useState("");
@@ -401,7 +403,7 @@ const DashboardHeader = ({ onOpenTripDetails }) => {
         {/* ========================================================================= */}
         {/* PREVIOUS HEADER DESIGN (RESTORED / ENABLED)                               */}
         {/* ========================================================================= */}
-        <div className="header-actions !flex !flex-col sm:!flex-row !items-end sm:!items-center !gap-1.5 sm:!gap-3">
+        <div className="header-actions !flex !flex-row !items-center !justify-end !gap-2 sm:!gap-3">
           <div className="order-1">
             {(() => {
               const isExternal =
@@ -412,20 +414,22 @@ const DashboardHeader = ({ onOpenTripDetails }) => {
                   href={cta2BtnUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hero-auth-btn newsroom-btn max-sm:!text-[11.5px] max-sm:!py-1 max-sm:!px-2.5 max-sm:!gap-1 max-sm:!rounded-md max-sm:!leading-tight"
+                  className="hero-auth-btn newsroom-btn max-sm:!w-[32px] max-sm:!h-[32px] max-sm:!p-0 max-sm:!rounded-full max-sm:!inline-flex max-sm:!items-center max-sm:!justify-center"
                   title={cta2BtnName}
+                  aria-label={cta2BtnName}
                 >
-                  <FontAwesomeIcon icon={faNewspaper} className="max-sm:!text-[10px]" />
-                  <span>{cta2BtnName}</span>
+                  <FontAwesomeIcon icon={faNewspaper} className="max-sm:!text-[13px]" />
+                  <span className="max-sm:!hidden">{cta2BtnName}</span>
                 </a>
               ) : (
                 <Link
                   to={cta2BtnUrl}
-                  className="hero-auth-btn newsroom-btn max-sm:!text-[11.5px] max-sm:!py-1 max-sm:!px-2.5 max-sm:!gap-1 max-sm:!rounded-md max-sm:!leading-tight"
+                  className="hero-auth-btn newsroom-btn max-sm:!w-[32px] max-sm:!h-[32px] max-sm:!p-0 max-sm:!rounded-full max-sm:!inline-flex max-sm:!items-center max-sm:!justify-center"
                   title={cta2BtnName}
+                  aria-label={cta2BtnName}
                 >
-                  <FontAwesomeIcon icon={faNewspaper} className="max-sm:!text-[10px]" />
-                  <span>{cta2BtnName}</span>
+                  <FontAwesomeIcon icon={faNewspaper} className="max-sm:!text-[13px]" />
+                  <span className="max-sm:!hidden">{cta2BtnName}</span>
                 </Link>
               );
             })()}
@@ -508,16 +512,16 @@ const DashboardHeader = ({ onOpenTripDetails }) => {
 
             <div className="hero-user-menu" ref={dropdownRef}>
               <button
-                className="user-profile-btn !p-0.5 sm:!p-2 !gap-1"
+                className="user-profile-btn !p-0.5 sm:!p-2 !gap-0.5 sm:!gap-1"
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 aria-label="User menu"
                 aria-expanded={isDropdownOpen}
               >
-                <div className="profile-pic !w-[32px] !h-[32px] sm:!w-[40px] sm:!h-[40px] !m-0">
+                <div className="profile-pic max-sm:!w-[29.5px] max-sm:!h-[29.5px] !w-[32px] !h-[32px] sm:!w-[40px] sm:!h-[40px] !m-0">
                   <img
                     src={resolveProfileImage(userData.profilePic)}
                     alt="Profile"
-                    className="profile-pic !w-[32px] !h-[32px] sm:!w-[40px] sm:!h-[40px] !m-0"
+                    className="profile-pic max-sm:!w-[29.5px] max-sm:!h-[29.5px] !w-[32px] !h-[32px] sm:!w-[40px] sm:!h-[40px] !m-0"
                     onError={(e) => {
                       e.target.src = profile;
                     }}
@@ -531,7 +535,7 @@ const DashboardHeader = ({ onOpenTripDetails }) => {
 
                 <FontAwesomeIcon
                   icon={faChevronDown}
-                  className={`dropdown-arrow header-dropdown-icon !text-[10px] sm:!text-xs ${isDropdownOpen ? "rotate" : ""}`}
+                  className={`dropdown-arrow header-dropdown-icon max-sm:!text-[9px] !text-[10px] sm:!text-xs ${isDropdownOpen ? "rotate" : ""}`}
                 />
               </button>
 

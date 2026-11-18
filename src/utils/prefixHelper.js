@@ -9,6 +9,14 @@ export const sanitizePrefix = (rawName) => {
   return rawName.replace(/\s+/g, "");
 };
 
+// Formats CTA 2 (Newsroom) link safely: ensures internal routes start with "/"
+export const formatCta2Url = (rawUrl) => {
+  if (!rawUrl || typeof rawUrl !== "string") return "/greenskies";
+  const trimmed = rawUrl.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+};
+
 export const getCta1Prefix = (customName) => {
   let name = customName;
 

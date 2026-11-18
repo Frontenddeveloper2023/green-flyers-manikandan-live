@@ -9,7 +9,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../../slices/userSlice";
 import { logoutUser } from '../../api/userService';
 import useLandingData from '../../hooks/useLandingData';
-import { getCta1Prefix } from '../../utils/prefixHelper';
+import { getCta1Prefix, formatCta2Url } from '../../utils/prefixHelper';
 
 const Header = () => {
     const [showDropdown, setShowDropdown] = useState(false);
@@ -28,13 +28,14 @@ const Header = () => {
         localStorage.getItem("cta2_button_text") ||
         "Green Skies Newsroom";
 
-    const cta2BtnUrl =
+    const cta2BtnUrl = formatCta2Url(
         landingData?.callToAction2?.button_url ||
         landingData?.callToAction2?.button_link ||
         landingData?.callToAction2?.url ||
         landingData?.callToAction2?.link ||
         localStorage.getItem("cta2_button_url") ||
-        "/greenskies";
+        "/greenskies"
+    );
 
     // CTA 1 controls Get Started button name
     const cta1BtnName =
@@ -106,7 +107,7 @@ const Header = () => {
                         {/* ========================================================================= */}
                         {/* PREVIOUS TEXT-BASED NAVBAR (RESTORED / ENABLED)                           */}
                         {/* ========================================================================= */}
-                        <nav className="hero-nav !flex !flex-col sm:!flex-row !items-end sm:!items-center !justify-end !gap-1.5 sm:!gap-3">
+                        <nav className="hero-nav !flex !flex-row !items-center !justify-end !gap-2 sm:!gap-3">
                             {(() => {
                                 const isExternal = cta2BtnUrl.startsWith("http://") || cta2BtnUrl.startsWith("https://");
                                 return isExternal ? (
@@ -114,37 +115,39 @@ const Header = () => {
                                         href={cta2BtnUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="hero-auth-btn newsroom-btn max-sm:!text-[11.5px] max-sm:!py-1 max-sm:!px-2.5 max-sm:!gap-1 max-sm:!rounded-md max-sm:!leading-tight"
+                                        className="hero-auth-btn newsroom-btn max-sm:!w-[32px] max-sm:!h-[32px] max-sm:!p-0 max-sm:!rounded-full max-sm:!inline-flex max-sm:!items-center max-sm:!justify-center"
                                         title={cta2BtnName}
+                                        aria-label={cta2BtnName}
                                     >
-                                        <FontAwesomeIcon icon={faNewspaper} className="max-sm:!text-[10px]" />
-                                        <span>{cta2BtnName}</span>
+                                        <FontAwesomeIcon icon={faNewspaper} className="max-sm:!text-[13px]" />
+                                        <span className="max-sm:!hidden">{cta2BtnName}</span>
                                     </a>
                                 ) : (
                                     <Link
                                         to={cta2BtnUrl}
-                                        className="hero-auth-btn newsroom-btn max-sm:!text-[11.5px] max-sm:!py-1 max-sm:!px-2.5 max-sm:!gap-1 max-sm:!rounded-md max-sm:!leading-tight"
+                                        className="hero-auth-btn newsroom-btn max-sm:!w-[32px] max-sm:!h-[32px] max-sm:!p-0 max-sm:!rounded-full max-sm:!inline-flex max-sm:!items-center max-sm:!justify-center"
                                         title={cta2BtnName}
+                                        aria-label={cta2BtnName}
                                     >
-                                        <FontAwesomeIcon icon={faNewspaper} className="max-sm:!text-[10px]" />
-                                        <span>{cta2BtnName}</span>
+                                        <FontAwesomeIcon icon={faNewspaper} className="max-sm:!text-[13px]" />
+                                        <span className="max-sm:!hidden">{cta2BtnName}</span>
                                     </Link>
                                 );
                             })()}
 
                             {isLoggedIn ? (
                                 <div className="hero-user-menu">
-                                    <button className="user-profile-btn" onClick={toggleDropdown}>
+                                    <button className="user-profile-btn !p-0.5 sm:!p-2 !gap-0.5 sm:!gap-1" onClick={toggleDropdown}>
                                         {profilePic ? (
                                             <img
                                                 src={resolveProfileImage(profilePic)}
-                                                className="profile-pic"
+                                                className="profile-pic max-sm:!w-[29.5px] max-sm:!h-[29.5px] !w-[32px] !h-[32px] sm:!w-[40px] sm:!h-[40px] !m-0"
                                                 width="32"
                                                 height="32"
                                                 alt="User Profile"
                                             />
                                         ) : (
-                                            <div className="profile-pic-placeholder">
+                                            <div className="profile-pic-placeholder max-sm:!w-[29.5px] max-sm:!h-[29.5px] !w-[32px] !h-[32px] sm:!w-[40px] sm:!h-[40px] max-sm:!text-[12.5px]">
                                                 <FontAwesomeIcon icon={faUser} />
                                             </div>
                                         )}
@@ -155,7 +158,7 @@ const Header = () => {
 
                                         <FontAwesomeIcon
                                             icon={faChevronDown}
-                                            className={`dropdown-arrow ${showDropdown ? "rotate" : ""}`}
+                                            className={`dropdown-arrow max-sm:!text-[9px] ${showDropdown ? "rotate" : ""}`}
                                         />
                                     </button>
 
@@ -179,11 +182,13 @@ const Header = () => {
                                 </div>
                             ) : (
                                 <button
-                                    className="hero-auth-btn primary max-sm:!text-[11.5px] max-sm:!py-1 max-sm:!px-2.5 max-sm:!gap-1 max-sm:!rounded-md max-sm:!leading-tight"
+                                    className="hero-auth-btn primary max-sm:!w-[32px] max-sm:!h-[32px] max-sm:!p-0 max-sm:!rounded-full max-sm:!inline-flex max-sm:!items-center max-sm:!justify-center"
                                     onClick={handleLogin}
+                                    title={cta1BtnName}
+                                    aria-label={cta1BtnName}
                                 >
-                                    <FontAwesomeIcon icon={faUser} className="max-sm:!text-[10px]" />
-                                    <span>{cta1BtnName}</span>
+                                    <FontAwesomeIcon icon={faUser} className="max-sm:!text-[13px]" />
+                                    <span className="max-sm:!hidden">{cta1BtnName}</span>
                                 </button>
                             )}
                         </nav>

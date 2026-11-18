@@ -170,6 +170,8 @@ function App() {
                 <Route path="/GetStarted/login" element={<Navigate to={`/${prefix}/login`} replace />} />
                 <Route path="/GetStarted/dashboard" element={<Navigate to={`/${prefix}/dashboard`} replace />} />
                 <Route path="/GetStarted/dashboard/*" element={<Navigate to={`/${prefix}/dashboard`} replace />} />
+                <Route path="/GetStarted/greenskies" element={<Navigate to="/greenskies" replace />} />
+                <Route path="/GetStarted/greenskies/*" element={<Navigate to="/greenskies" replace />} />
               </>
             )}
 
@@ -179,8 +181,14 @@ function App() {
                 <Route path={`/${prefix.toLowerCase()}/login`} element={<Navigate to={`/${prefix}/login`} replace />} />
                 <Route path={`/${prefix.toLowerCase()}/dashboard`} element={<Navigate to={`/${prefix}/dashboard`} replace />} />
                 <Route path={`/${prefix.toLowerCase()}/dashboard/*`} element={<Navigate to={`/${prefix}/dashboard`} replace />} />
+                <Route path={`/${prefix.toLowerCase()}/greenskies`} element={<Navigate to="/greenskies" replace />} />
+                <Route path={`/${prefix.toLowerCase()}/greenskies/*`} element={<Navigate to="/greenskies" replace />} />
               </>
             )}
+
+            {/* Prefixed greenskies fallback redirects to public /greenskies */}
+            <Route path={`/${prefix}/greenskies`} element={<Navigate to="/greenskies" replace />} />
+            <Route path={`/${prefix}/greenskies/*`} element={<Navigate to="/greenskies" replace />} />
 
             {/* Fallback direct routes redirect to prefixed routes */}
             <Route path="/login" element={<Navigate to={`/${prefix}/login`} replace />} />
