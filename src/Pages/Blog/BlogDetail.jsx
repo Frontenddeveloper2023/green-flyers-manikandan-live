@@ -1,50 +1,308 @@
 import React, { useEffect, useState, useMemo } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowUp,
-  faArrowLeft,
   faArrowRight,
   faShareNodes,
   faCalendarAlt,
-  faLink,
-  faCheck,
-  faSearch,
-  faTimes,
 } from "@fortawesome/free-solid-svg-icons";
 import {
   FaFacebookF,
   FaWhatsapp,
   FaLinkedinIn,
 } from "react-icons/fa";
-import { getBlogById, getBlogList, categories } from "../../data/blogData";
+import { getBlogList, getCategoryList } from "../../data/blogData";
+import { getGreenSkiesHeader, getAdminBlogs, getAdminCategories } from "../../api/blogService";
+import { slugify, matchBySlug } from "../../utils/slugHelper";
+
+// Fast synchronous category sidebar checker (resolves on render frame 0 with 0ms delay)
+const checkCategorySidebarVisibility = (targetCatName, catList = []) => {
+  if (!targetCatName) return true;
+  const targetClean = String(targetCatName).toLowerCase().trim();
+  const targetSlug = slugify(targetClean);
+
+  // 1. Direct fast lookup in quick map (O(1) synchronous)
+  try {
+    if (typeof window !== "undefined") {
+      const fastMap = localStorage.getItem("green_skies_category_sidebar_map");
+      if (fastMap) {
+        const parsedMap = JSON.parse(fastMap);
+        if (parsedMap[targetClean] !== undefined) return Boolean(parsedMap[targetClean]);
+        if (parsedMap[targetSlug] !== undefined) return Boolean(parsedMap[targetSlug]);
+      }
+    }
+  } catch {
+    // Ignore
+  }
+
+  // 2. Check in passed category list
+  if (Array.isArray(catList) && catList.length > 0) {
+    const found = catList.find((c) => {
+      const name = typeof c === "object" && c !== null ? (c.name || c.category || "") : String(c || "");
+      const clean = name.toLowerCase().trim();
+      return clean === targetClean || slugify(clean) === targetSlug;
+    });
+    if (found && typeof found === "object") {
+      if (found.show_sidebar !== undefined) return Boolean(Number(found.show_sidebar));
+      if (found.showSidebar !== undefined) return Boolean(Number(found.showSidebar));
+    }
+  }
+
+  // 3. Fallback check from raw category list in localStorage
+  try {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("green_flyers_categories");
+      if (stored) {
+        const list = JSON.parse(stored);
+        if (Array.isArray(list)) {
+          const found = list.find((c) => {
+            const name = typeof c === "object" && c !== null ? (c.name || c.category || "") : String(c || "");
+            const clean = name.toLowerCase().trim();
+            return clean === targetClean || slugify(clean) === targetSlug;
+          });
+          if (found && typeof found === "object") {
+            if (found.show_sidebar !== undefined) return Boolean(Number(found.show_sidebar));
+            if (found.showSidebar !== undefined) return Boolean(Number(found.showSidebar));
+          }
+        }
+      }
+    }
+  } catch {
+    // Ignore
+  }
+
+  return true;
+};
 
 const BlogDetail = () => {
-  const { slug } = useParams();
-  const [selectedPostId, setSelectedPostId] = useState(slug || "1");
-  const [activeCategoryFilter, setActiveCategoryFilter] = useState("All");
+  const { categorySlug, blogSlug, slug } = useParams();
+  const navigate = useNavigate();
+
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [categorySearchTerm, setCategorySearchTerm] = useState("");
+  const [headerConfig, setHeaderConfig] = useState({
+    title: "Green Skies Newsroom",
+    pageUrl: "/greenskies",
+  });
 
-  const allPosts = useMemo(() => getBlogList(), []);
-
-  // Update selected post if URL slug changes
-  useEffect(() => {
-    if (slug) {
-      setSelectedPostId(slug);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+  const [allPosts, setAllPosts] = useState(() => {
+    try {
+      if (typeof window !== "undefined") {
+        const saved = localStorage.getItem("green_flyers_blogs");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      }
+    } catch {
+      // Ignore
     }
-  }, [slug]);
+    return [];
+  });
+  const [allCategories, setAllCategories] = useState(() => {
+    try {
+      if (typeof window !== "undefined") {
+        const saved = localStorage.getItem("green_flyers_categories");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const names = parsed.map((c) => (typeof c === "object" ? c.name || c.category : String(c)));
+            return names.includes("All") ? names : ["All", ...names];
+          }
+        }
+      }
+    } catch {
+      // Ignore
+    }
+    return ["All"];
+  });
+  const [categoryObjects, setCategoryObjects] = useState(() => {
+    try {
+      if (typeof window !== "undefined") {
+        const saved = localStorage.getItem("green_flyers_categories");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      }
+    } catch {
+      // Ignore
+    }
+    return [];
+  });
 
+  useEffect(() => {
+    const fetchHeader = async () => {
+      const cfg = await getGreenSkiesHeader();
+      if (cfg) setHeaderConfig(cfg);
+    };
+    fetchHeader();
+
+    const handleHeaderChanged = () => fetchHeader();
+    window.addEventListener("blog_header_changed", handleHeaderChanged);
+    return () => window.removeEventListener("blog_header_changed", handleHeaderChanged);
+  }, []);
+
+  // Current base path configured by admin (e.g. "/greenskies" or custom path)
+  const basePath = useMemo(() => {
+    let p = headerConfig?.pageUrl?.trim() || "/greenskies";
+    return p.startsWith("/") ? p : `/${p}`;
+  }, [headerConfig]);
+
+  // Fetch blogs & categories from backend with local fallback
+  useEffect(() => {
+    let isMounted = true;
+    const loadData = async () => {
+      try {
+        const [backendBlogs, backendCats] = await Promise.all([
+          getAdminBlogs(),
+          getAdminCategories(),
+        ]);
+        if (isMounted) {
+          if (Array.isArray(backendBlogs) && backendBlogs.length > 0) {
+            setAllPosts(backendBlogs);
+          }
+          if (Array.isArray(backendCats) && backendCats.length > 0) {
+            setCategoryObjects(backendCats);
+            const sortedCats = [...backendCats]
+              .filter((c) => {
+                if (typeof c === "object" && c !== null && c.isActive !== undefined) {
+                  return Boolean(c.isActive);
+                }
+                return true;
+              })
+              .sort((a, b) => {
+                const orderA = typeof a === "object" && a !== null ? (a.sort_order ?? a.order ?? 999) : 999;
+                const orderB = typeof b === "object" && b !== null ? (b.sort_order ?? b.order ?? 999) : 999;
+                return Number(orderA) - Number(orderB);
+              });
+            const stringCats = sortedCats.map((c) => (typeof c === "object" && c !== null ? c.name || c.category : String(c)));
+            const cleanCats = stringCats.includes("All")
+              ? stringCats
+              : ["All", ...stringCats];
+            setAllCategories(cleanCats);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load blog data in detail:", err);
+      }
+    };
+
+    loadData();
+
+    const handleDataChanged = () => loadData();
+    window.addEventListener("blog_data_changed", handleDataChanged);
+    return () => {
+      isMounted = false;
+      window.removeEventListener("blog_data_changed", handleDataChanged);
+    };
+  }, []);
+
+  // Filter only active posts if isActive or status property is present
+  const activePosts = useMemo(() => {
+    return allPosts.filter((p) => {
+      if (p.isActive !== undefined && p.isActive !== null) {
+        return Boolean(p.isActive);
+      }
+      if (p.status) {
+        return String(p.status).toLowerCase() === "active";
+      }
+      return true;
+    });
+  }, [allPosts]);
+
+  // Only display categories that have at least 1 active blog
+  const visibleCategories = useMemo(() => {
+    return allCategories.filter((cat) => {
+      const catName = typeof cat === "object" && cat !== null ? (cat.name || cat.category || "") : String(cat || "");
+      if (!catName) return false;
+      if (catName === "All") return true;
+      return activePosts.some((p) => {
+        const pCat = typeof p.category === "object" && p.category !== null ? (p.category.name || p.category.category || "") : String(p.category || "");
+        return pCat.toLowerCase().trim() === catName.toLowerCase().trim();
+      });
+    }).map((c) => (typeof c === "object" && c !== null ? c.name || c.category || "" : String(c)));
+  }, [allCategories, activePosts]);
+
+  // Target identifier from URL params: blogSlug OR slug (id or slugified title)
+  const targetSlug = blogSlug || slug;
+
+  // Resolve current post based on URL slug/title/id
   const currentPost = useMemo(() => {
-    return getBlogById(selectedPostId) || allPosts[0];
-  }, [selectedPostId, allPosts]);
+    if (!activePosts || activePosts.length === 0) return null;
+
+    if (targetSlug) {
+      // 1. Match by slugified title
+      const matchedByTitle = matchBySlug(activePosts, targetSlug, "title");
+      if (matchedByTitle) return matchedByTitle;
+
+      // 2. Match by exact or string ID
+      const matchedById = activePosts.find(
+        (p) => String(p.id).toLowerCase() === String(targetSlug).toLowerCase()
+      );
+      if (matchedById) return matchedById;
+    }
+
+    return activePosts[0];
+  }, [activePosts, targetSlug]);
 
   useEffect(() => {
     if (currentPost) {
-      document.title = `${currentPost.title} | Green Flyers Club`;
+      const pageTitle = currentPost.meta_title?.trim()
+        ? currentPost.meta_title
+        : `${currentPost.title} | Green Flyers Club`;
+      document.title = pageTitle;
+
+      const pageDesc = currentPost.meta_description?.trim()
+        ? currentPost.meta_description
+        : currentPost.summary || currentPost.title;
+
+      const pageKeywords = currentPost.meta_keywords?.trim()
+        ? currentPost.meta_keywords
+        : `aviation, carbon offset, ${currentPost.category || "green skies"}, sustainable flight`;
+
+      const pageUrl = typeof window !== "undefined" ? window.location.href : "";
+      const pageImage = currentPost.image || "";
+
+      // Helper function to update or insert meta tags
+      const setMetaTag = (attributeName, attributeValue, contentValue) => {
+        if (!contentValue) return;
+        let el = document.querySelector(`meta[${attributeName}="${attributeValue}"]`);
+        if (!el) {
+          el = document.createElement("meta");
+          el.setAttribute(attributeName, attributeValue);
+          document.head.appendChild(el);
+        }
+        el.setAttribute("content", contentValue);
+      };
+
+      // Standard SEO Meta Tags
+      setMetaTag("name", "title", pageTitle);
+      setMetaTag("name", "description", pageDesc);
+      setMetaTag("name", "keywords", pageKeywords);
+
+      // Open Graph (Facebook, LinkedIn, WhatsApp preview)
+      setMetaTag("property", "og:type", "article");
+      setMetaTag("property", "og:title", pageTitle);
+      setMetaTag("property", "og:description", pageDesc);
+      setMetaTag("property", "og:url", pageUrl);
+      if (pageImage) {
+        setMetaTag("property", "og:image", pageImage);
+        setMetaTag("property", "og:image:secure_url", pageImage);
+        setMetaTag("property", "og:image:alt", currentPost.title);
+      }
+      setMetaTag("property", "og:site_name", "Green Flyers Club");
+
+      // Twitter Cards
+      setMetaTag("name", "twitter:card", "summary_large_image");
+      setMetaTag("name", "twitter:title", pageTitle);
+      setMetaTag("name", "twitter:description", pageDesc);
+      if (pageImage) {
+        setMetaTag("name", "twitter:image", pageImage);
+      }
     }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
 
     const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevBodyOverflow = document.body.style.overflow;
@@ -72,104 +330,103 @@ const BlogDetail = () => {
   };
 
   const currentUrl = typeof window !== "undefined" ? window.location.href : "";
-  const shareTitle = encodeURIComponent(currentPost ? currentPost.title : "");
 
-  const handleCopyLink = async () => {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(currentUrl);
-      } else {
-        const textArea = document.createElement("textarea");
-        textArea.value = currentUrl;
-        textArea.style.position = "fixed";
-        textArea.style.opacity = "0";
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textArea);
-      }
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch (err) {
-      console.error("Failed to copy link: ", err);
-    }
-  };
+  // Dedicated backend social share URL for crawlers (Facebook, LinkedIn, Twitter, WhatsApp)
+  // When crawlers hit this, the backend serves the blog's dynamic image & meta tags and redirects users to the React frontend.
+  const backendShareUrl = useMemo(() => {
+    if (!currentPost) return currentUrl;
+    const catSlug = slugify(currentPost.category || "general");
+    const blogSlug = slugify(currentPost.title || String(currentPost.id));
+    const domain = (import.meta.env.VITE_DOMAIN_URL || "https://jayam.co.in").replace(/\/+$/, "");
+    return `${domain}/green-flyers-backend-testing/greenskies/${catSlug}/${blogSlug}`;
+  }, [currentPost, currentUrl]);
+
+  const shareTitle = encodeURIComponent(
+    currentPost?.meta_title?.trim() || currentPost?.title || "Green Flyers Club"
+  );
+  const shareDesc = encodeURIComponent(
+    currentPost?.meta_description?.trim() || currentPost?.summary || ""
+  );
 
   const handleShare = (platform) => {
     let url = "";
+    // Use backend sharing URL so crawlers get the blog's dynamic image and meta tags
+    const targetShareUrl = backendShareUrl || currentUrl;
+    const encodedUrl = encodeURIComponent(targetShareUrl);
+
     switch (platform) {
       case "facebook":
-        url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`;
+        // Facebook sharer scrapes Open Graph og:title, og:description, og:image from the backend share URL
+        url = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
         break;
       case "linkedin":
-        url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentUrl)}`;
+        // LinkedIn post inspector scrapes from the backend share URL
+        url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
         break;
       case "whatsapp":
-        url = `https://api.whatsapp.com/send?text=${shareTitle}%20${encodeURIComponent(currentUrl)}`;
+        // WhatsApp with title, description, and backend share URL
+        const whatsappText = shareDesc
+          ? `${shareTitle}%0A%0A${shareDesc}%0A%0A${encodedUrl}`
+          : `${shareTitle}%0A%0A${encodedUrl}`;
+        url = `https://api.whatsapp.com/send?text=${whatsappText}`;
         break;
       default:
+        // Native Share (Mobile / Tablet / Modern Browser) supports Title, Text, and URL
         if (navigator.share) {
           navigator
             .share({
-              title: currentPost.title,
-              text: currentPost.summary,
-              url: currentUrl,
+              title: currentPost?.meta_title || currentPost?.title || "Green Flyers Club",
+              text: currentPost?.meta_description || currentPost?.summary || currentPost?.title,
+              url: targetShareUrl,
             })
             .catch(() => { });
           return;
         } else {
-          handleCopyLink();
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(targetShareUrl).catch(() => { });
+          }
           return;
         }
     }
     if (url) {
-      window.open(url, "_blank", "noopener,noreferrer,width=600,height=450");
+      window.open(url, "_blank", "noopener,noreferrer,width=650,height=500");
     }
   };
 
-  // Filtered posts for the selected category + optional search term inside category view
-  const categoryPosts = useMemo(() => {
-    if (activeCategoryFilter === "All") return [];
-    const term = categorySearchTerm.toLowerCase().trim();
-    return allPosts.filter((p) => {
-      const matchCat = p.category === activeCategoryFilter;
-      const matchSearch =
-        !term ||
-        p.title.toLowerCase().includes(term) ||
-        p.summary.toLowerCase().includes(term);
-      return matchCat && matchSearch;
-    });
-  }, [activeCategoryFilter, categorySearchTerm, allPosts]);
+  // Navigating to a specific blog
+  const handleSelectPost = (post) => {
+    const catSlug = slugify(post.category || "general");
+    const postSlug = slugify(post.title || String(post.id));
+    navigate(`${basePath}/${catSlug}/${postSlug}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Navigating to category page
+  const handleCategoryClick = (cat) => {
+    if (!cat || cat === "All") {
+      navigate(basePath);
+    } else {
+      navigate(`${basePath}/${slugify(cat)}`);
+    }
+  };
 
   // Related posts at the bottom (excluding current post)
   const relatedPosts = useMemo(() => {
-    const others = allPosts.filter((p) => String(p.id) !== String(currentPost.id));
+    if (!currentPost) return [];
+    const others = activePosts.filter((p) => String(p.id) !== String(currentPost.id));
     const sameCategory = others.filter((p) => p.category === currentPost.category);
     const pool = sameCategory.length >= 3 ? sameCategory : others;
     return pool.slice(0, 3);
-  }, [allPosts, currentPost]);
+  }, [activePosts, currentPost]);
 
-  // Select a post directly in-place without page redirect
-  const handleSelectPost = (postId) => {
-    setSelectedPostId(String(postId));
-    setActiveCategoryFilter("All");
-    setCategorySearchTerm("");
-    window.scrollTo({ top: 120, behavior: "smooth" });
-  };
+  // Determine whether sidebar categories list is shown for the current post's category (or route category)
+  const shouldShowSidebar = useMemo(() => {
+    // 1. Identify category from currentPost, or fallback directly to route categorySlug
+    const targetCat = currentPost?.category || categorySlug;
+    return checkCategorySidebarVisibility(targetCat, categoryObjects);
+  }, [currentPost?.category, categoryObjects, categorySlug]);
 
-  // Select a category to display matching card list directly on the left side
-  const handleCategoryClick = (cat) => {
-    setCategorySearchTerm("");
-    if (cat === "All") {
-      setActiveCategoryFilter("All");
-    } else {
-      setActiveCategoryFilter(cat);
-      window.scrollTo({ top: 120, behavior: "smooth" });
-    }
-  };
-
-  // Dynamic Content Block Renderer (handles paragraphs, tables, videos, and images with fail-safe hide)
+  // Dynamic Content Block Renderer for JSON structure
   const renderContentBlock = (block, idx) => {
     if (!block) return null;
 
@@ -299,13 +556,29 @@ const BlogDetail = () => {
     );
   };
 
+  if (!currentPost) {
+    return (
+      <div className="!w-full !min-h-[60vh] !flex !flex-col !items-center !justify-center !py-12">
+        <h2 className="!text-xl !font-bold !text-neutral-800 !mb-2">Blog post not found</h2>
+        <Link
+          to="/greenskies"
+          className="!text-sm !font-semibold !text-[#2e7d32] hover:!underline"
+        >
+          Return to Green Skies Newsroom
+        </Link>
+      </div>
+    );
+  }
+
+  const currentCategorySlug = slugify(currentPost.category || categorySlug || "general");
+
   return (
     <div
       className="!w-full !min-h-screen !py-8 !font-sans"
       style={{ backgroundColor: "var(--color-background, #f8fdf8)" }}
     >
       <div className="container">
-        {/* Breadcrumb Navigation */}
+        {/* Breadcrumb Navigation: Home / {title} / {Category} / {Blog Title} */}
         <nav
           aria-label="Breadcrumb"
           className="!flex !items-center !flex-wrap !gap-1.5 sm:!gap-2 !text-[12px] sm:!text-[13px] !text-neutral-500 !mb-5"
@@ -318,169 +591,49 @@ const BlogDetail = () => {
           </Link>
           <span className="!text-neutral-400">/</span>
           <Link
-            to="/blog"
+            to={basePath}
             className="!text-neutral-500 hover:!text-[#2e7d32] !no-underline !transition-colors"
           >
-            Green Skies Newsroom
+            {headerConfig.title || "Green Skies Newsroom"}
           </Link>
-          <span className="!text-neutral-400">/</span>
-          {activeCategoryFilter !== "All" ? (
-            <span className="!text-[#2e7d32] !font-semibold">
-              {activeCategoryFilter}
-            </span>
-          ) : (
+          {currentPost.category && (
             <>
-              {currentPost.category && (
-                <>
-                  <button
-                    onClick={() => handleCategoryClick(currentPost.category)}
-                    className="!text-neutral-500 hover:!text-[#2e7d32] !bg-transparent !border-0 !p-0 !cursor-pointer !font-medium"
-                  >
-                    {currentPost.category}
-                  </button>
-                  <span className="!text-neutral-400">/</span>
-                </>
-              )}
-              <span className="!text-[#2e7d32] !font-semibold !truncate !max-w-[220px] xs:!max-w-[320px] sm:!max-w-[450px]">
-                {currentPost.title}
-              </span>
+              <span className="!text-neutral-400">/</span>
+              <Link
+                to={`${basePath}/${currentCategorySlug}`}
+                className="!text-neutral-500 hover:!text-[#2e7d32] !no-underline !transition-colors !font-medium"
+              >
+                {currentPost.category}
+              </Link>
             </>
           )}
+          <span className="!text-neutral-400">/</span>
+          <span className="!text-[#2e7d32] !font-semibold !truncate !max-w-[220px] xs:!max-w-[320px] sm:!max-w-[450px]">
+            {currentPost.title}
+          </span>
         </nav>
 
-        {/* Back Link */}
-        {/* <div className="!mb-6 !flex !items-center !gap-4">
-          <Link
-            to="/blog"
-            className="!inline-flex !items-center !gap-2 !text-xs !font-bold !uppercase !tracking-wider !text-[#2e7d32] hover:!text-[#1b5e20] !no-underline !transition-colors"
-          >
-            <FontAwesomeIcon icon={faArrowLeft} />
-            <span>Back to All Blogs</span>
-          </Link>
-        </div> */}
-
-        {/* 2-Column Responsive Layout: Left Article / Category Cards + Right Sticky Categories */}
-        <div className="!grid !grid-cols-1 lg:!grid-cols-12 !gap-8 !items-start">
-          {/* Left Column: If category clicked -> show category blogs list cards; otherwise show full blog detail */}
-          <main className="lg:!col-span-8 !w-full">
-            {activeCategoryFilter !== "All" ? (
-              /* CATEGORY BLOGS LIST VIEW (In-place on left side) */
-              <div
-                className="!w-full !rounded-[20px] !p-6 sm:!p-[30px] "
-               
-              >
-                {/* Header & Search Bar for Filtered Category */}
-                <div className="!flex !flex-col sm:!flex-row sm:!items-center !justify-between !gap-4 !pb-5 !mb-6 !border-b !border-[#c8e6c9]">
-                  <div>
-                    <h2 className="!text-[22px] sm:!text-[26px] !font-bold !text-neutral-900 !mt-1 !mb-0">
-                      {activeCategoryFilter}
-                    </h2>
-                  </div>
-
-                  {/* Search Bar inside Category View */}
-                  <div className="!relative !w-full sm:!w-72">
-                    <span className="!absolute !inset-y-0 !left-0 !flex !items-center !pl-3.5 !pointer-events-none !text-neutral-400">
-                      <FontAwesomeIcon icon={faSearch} className="!text-xs !text-[#2e7d32]" />
-                    </span>
-                    <input
-                      type="text"
-                      value={categorySearchTerm}
-                      onChange={(e) => setCategorySearchTerm(e.target.value)}
-                      placeholder={`Search in ${activeCategoryFilter}...`}
-                      className="!w-full !pl-9 !pr-8 !py-2 !text-[13px] !bg-white !border !border-[#c8e6c9] !rounded-xl focus:!outline-none focus:!border-[#2e7d32] focus:!ring-1 focus:!ring-[#2e7d32]/30 !transition-all !text-neutral-800 placeholder:!text-neutral-400 !shadow-none"
-                    />
-                    {categorySearchTerm && (
-                      <button
-                        onClick={() => setCategorySearchTerm("")}
-                        className="!absolute !inset-y-0 !right-0 !flex !items-center !pr-2.5 !text-neutral-400 hover:!text-neutral-700 !cursor-pointer !bg-transparent !border-0"
-                        aria-label="Clear search"
-                      >
-                        <FontAwesomeIcon icon={faTimes} className="!text-xs" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Cards Grid for the Selected Category */}
-                {categoryPosts.length === 0 ? (
-                  <div className="!py-12 !text-center">
-                    <p className="!text-sm !text-neutral-600 !mb-3">
-                      No blogs found currently under &quot;{activeCategoryFilter}&quot;.
-                    </p>
-                    <button
-                      onClick={() => setActiveCategoryFilter("All")}
-                      className="!text-xs !font-bold !text-[#2e7d32] !uppercase !tracking-wider !bg-transparent !border-0 !cursor-pointer hover:!underline"
-                    >
-                      Return to Blog
-                    </button>
-                  </div>
-                ) : (
-                  <div className="!grid !grid-cols-1 md:!grid-cols-2 !gap-6">
-                    {categoryPosts.map((post) => (
-                      <article
-                        key={post.id}
-                        onClick={() => handleSelectPost(post.id)}
-                        className="!flex !flex-col !rounded-[20px] !overflow-hidden !border !border-[#c8e6c9]/60 hover:!border-[#2e7d32] hover:-!translate-y-1.5 !transition-all !duration-300 group !bg-white !cursor-pointer"
-                        style={{
-                          boxShadow: "0 8px 24px rgba(0,0,0,0.06)",
-                        }}
-                      >
-                        <div className="!p-3 !pb-0">
-                          <div className="!w-full !aspect-[16/10] !overflow-hidden !rounded-[14px] !bg-neutral-100">
-                            <img
-                              src={post.image}
-                              alt={post.title}
-                              className="!w-full !h-full !object-cover !rounded-[14px] !transition-transform !duration-400 group-hover:!scale-105"
-                              loading="lazy"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="!p-5 !flex !flex-col !flex-1">
-                          <div className="!flex !items-center !justify-between !text-[11px] !font-semibold !text-[#2e7d32] !mb-2">
-                            <span className="!bg-[#e8f5e9] !text-[#2e7d32] !px-2.5 !py-0.5 !rounded-full !font-bold">
-                              {post.category}
-                            </span>
-                            <span className="!text-neutral-500">{post.date}</span>
-                          </div>
-
-                          <h3 className="!text-[16px] sm:!text-[17px] !font-bold !leading-[1.35] !text-[#333333] group-hover:!text-[#2e7d32] !mb-2.5 line-clamp-2 !transition-colors">
-                            {post.title}
-                          </h3>
-
-                          <p className="!text-[13px] !leading-relaxed !text-[#666666] !mb-4 line-clamp-3 !flex-1">
-                            {post.summary}
-                          </p>
-
-                          <div className="!pt-3 !border-t !border-[#c8e6c9]/40 !flex !items-center !justify-between">
-                            <span className="!inline-flex !items-center !gap-1.5 !text-xs !font-bold !uppercase !tracking-wider !text-[#2e7d32]">
-                              <span>Read Full Article</span>
-                              <FontAwesomeIcon icon={faArrowRight} className="!text-[10px]" />
-                            </span>
-                          </div>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ) : (
-              /* FULL BLOG DETAIL VIEW */
-              <div
-                className="!w-full !rounded-[20px]  sm:!p-[30px] "
-               
-              >
+        {/* Layout: If shouldShowSidebar is true, 2-column layout (Left Blog + Right Categories); If false, Centered Single Column */}
+        {shouldShowSidebar ? (
+          <div className="!grid !grid-cols-1 lg:!grid-cols-12 !gap-8 !items-start">
+            <main className="lg:!col-span-8 !w-full">
+              <div className="!w-full !rounded-[20px] sm:!p-[30px]">
                 {/* Category Badge & Date */}
                 <div className="!flex !items-center !gap-3 !mb-3">
                   {currentPost.category && (
-                    <span className="!bg-[#e8f5e9] !text-[#2e7d32] !px-3 !py-1 !rounded-full !text-xs !font-bold !tracking-wider">
+                    <Link
+                      to={`${basePath}/${currentCategorySlug}`}
+                      className="!bg-[#e8f5e9] !text-[#2e7d32] hover:!bg-[#c8e6c9] !no-underline !px-3 !py-1 !rounded-full !text-xs !font-bold !tracking-wider !transition-colors"
+                    >
                       {currentPost.category}
-                    </span>
+                    </Link>
                   )}
-                  <div className="!flex !items-center !gap-1.5 !text-[12px] !font-medium !text-neutral-500">
-                    <FontAwesomeIcon icon={faCalendarAlt} className="!text-xs !text-[#2e7d32]" />
-                    <span>{currentPost.date}</span>
-                  </div>
+                  {currentPost.date && (
+                    <div className="!inline-flex !items-center !gap-1.5 !text-xs !font-semibold !text-neutral-500">
+                      <FontAwesomeIcon icon={faCalendarAlt} className="!text-[#2e7d32] !text-xs" />
+                      <span>{currentPost.date}</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Main Blog Title */}
@@ -488,7 +641,7 @@ const BlogDetail = () => {
                   {currentPost.title}
                 </h1>
 
-                {/* Social Media Share Bar: Clean Colored Icons Only (No Background, No Border Radius) */}
+                {/* Social Media Share Bar */}
                 <div className="!flex !items-center !gap-1 sm:!gap-0.5 !mb-7 !pb-4 !border-b !border-[#c8e6c9]/50">
                   <span className="!text-[12px] !font-bold !tracking-wider !text-neutral-500 !mr-1">
                     Share :
@@ -518,21 +671,142 @@ const BlogDetail = () => {
                     <FaWhatsapp className="!text-[19px] hover:!scale-115 !transition-transform" />
                   </button>
 
-                  {/* Copy Link Option */}
-                  {/* <button
-                    onClick={handleCopyLink}
-                    className={`!inline-flex !items-center !justify-center !p-1.5 !bg-transparent !border-0 !cursor-pointer !transition-all !shadow-none ${copied
-                        ? "!text-[#2e7d32]"
-                        : "!text-[#1e6091] hover:!text-[#2e7d32]"
-                      }`}
-                    title={copied ? "Link Copied!" : "Copy page link"}
-                    aria-label="Copy page link"
+                  {/* More Share Options */}
+                  <button
+                    onClick={() => handleShare("more")}
+                    className="!inline-flex !items-center !justify-center !p-1.5 !bg-transparent !text-[#2e7d32] hover:!text-[#1b5e20] !border-0 !cursor-pointer !transition-all !shadow-none"
+                    title="More share options"
+                    aria-label="More share options"
                   >
-                    <FontAwesomeIcon
-                      icon={copied ? faCheck : faLink}
-                      className={`!text-[16px] ${copied ? "!text-[#2e7d32]" : "hover:!scale-115"} !transition-transform`}
+                    <FontAwesomeIcon icon={faShareNodes} className="!text-[16.5px] hover:!scale-115 !transition-transform" />
+                  </button>
+                </div>
+
+                {/* Featured Hero Image */}
+                {currentPost.image && (
+                  <div className="!w-full !max-h-[380px] sm:!max-h-[420px] !overflow-hidden !bg-neutral-100 !rounded-2xl !mb-8">
+                    <img
+                      src={currentPost.image}
+                      alt={currentPost.title}
+                      className="!w-full !h-[260px] sm:!h-[360px] md:!h-[400px] !object-cover !rounded-2xl"
                     />
-                  </button> */}
+                  </div>
+                )}
+
+                {/* Dynamic Blog Content Section */}
+                <article className="!text-[16px] sm:!text-[17px] !leading-[1.9] !text-[#333333] blog-rendered-body">
+                  {currentPost.htmlContent ? (
+                    <div
+                      dangerouslySetInnerHTML={{ __html: currentPost.htmlContent }}
+                      className="ck-content prose max-w-none"
+                    />
+                  ) : (
+                    currentPost.content?.map((block, idx) =>
+                      renderContentBlock(block, idx)
+                    )
+                  )}
+                </article>
+              </div>
+            </main>
+
+            {/* Right Column: Sticky Category Widget */}
+            <aside className="lg:!col-span-4 !w-full lg:!sticky lg:!top-[20px] !space-y-6">
+              <div className="!w-full !rounded-[20px]">
+                <div className="!flex !items-center !justify-between !mb-5">
+                  <h3 className="!text-[22px] sm:!text-[24px] !font-bold !text-neutral-900 !tracking-tight !m-0">
+                    Categories
+                  </h3>
+                  <Link
+                    to={basePath}
+                    className="!text-[13px] !font-semibold !text-[#0284c7] hover:!text-[#0369a1] !underline !bg-transparent !border-0 !cursor-pointer !p-0"
+                  >
+                    View All
+                  </Link>
+                </div>
+
+                {/* Pill Tags Grid */}
+                <div className="!flex !flex-wrap !gap-2">
+                  {visibleCategories.map((cat) => {
+                    const isSelected =
+                      cat === "All"
+                        ? false
+                        : slugify(cat) === currentCategorySlug;
+
+                    return (
+                      <button
+                        key={cat}
+                        onClick={() => handleCategoryClick(cat)}
+                        className={`!px-3 !py-1.5 !rounded-xl !text-[12.5px] sm:!text-[13px] !font-medium !transition-all !duration-200 !cursor-pointer !border !shadow-xs ${isSelected
+                            ? "!bg-[#2e7d32] !text-white !border-[#2e7d32] !font-semibold !shadow-sm"
+                            : "!bg-[#f0f9ff] hover:!bg-[#e0f2fe] !text-[#0369a1] hover:!text-[#075985] !border-[#bae6fd] hover:!border-[#7dd3fc] hover:!-translate-y-0.5"
+                          }`}
+                        title={`View blogs under ${cat}`}
+                      >
+                        {cat}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </aside>
+          </div>
+        ) : (
+          /* Centered Single Column Layout when Sidebar is turned OFF */
+          <div className="max-w-4xl mx-auto w-full">
+            <main className="w-full">
+              <div className="w-full rounded-[20px] sm:p-[30px]">
+                {/* Category Badge & Date (Left Aligned) */}
+                <div className="flex items-center justify-start gap-3 mb-3">
+                  {currentPost.category && (
+                    <Link
+                      to={`${basePath}/${currentCategorySlug}`}
+                      className="!bg-[#e8f5e9] !text-[#2e7d32] hover:!bg-[#c8e6c9] !no-underline !px-3.5 !py-1 !rounded-full !text-xs !font-bold !tracking-wider !transition-colors"
+                    >
+                      {currentPost.category}
+                    </Link>
+                  )}
+                  {currentPost.date && (
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
+                      <FontAwesomeIcon icon={faCalendarAlt} className="text-[#2e7d32] text-xs" />
+                      <span>{currentPost.date}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Main Blog Title (Left Aligned) */}
+                <h1 className="!font-[700] !leading-[1.25] !text-left !text-[var(--color-text)] !my-[var(--spacing-lg)] !text-[1.25rem] xs:!text-[1.4rem] sm:!text-[2rem] md:!text-[2.4rem]">
+                  {currentPost.title}
+                </h1>
+
+                {/* Social Media Share Bar (Exact duplicate of with-sidebar share bar) */}
+                <div className="!flex !items-center !gap-1 sm:!gap-0.5 !mb-7 !pb-4 !border-b !border-[#c8e6c9]/50">
+                  <span className="!text-[12px] !font-bold !tracking-wider !text-neutral-500 !mr-1">
+                    Share :
+                  </span>
+                  <button
+                    onClick={() => handleShare("facebook")}
+                    className="!inline-flex !items-center !justify-center !p-1.5 !bg-transparent !text-[#1877f2] hover:!text-[#0d65d9] !border-0 !cursor-pointer !transition-all !shadow-none"
+                    title="Share on Facebook"
+                    aria-label="Share on Facebook"
+                  >
+                    <FaFacebookF className="!text-[17px] hover:!scale-115 !transition-transform" />
+                  </button>
+                  <button
+                    onClick={() => handleShare("linkedin")}
+                    className="!inline-flex !items-center !justify-center !p-1.5 !bg-transparent !text-[#0a66c2] hover:!text-[#084e96] !border-0 !cursor-pointer !transition-all !shadow-none"
+                    title="Share on LinkedIn"
+                    aria-label="Share on LinkedIn"
+                  >
+                    <FaLinkedinIn className="!text-[17px] hover:!scale-115 !transition-transform" />
+                  </button>
+                  <button
+                    onClick={() => handleShare("whatsapp")}
+                    className="!inline-flex !items-center !justify-center !p-1.5 !bg-transparent !text-[#25d366] hover:!text-[#1da851] !border-0 !cursor-pointer !transition-all !shadow-none"
+                    title="Share on WhatsApp"
+                    aria-label="Share on WhatsApp"
+                  >
+                    <FaWhatsapp className="!text-[19px] hover:!scale-115 !transition-transform" />
+                  </button>
 
                   {/* More Share Options */}
                   <button
@@ -546,139 +820,106 @@ const BlogDetail = () => {
                 </div>
 
                 {/* Featured Hero Image */}
-                <div className="!w-full !max-h-[380px] sm:!max-h-[420px] !overflow-hidden !bg-neutral-100 !rounded-2xl !mb-8">
-                  <img
-                    src={currentPost.image}
-                    alt={currentPost.title}
-                    className="!w-full !h-[260px] sm:!h-[360px] md:!h-[400px] !object-cover !rounded-2xl"
-                  />
-                </div>
+                {currentPost.image && (
+                  <div className="!w-full !max-h-[460px] sm:!max-h-[500px] !overflow-hidden !bg-neutral-100 !rounded-2xl !mb-10 sm:!mb-12 !shadow-xs">
+                    <img
+                      src={currentPost.image}
+                      alt={currentPost.title}
+                      className="!w-full !h-[280px] sm:!h-[400px] md:!h-[480px] !object-cover !rounded-2xl"
+                    />
+                  </div>
+                )}
 
-                {/* Dynamic Blog Content Section (Paragraphs, Tables, Videos, Images) */}
-                <article className="!text-[16px] sm:!text-[17px] !leading-[1.9] !text-[#333333]">
-                  {currentPost.content?.map((block, idx) =>
-                    renderContentBlock(block, idx)
+                {/* Dynamic Blog Content Section */}
+                <article className="text-[16px] sm:text-[17px] leading-[1.9] text-[#333333] blog-rendered-body">
+                  {currentPost.htmlContent ? (
+                    <div
+                      dangerouslySetInnerHTML={{ __html: currentPost.htmlContent }}
+                      className="ck-content prose max-w-none"
+                    />
+                  ) : (
+                    currentPost.content?.map((block, idx) =>
+                      renderContentBlock(block, idx)
+                    )
                   )}
                 </article>
               </div>
-            )}
-          </main>
-
-          {/* Right Column: Sticky Category Widget */}
-          <aside className="lg:!col-span-4 !w-full lg:!sticky lg:!top-[20px] !space-y-6">
-            <div className="!w-full !rounded-[20px] ">
-              {/* Categories Header */}
-              <div className="!flex !items-center !justify-between !mb-5">
-                <h3 className="!text-[22px] sm:!text-[24px] !font-bold !text-neutral-900 !tracking-tight !m-0">
-                  Categories
-                </h3>
-                {activeCategoryFilter !== "All" && (
-                  <button
-                    onClick={() => {
-                      setActiveCategoryFilter("All");
-                      setCategorySearchTerm("");
-                    }}
-                    className="!text-[13px] !font-semibold !text-[#0284c7] hover:!text-[#0369a1] !underline !bg-transparent !border-0 !cursor-pointer !p-0"
-                  >
-                    Back to Blog
-                  </button>
-                )}
-              </div>
-
-              {/* Pill Tags Grid: Click category -> updates left side cards without redirect */}
-              <div className="!flex !flex-wrap !gap-2">
-                {categories.map((cat) => {
-                  const isSelected =
-                    activeCategoryFilter === "All"
-                      ? cat === "All"
-                      : activeCategoryFilter === cat;
-
-                  return (
-                    <button
-                      key={cat}
-                      onClick={() => handleCategoryClick(cat)}
-                      className={`!px-3 !py-1.5 !rounded-xl !text-[12.5px] sm:!text-[13px] !font-medium !transition-all !duration-200 !cursor-pointer !border !shadow-xs ${
-                        isSelected
-                          ? "!bg-[#2e7d32] !text-white !border-[#2e7d32] !font-semibold !shadow-sm"
-                          : "!bg-[#f0f9ff] hover:!bg-[#e0f2fe] !text-[#0369a1] hover:!text-[#075985] !border-[#bae6fd] hover:!border-[#7dd3fc] hover:!-translate-y-0.5"
-                      }`}
-                      title={`Click to view ${cat} blogs on the left side`}
-                    >
-                      {cat}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </aside>
-        </div>
+            </main>
+          </div>
+        )}
 
         {/* Related Blogs Section at Bottom */}
-        <section className="!mt-12 sm:!mt-16 !pt-8 sm:!pt-10 !border-t !border-[#c8e6c9]">
-          <div className="!flex !items-center !justify-between !mb-6 sm:!mb-8">
-            <div>
-              <h2 className="!text-[18px] xs:!text-[20px] sm:!text-[28px] !font-bold !text-neutral-900 !mt-1 !mb-0 !tracking-tight">
-                Related News
-              </h2>
-            </div>
-            <Link
-              to="/blog"
-              className="!inline-flex !items-center !gap-1.5 !text-[11px] sm:!text-xs !font-bold !tracking-wider !text-[#2e7d32] hover:!text-[#1b5e20] !no-underline"
-            >
-              <span>View All</span>
-              <FontAwesomeIcon icon={faArrowRight} className="!text-[9px] sm:!text-[10px]" />
-            </Link>
-          </div>
-
-          <div className="!grid !grid-cols-1 md:!grid-cols-3 !gap-6 sm:!gap-8">
-            {relatedPosts.map((post) => (
-              <article
-                key={post.id}
-                onClick={() => handleSelectPost(post.id)}
-                className="!flex !flex-col !rounded-[20px] !overflow-hidden !border !border-[#c8e6c9]/20 hover:!border-[#2e7d32]/20 hover:-!translate-y-2 !transition-all !duration-300 group !bg-[var(--color-background)] !cursor-pointer"
-                style={{
-                  backgroundColor: "var(--color-background, #f8fdf8)",
-                  boxShadow: "0 10px 30px rgba(0,0,0,0.04)",
-                }}
+        {relatedPosts.length > 0 && (
+          <section className="!mt-12 sm:!mt-16 !pt-8 sm:!pt-10 !border-t !border-[#c8e6c9]">
+            <div className="!flex !items-center !justify-between !mb-6 sm:!mb-8">
+              <div>
+                <h2 className="!text-[18px] xs:!text-[20px] sm:!text-[28px] !font-bold !text-neutral-900 !mt-1 !mb-0 !tracking-tight">
+                  Related News
+                </h2>
+              </div>
+              <Link
+                to={basePath}
+                className="!inline-flex !items-center !gap-1.5 !text-[11px] sm:!text-xs !font-bold !tracking-wider !text-[#2e7d32] hover:!text-[#1b5e20] !no-underline"
               >
-                <div className="!p-3.5 !pb-0">
-                  <div className="!w-full !aspect-[16/10] !overflow-hidden !rounded-[16px] !bg-neutral-100 !block">
-                    <img
-                      src={post.image}
-                      alt={post.title}
-                      className="!w-full !h-full !object-cover !rounded-[16px] !transition-transform !duration-400 group-hover:!scale-105"
-                      loading="lazy"
-                    />
+                <span>View All</span>
+                <FontAwesomeIcon icon={faArrowRight} className="!text-[9px] sm:!text-[10px]" />
+              </Link>
+            </div>
+
+            <div className="!grid !grid-cols-1 md:!grid-cols-3 !gap-6 sm:!gap-8">
+              {relatedPosts.map((post) => (
+                <article
+                  key={post.id}
+                  onClick={() => handleSelectPost(post)}
+                  className="!flex !flex-col !rounded-[20px] !overflow-hidden !border !border-[#c8e6c9]/20 hover:!border-[#2e7d32]/20 hover:-!translate-y-2 !transition-all !duration-300 group !bg-[var(--color-background)] !cursor-pointer"
+                  style={{
+                    backgroundColor: "var(--color-background, #f8fdf8)",
+                    boxShadow: "0 10px 30px rgba(0,0,0,0.04)",
+                  }}
+                >
+                  <div className="!p-3.5 !pb-0">
+                    <div className="!w-full !aspect-[16/10] !overflow-hidden !rounded-[16px] !bg-neutral-100 !block">
+                      <img
+                        src={post.image}
+                        alt={post.title}
+                        className="!w-full !h-full !object-cover !rounded-[16px] !transition-transform !duration-400 group-hover:!scale-105"
+                        loading="lazy"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div className="!p-4 sm:!p-5 !flex !flex-col !flex-1">
-                  <div className="!flex !items-center !justify-between !text-[10.5px] sm:!text-[11px] !font-semibold !text-[#2e7d32] !mb-2">
-                    <span className="!bg-[#e8f5e9] !text-[#2e7d32] !px-2.5 !py-0.5 !rounded-full !font-bold">
-                      {post.category}
-                    </span>
-                    <span className="!text-neutral-500">{post.date}</span>
+                  <div className="!p-4 sm:!p-5 !flex !flex-col !flex-1">
+                    {post.date && (
+                      <div className="!flex !items-center !text-[11.5px] !font-medium !text-neutral-500 !mb-2">
+                        <span className="!inline-flex !items-center !gap-1.5">
+                          <FontAwesomeIcon icon={faCalendarAlt} className="!text-neutral-400 !text-xs" />
+                          <span>{post.date}</span>
+                        </span>
+                      </div>
+                    )}
+
+                    <h3 className="!text-[14.5px] xs:!text-[15px] sm:!text-[17px] !font-bold !leading-[1.35] !text-[#333333] group-hover:!text-[#2e7d32] !mb-2 line-clamp-2 !transition-colors">
+                      {post.title}
+                    </h3>
+
+                    {post.summary && (
+                      <p className="!text-[12px] sm:!text-[13px] !leading-relaxed !text-[#666666] !mb-3 sm:!mb-4 line-clamp-2 !flex-1">
+                        {post.summary}
+                      </p>
+                    )}
+
+                    <div className="!pt-3 !border-t !border-[#c8e6c9]/40">
+                      <span className="!inline-flex !items-center !gap-1.5 !text-[11px] sm:!text-xs !font-bold !tracking-wider !text-[#2e7d32] group-hover:!translate-x-1 !transition-all">
+                        <span>Read More</span>
+                        <FontAwesomeIcon icon={faArrowRight} className="!text-[9px] sm:!text-[10px]" />
+                      </span>
+                    </div>
                   </div>
-
-                  <h3 className="!text-[14.5px] xs:!text-[15px] sm:!text-[17px] !font-bold !leading-[1.35] !text-[#333333] group-hover:!text-[#2e7d32] !mb-2 line-clamp-2 !transition-colors">
-                    {post.title}
-                  </h3>
-
-                  <p className="!text-[12px] sm:!text-[13px] !leading-relaxed !text-[#666666] !mb-3 sm:!mb-4 line-clamp-2 !flex-1">
-                    {post.summary}
-                  </p>
-
-                  <div className="!pt-3 !border-t !border-[#c8e6c9]/40">
-                    <span className="!inline-flex !items-center !gap-1.5 !text-[11px] sm:!text-xs !font-bold !tracking-wider !text-[#2e7d32] group-hover:!translate-x-1 !transition-all">
-                      <span>Read More</span>
-                      <FontAwesomeIcon icon={faArrowRight} className="!text-[9px] sm:!text-[10px]" />
-                    </span>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Floating Back to Top Button */}

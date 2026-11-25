@@ -49,6 +49,25 @@ const AdminLogin = () => {
   const [otpStored, setOtpStored] = useState("");
   const [adminEmail, setAdminEmail] = useState("admin@greenflyers.com"); // Admin email for OTP
 
+  // Dynamic Title & Subtitle for Admin Portal
+  const [adminPortalTitle, setAdminPortalTitle] = useState(() => {
+    return localStorage.getItem("admin_login_title") || "Admin Portal";
+  });
+  const [adminPortalSubtitle, setAdminPortalSubtitle] = useState(() => {
+    return localStorage.getItem("admin_login_subtitle") || "Secure access for administrators";
+  });
+
+  useEffect(() => {
+    try {
+      const savedTitle = localStorage.getItem("admin_login_title");
+      const savedSubtitle = localStorage.getItem("admin_login_subtitle");
+      if (savedTitle) setAdminPortalTitle(savedTitle);
+      if (savedSubtitle) setAdminPortalSubtitle(savedSubtitle);
+    } catch (e) {
+      console.warn("Could not load admin portal text:", e);
+    }
+  }, []);
+
   useEffect(() => {
     fetchBackground();
   }, []);
@@ -328,12 +347,9 @@ const AdminLogin = () => {
               <div className="newhome-form-container">
                 {/* Form Header */}
                 <div className="newhome-form-header">
-                  <h2>Admin Portal</h2>
+                  <h2>{adminPortalTitle}</h2>
                   <p className="newhome-form-subtitle">
-                    {/* {isOtpSent
-                                            ? `Enter OTP to continue (sent to ${adminEmail})`
-                                            : 'Secure access for administrators'} */}
-                    Secure access for administrators
+                    {adminPortalSubtitle}
                   </p>
                 </div>
 

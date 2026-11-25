@@ -26,6 +26,7 @@ const AdminAPICalls = lazy(() => import('./AdminAPICalls'));
 const AdminTermsofService = lazy(() => import('./HomeAdmin/AdminTermsofService'));
 const AdminPrivacyPolicy = lazy(() => import('./HomeAdmin/AdminPrivacyPolicy'));
 const AdminVendorContent = lazy(() => import('./HomeAdmin/AdminVendorContent'));
+const AdminBlog = lazy(() => import('./HomeAdmin/AdminBlog'));
 
 const Admin = () => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -99,6 +100,7 @@ const Admin = () => {
         if (path.includes('bgAdmin')) return 'bgAdmin';
         if (path.includes('team')) return 'team';
         if (path.includes('policy')) return 'policy';
+        if (path.includes('blogs')) return 'blogs';
         return 'dashboard';
     };
 
@@ -175,6 +177,7 @@ const Admin = () => {
                             <Route path="bgAdmin" element={<AdminLogin />} />
                             <Route path="team" element={<AdminTermsofService />} />
                             <Route path="policy" element={<AdminPrivacyPolicy />} />
+                            <Route path="blogs" element={<AdminBlog />} />
 
 
                             <Route index element={<Navigate to="dashboard" replace />} />

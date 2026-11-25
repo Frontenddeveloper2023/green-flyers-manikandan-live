@@ -11,10 +11,41 @@ export const sanitizePrefix = (rawName) => {
 
 // Formats CTA 2 (Newsroom) link safely: ensures internal routes start with "/"
 export const formatCta2Url = (rawUrl) => {
-  if (!rawUrl || typeof rawUrl !== "string") return "/greenskies";
+  if (!rawUrl || typeof rawUrl !== "string") {
+    try {
+      const headerCfg = localStorage.getItem("green_skies_header_config");
+      if (headerCfg) {
+        const parsed = JSON.parse(headerCfg);
+        if (parsed?.pageUrl) {
+          const trimmedPageUrl = parsed.pageUrl.trim();
+          return trimmedPageUrl.startsWith("/") ? trimmedPageUrl : `/${trimmedPageUrl}`;
+        }
+      }
+    } catch (e) {
+      console.warn("Could not read header config:", e);
+    }
+    return "/greenskies";
+  }
   const trimmed = rawUrl.trim();
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   return trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+};
+
+// Returns current active blog root path (e.g. "/greenskies" or custom path set by admin)
+export const getBlogRootPath = () => {
+  try {
+    const saved = localStorage.getItem("green_skies_header_config");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed?.pageUrl) {
+        let clean = parsed.pageUrl.trim().replace(/^\/+|\/+$/g, "");
+        if (clean) return clean;
+      }
+    }
+  } catch (e) {
+    console.warn("Could not read blog root path:", e);
+  }
+  return "greenskies";
 };
 
 export const getCta1Prefix = (customName) => {
@@ -31,7 +62,9 @@ export const getCta1Prefix = (customName) => {
           parsed?.cta1?.button_name ||
           parsed?.cta1?.button_text;
       }
-    } catch {}
+    } catch (e) {
+      console.warn("Could not read landing cache:", e);
+    }
   }
 
   if (!name) {

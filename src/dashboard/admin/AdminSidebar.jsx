@@ -17,8 +17,7 @@ import {
     Sidebar,
     Mail
 } from 'lucide-react';
-import { FaEdit } from "react-icons/fa";
-import { FaFileContract } from "react-icons/fa";
+import { FaEdit, FaFileContract, FaNewspaper } from "react-icons/fa";
 import { AiOutlineFileProtect } from "react-icons/ai";
 import { TbTransfer } from "react-icons/tb";
 import React, { useRef, useEffect, } from "react";
@@ -52,6 +51,7 @@ const AdminSidebar = ({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) 
         { id: 'bgAdmin', label: 'Login Page', icon: FaEdit },
         { id: 'team', label: 'Terms of Service', icon: FaFileContract },
         { id: 'policy', label: 'Privacy Policy', icon: AiOutlineFileProtect },
+        { id: 'blogs', label: 'Blogs & Categories', icon: FaNewspaper },
     ];
 
 

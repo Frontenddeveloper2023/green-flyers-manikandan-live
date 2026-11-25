@@ -15,7 +15,7 @@ import Loader from "./components/Loader/Loader";
 import PublicLayout from "./components/PublicLayout.jsx";
 import Home from "./components/Home";
 import useLandingData from "./hooks/useLandingData";
-import { getCta1Prefix } from "./utils/prefixHelper";
+import { getCta1Prefix, getBlogRootPath } from "./utils/prefixHelper";
 
 // Lazy load components
 const Login = lazy(() => import("./components/Login/Login"));
@@ -107,6 +107,7 @@ function App() {
     landingData?.callToAction1?.button_name ||
     landingData?.callToAction1?.button_text;
   const prefix = getCta1Prefix(cta1Name);
+  const blogRoot = getBlogRootPath();
 
   useEffect(() => {
     AOS.init({
@@ -129,7 +130,20 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="TermsOfService" element={<TeamOfSevice />} />
               <Route path="privacyPolicy" element={<PrivatePolicy />} />
-              <Route path="greenskies" element={<BlogList />} />
+              
+              {/* Dynamic Blog/Newsroom Root as configured in Admin Header & URL */}
+              <Route path={blogRoot} element={<BlogList />} />
+              <Route path={`${blogRoot}/:categorySlug`} element={<BlogList />} />
+              <Route path={`${blogRoot}/:categorySlug/:blogSlug`} element={<BlogDetail />} />
+
+              {/* Fallback routes for standard /greenskies and /blog */}
+              {blogRoot !== "greenskies" && (
+                <>
+                  <Route path="greenskies" element={<BlogList />} />
+                  <Route path="greenskies/:categorySlug" element={<BlogList />} />
+                  <Route path="greenskies/:categorySlug/:blogSlug" element={<BlogDetail />} />
+                </>
+              )}
               <Route path="GreenSkies" element={<BlogList />} />
               <Route path="blog" element={<BlogList />} />
               <Route path="blog/:slug" element={<BlogDetail />} />
