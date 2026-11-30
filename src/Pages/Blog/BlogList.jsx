@@ -11,7 +11,6 @@ import {
   faLayerGroup,
   faCalendarAlt,
 } from "@fortawesome/free-solid-svg-icons";
-import { getBlogList, getCategoryList } from "../../data/blogData";
 import { getGreenSkiesHeader, getAdminBlogs, getAdminCategories } from "../../api/blogService";
 import { slugify, matchBySlug } from "../../utils/slugHelper";
 
@@ -327,11 +326,10 @@ const BlogList = () => {
               <button
                 key={cat}
                 onClick={() => handleSelectCategory(cat)}
-                className={`!px-3.5 sm:!px-4 !py-1.5 sm:!py-2 !rounded-xl !text-[13px] sm:!text-[14px] !font-medium !whitespace-nowrap !transition-all !cursor-pointer !border ${
-                  selectedCategory === cat
+                className={`!px-3.5 sm:!px-4 !py-1.5 sm:!py-2 !rounded-xl !text-[13px] sm:!text-[14px] !font-medium !whitespace-nowrap !transition-all !cursor-pointer !border ${selectedCategory === cat
                     ? "!bg-[#2e7d32] !text-white !border-[#2e7d32] !font-semibold !shadow-sm"
                     : "!bg-transparent hover:!bg-[#f0f9ff] !text-[#0369a1] hover:!text-[#075985] !border-[#bae6fd]/80 hover:!border-[#7dd3fc]"
-                }`}
+                  }`}
               >
                 <span>{cat}</span>
               </button>
@@ -398,11 +396,10 @@ const BlogList = () => {
                         handleSelectCategory(cat);
                         setIsMobileCategoryDrawerOpen(false);
                       }}
-                      className={`!w-full !flex !items-center !justify-between !px-3.5 !py-2.5 !rounded-xl !text-[13px] !font-medium !transition-all !cursor-pointer !border !text-left ${
-                        isSelected
+                      className={`!w-full !flex !items-center !justify-between !px-3.5 !py-2.5 !rounded-xl !text-[13px] !font-medium !transition-all !cursor-pointer !border !text-left ${isSelected
                           ? "!bg-[#2e7d32] !text-white !border-[#2e7d32] !font-semibold !shadow-sm"
                           : "!bg-[#f0f9ff]/60 hover:!bg-[#f0f9ff] !text-[#0369a1] !border-[#bae6fd]/50"
-                      }`}
+                        }`}
                     >
                       <span>{cat}</span>
                       {isSelected && (
@@ -550,8 +547,8 @@ const BlogList = () => {
                         key={page}
                         onClick={() => handlePageChange(page)}
                         className={`!inline-flex !items-center !justify-center !w-10 !h-10 !text-xs !font-bold !transition-all !cursor-pointer !rounded-xl !border !shadow-sm ${currentPage === page
-                            ? "!bg-[#2e7d32] !text-white !border-[#2e7d32]"
-                            : "!bg-white !text-neutral-700 !border-[#c8e6c9] hover:!border-[#2e7d32] hover:!text-[#2e7d32]"
+                          ? "!bg-[#2e7d32] !text-white !border-[#2e7d32]"
+                          : "!bg-white !text-neutral-700 !border-[#c8e6c9] hover:!border-[#2e7d32] hover:!text-[#2e7d32]"
                           }`}
                       >
                         {page}

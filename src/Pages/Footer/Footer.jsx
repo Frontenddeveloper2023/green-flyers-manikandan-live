@@ -16,10 +16,8 @@ const Footer = () => {
     <footer className="footer">
       <div className="footer-content">
         <div className="footer-left">
-          <Link to="/blog" className="footer-link">
-            Newsroom
-          </Link>
-          <span className="separator">|</span>
+
+
           <Link to="/TermsOfService" className="footer-link" target="_blank"
             rel="noopener noreferrer">
             Terms of Service

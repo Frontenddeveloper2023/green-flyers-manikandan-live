@@ -147,10 +147,24 @@ export const getBackGround = () => {
 };
 
 export const updateBackGround = (data) => {
+    // If data is FormData and backend is Laravel, append _method = PUT if not already present
+    if (data instanceof FormData && !data.has("_method")) {
+        data.append("_method", "PUT");
+    }
     return api.post(`/admin/home-manage/bgimage`, data, {
         headers: {
             "Content-Type": "multipart/form-data",
         },
+    }).catch((err) => {
+        // If POST with _method=PUT fails or returns 405, fallback directly to api.put
+        if (err?.response?.status === 405) {
+            return api.put(`/admin/home-manage/bgimage`, data, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            });
+        }
+        throw err;
     });
 };
 

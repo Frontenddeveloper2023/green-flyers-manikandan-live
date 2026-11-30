@@ -1,11 +1,19 @@
 /* login.css - Clean and Organized */
+.login-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background);
+}
+
 .newlogin-container {
-  min-height: 68vh;
+  flex: 1;
+  margin-top: var(--header-height, 105px);
   background: var(--color-background);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px var(--spacing-xl);
+  padding: 40px var(--spacing-xl);
   font-family: var(--font-family);
 }
 
@@ -577,10 +585,17 @@
   display: flex;
   align-content: center;
   justify-content: center;
+  margin-bottom: 28px;
 }
 
 .title h2 {
-  border-bottom: 1px solid var(--color-primary);
+  border-bottom: 2px solid var(--color-primary);
+  padding-bottom: 8px;
+  margin-bottom: 0;
+}
+
+.title-content {
+  margin-bottom: 28px;
 }
 
 .content p {

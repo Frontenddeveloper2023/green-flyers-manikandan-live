@@ -253,7 +253,7 @@ const Contact = ({ cta, formContent, loading }) => {
   };
 
   return (
-    <section className="contact-section py-4 py-lg-5 relative overflow-hidden">
+    <section className="contact-section relative overflow-hidden">
       {/* Dim, gentle overlay so the background image is visible with a soft, light presence */}
       <div
         className="position-absolute top-0 start-0 w-100 h-100"
@@ -340,17 +340,17 @@ const Contact = ({ cta, formContent, loading }) => {
                   "We'll help you make a real impact"}
               </p>
 
-              <form onSubmit={handleSubmit} className="!space-y-3">
+              <form onSubmit={handleSubmit} className="!space-y-2">
                 {/* Line 1 - Name */}
-                <div className="row g-3">
+                <div className="row g-2">
                   <div className="col-12">
-                    <label className="form-label mb-1.5 !text-[12.5px] sm:!text-[13px] !font-semibold !text-neutral-700">
+                    <label className="form-label mb-1 !text-[12px] sm:!text-[12.5px] !font-semibold !text-neutral-700">
                       Name <span className="!text-red-500">*</span>
                     </label>
                     <input
                       type="text"
                       id="firstName"
-                      className="form-control form-control-compact !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-xl !px-3.5 !py-2.5 !text-[13.5px] sm:!text-[14px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all"
+                      className="form-control form-control-compact !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-lg !px-3 !py-1.5 !text-[13px] sm:!text-[13.5px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all"
                       value={form.firstName}
                       onChange={handleChange}
                       required
@@ -362,15 +362,15 @@ const Contact = ({ cta, formContent, loading }) => {
                 </div>
 
                 {/* Line 2 - Phone & Email */}
-                <div className="row g-3">
+                <div className="row g-2">
                   <div className="col-12 col-md-6">
-                    <label className="form-label mb-1.5 !text-[12.5px] sm:!text-[13px] !font-semibold !text-neutral-700">
+                    <label className="form-label mb-1 !text-[12px] sm:!text-[12.5px] !font-semibold !text-neutral-700">
                       Phone Number
                     </label>
                     <input
                       type="tel"
                       id="phone"
-                      className="form-control form-control-compact !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-xl !px-3.5 !py-2.5 !text-[13.5px] sm:!text-[14px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all"
+                      className="form-control form-control-compact !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-lg !px-3 !py-1.5 !text-[13px] sm:!text-[13.5px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all"
                       value={form.phone}
                       onChange={handleChange}
                       placeholder="Phone number"
@@ -379,13 +379,13 @@ const Contact = ({ cta, formContent, loading }) => {
                   </div>
 
                   <div className="col-12 col-md-6">
-                    <label className="form-label mb-1.5 !text-[12.5px] sm:!text-[13px] !font-semibold !text-neutral-700">
+                    <label className="form-label mb-1 !text-[12px] sm:!text-[12.5px] !font-semibold !text-neutral-700">
                       Email Address <span className="!text-red-500">*</span>
                     </label>
                     <input
                       type="email"
                       id="email"
-                      className="form-control form-control-compact !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-xl !px-3.5 !py-2.5 !text-[13.5px] sm:!text-[14px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all"
+                      className="form-control form-control-compact !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-lg !px-3 !py-1.5 !text-[13px] sm:!text-[13.5px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all"
                       value={form.email}
                       onChange={handleChange}
                       required
@@ -395,20 +395,20 @@ const Contact = ({ cta, formContent, loading }) => {
                 </div>
 
                 {/* Line 3 - Message */}
-                <div className="row g-3">
+                <div className="row g-2">
                   <div className="col-12">
-                    <div className="d-flex justify-content-between align-items-center mb-1.5">
-                      <label className="form-label mb-0 !text-[12.5px] sm:!text-[13px] !font-semibold !text-neutral-700">
+                    <div className="d-flex justify-content-between align-items-center mb-1">
+                      <label className="form-label mb-0 !text-[12px] sm:!text-[12.5px] !font-semibold !text-neutral-700">
                         Your Message <span className="!text-red-500">*</span>
                       </label>
-                      <span className="char-counter text-muted !text-[11.5px] sm:!text-[12px]">
+                      <span className="char-counter text-muted !text-[11px] sm:!text-[11.5px]">
                         {form.message.length}/300
                       </span>
                     </div>
                     <textarea
                       id="message"
-                      rows="3"
-                      className="form-control form-control-compact message-textarea !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-xl !px-3.5 !py-2.5 !text-[13.5px] sm:!text-[14px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all !min-h-[70px]"
+                      rows="2"
+                      className="form-control form-control-compact message-textarea !border !border-[#c8e6c9] focus:!border-[#2e7d32] focus:!ring-2 focus:!ring-[#2e7d32]/15 !rounded-lg !px-3 !py-1.5 !text-[13px] sm:!text-[13.5px] !text-neutral-800 placeholder:!text-neutral-400 !bg-white/90 focus:!bg-white !transition-all !min-h-[52px]"
                       value={form.message}
                       onChange={handleChange}
                       required
@@ -420,11 +420,11 @@ const Contact = ({ cta, formContent, loading }) => {
 
                 <div
                   ref={captchaContainerRef}
-                  className="pt-1 d-flex justify-content-center !overflow-hidden"
-                  style={{ minHeight: "62px" }}
+                  className="pt-0.5 d-flex justify-content-center !overflow-hidden"
+                  style={{ minHeight: "58px" }}
                 >
                   {showCaptcha && (
-                    <div className="scale-[0.75] sm:scale-100 origin-center">
+                    <div className="scale-[0.72] sm:scale-90 origin-center">
                       <ReCAPTCHA
                         sitekey={import.meta.env.VITE_SITE_KEY}
                         onChange={setCaptchaVal}
@@ -433,10 +433,10 @@ const Contact = ({ cta, formContent, loading }) => {
                   )}
                 </div>
 
-                <div className="d-flex justify-content-center !pt-2">
+                <div className="d-flex justify-content-center !pt-1">
                   <button
                     type="submit"
-                    className="btn btn-success btn-compact !w-auto !min-w-[170px] sm:!min-w-[200px] !px-6 !py-2.5 !text-[15px] sm:!text-[16px] !font-semibold !rounded-xl !mx-auto !shadow-sm hover:!shadow-md hover:!-translate-y-0.5 !transition-all !cursor-pointer"
+                    className="btn btn-success btn-compact !w-auto !min-w-[160px] sm:!min-w-[180px] !px-5 !py-2 !text-[14px] sm:!text-[15px] !font-semibold !rounded-lg !mx-auto !shadow-sm hover:!shadow-md hover:!-translate-y-0.5 !transition-all !cursor-pointer"
                     disabled={sending}
                   >
                     {sending ? "Sending..." : "Contact Us"}

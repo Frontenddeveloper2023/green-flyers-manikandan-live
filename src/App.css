@@ -37,27 +37,27 @@
       --danger-light: #f87171;
 
   /* Rest of the variables remain the same */
-  /* Typography */
+  /* Typography - Responsive clamp() scales seamlessly across mobile, tablet, and desktop */
   --font-family: "Inter", sans-serif;
   /* --font-family: "Montserrat", sans-serif; */
-  --font-size-xs: 0.75rem;
-  /* 12px */
-  --font-size-sm: 0.875rem;
-  /* 14px */
-  --font-size-base: 1rem;
-  /* 16px */
-  --font-size-lg: 1.125rem;
-  /* 18px */
-  --font-size-xl: 1.25rem;
-  /* 20px */
-  --font-size-2xl: 1.5rem;
-  /* 24px */
-  --font-size-3xl: 1.875rem;
-  /* 30px */
-  --font-size-4xl: 2.25rem;
-  /* 36px */
-  --font-size-5xl: 3rem;
-  /* 48px */
+  --font-size-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem);
+  /* 11px - 12px */
+  --font-size-sm: clamp(0.78rem, 0.73rem + 0.25vw, 0.875rem);
+  /* 12.5px - 14px */
+  --font-size-base: clamp(0.9rem, 0.85rem + 0.25vw, 1rem);
+  /* 14.5px - 16px */
+  --font-size-lg: clamp(1rem, 0.94rem + 0.3vw, 1.125rem);
+  /* 16px - 18px */
+  --font-size-xl: clamp(1.1rem, 1.02rem + 0.4vw, 1.25rem);
+  /* 17.5px - 20px */
+  --font-size-2xl: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  /* 20px - 24px */
+  --font-size-3xl: clamp(1.4rem, 1.25rem + 0.75vw, 1.875rem);
+  /* 22.5px - 30px */
+  --font-size-4xl: clamp(1.65rem, 1.45rem + 1vw, 2.25rem);
+  /* 26px - 36px */
+  --font-size-5xl: clamp(1.9rem, 1.6rem + 1.5vw, 3rem);
+  /* 30px - 48px */
 
   --line-height-tight: 1.25;
   --line-height-base: 1.6;
@@ -109,7 +109,7 @@
 
   /* Layout */
   --container-max-width: 1200px;
-  --header-height: 150px;
+  --header-height: 105px;
   --section-padding: var(--spacing-3xl);
 }
 
@@ -657,8 +657,9 @@ body .container {
 }
 
 .section-title {
-  font-size: var(--font-size-5xl);
+  font-size: clamp(1.4rem, 1.2rem + 1.2vw, 2.25rem);
   font-weight: var(--font-weight-bold);
+  line-height: 1.15;
   color: var(--color-text);
   margin-bottom: var(--spacing-md);
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
@@ -668,7 +669,7 @@ body .container {
 }
 
 .section-subtitle {
-  font-size: var(--font-size-lg);
+  font-size: clamp(0.78rem, 0.73rem + 0.25vw, 0.88rem);
   color: var(--color-text-light);
   max-width: 500px;
   margin: 0 auto;

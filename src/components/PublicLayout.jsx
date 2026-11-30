@@ -8,7 +8,9 @@ const PublicLayout = () => {
   return (
     <>
       <Header />
-      <Outlet />
+      <div className="public-layout-main">
+        <Outlet />
+      </div>
       <Footer />
     </>
   );

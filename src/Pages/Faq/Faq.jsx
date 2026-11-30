@@ -142,9 +142,9 @@ const Faq = ({ faqData = [], visual, title, description, loading }) => {
             )}
           </div>
 
-          {/* RIGHT: FAQ Accordion */}
+          {/* RIGHT: FAQ Accordion aligned with image-container */}
           <div className="col-lg-7" data-aos="fade-left">
-            <div className="faq-content-side">
+            <div className="faq-content-side faq-align-with-image">
               <div className="accordion-container">
                 {loading ? (
                   Array(5)

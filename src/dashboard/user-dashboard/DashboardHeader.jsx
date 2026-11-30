@@ -351,7 +351,7 @@ const DashboardHeader = ({ onOpenTripDetails }) => {
     }
     handleNotificationRead(notification.id);
   };
-  
+
   const handleNotificationRead = async (id) => {
     try {
       await updateNotification(id);
@@ -393,8 +393,15 @@ const DashboardHeader = ({ onOpenTripDetails }) => {
       <div className="container">
         {/* Left Side - Logo */}
         <div className="header-logo">
-          <Link to="/">
-            <img src={logo1} alt="Green Flyers Logo" />
+          <Link to="/" className="flex items-center">
+            <img
+              src={logo1}
+              alt="Green Flyers Logo"
+              className="hero-logo"
+              width="162"
+              height="109"
+              decoding="async"
+            />
           </Link>
           {/* <span className='logo-text'>Green Flyers Club</span> */}
         </div>

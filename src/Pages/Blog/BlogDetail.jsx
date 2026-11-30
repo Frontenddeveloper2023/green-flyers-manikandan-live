@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowUp,
@@ -12,9 +13,11 @@ import {
   FaWhatsapp,
   FaLinkedinIn,
 } from "react-icons/fa";
-import { getBlogList, getCategoryList } from "../../data/blogData";
-import { getGreenSkiesHeader, getAdminBlogs, getAdminCategories } from "../../api/blogService";
+
+import { getGreenSkiesHeader, getAdminBlogs, getAdminCategories, getBlogCtaConfig } from "../../api/blogService";
 import { slugify, matchBySlug } from "../../utils/slugHelper";
+import { getCta1Prefix } from "../../utils/prefixHelper";
+import useLandingData from "../../hooks/useLandingData";
 
 // Fast synchronous category sidebar checker (resolves on render frame 0 with 0ms delay)
 const checkCategorySidebarVisibility = (targetCatName, catList = []) => {
@@ -79,6 +82,18 @@ const BlogDetail = () => {
   const { categorySlug, blogSlug, slug } = useParams();
   const navigate = useNavigate();
 
+  // Auth state from Redux
+  const { isLoggedIn } = useSelector((state) => state.userData || {});
+
+  // Landing page data to get Home Page CTA 1 button name
+  const { data: landingData } = useLandingData();
+  const cta1BtnName =
+    landingData?.callToAction1?.button_name ||
+    landingData?.callToAction1?.button_text ||
+    localStorage.getItem("cta1_button_name") ||
+    localStorage.getItem("cta1_button_text") ||
+    "Get Started Today";
+
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [headerConfig, setHeaderConfig] = useState({
     title: "Green Skies Newsroom",
@@ -130,6 +145,43 @@ const BlogDetail = () => {
     }
     return [];
   });
+  const [blogCta, setBlogCta] = useState(() => {
+    try {
+      if (typeof window !== "undefined") {
+        const saved = localStorage.getItem("green_skies_blog_cta_config");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            text: parsed?.text || "Travelling for this? Price and offset your journey before you go.",
+            button_name: parsed?.button_name || "Offset my travel",
+          };
+        }
+      }
+    } catch {
+      // Ignore
+    }
+    return {
+      text: "Travelling for this? Price and offset your journey before you go.",
+      button_name: "Offset my travel",
+    };
+  });
+
+  useEffect(() => {
+    const fetchCta = async () => {
+      const cfg = await getBlogCtaConfig();
+      if (cfg) {
+        setBlogCta({
+          text: cfg.text || "Travelling for this? Price and offset your journey before you go.",
+          button_name: cfg.button_name || "Offset my travel",
+        });
+      }
+    };
+    fetchCta();
+
+    const handleCtaChanged = () => fetchCta();
+    window.addEventListener("blog_cta_changed", handleCtaChanged);
+    return () => window.removeEventListener("blog_cta_changed", handleCtaChanged);
+  }, []);
 
   useEffect(() => {
     const fetchHeader = async () => {
@@ -549,7 +601,7 @@ const BlogDetail = () => {
     return (
       <p
         key={idx}
-        className="!mb-6 sm:!mb-8 !leading-relaxed !text-[#444444]"
+        className="!mb-5 sm:!mb-6 !text-[14.5px] sm:!text-[15.5px] !leading-[1.75] !text-[#444444]"
       >
         {block.text}
       </p>
@@ -637,7 +689,7 @@ const BlogDetail = () => {
                 </div>
 
                 {/* Main Blog Title */}
-                <h1 className="!font-[700] !leading-[1.25] !text-[var(--color-text)] !my-[var(--spacing-lg)] !text-[1.15rem] xs:!text-[1.25rem] sm:!text-[1.85rem] md:!text-[2.2rem]">
+                <h1 className="!font-[700] !leading-[1.25] !text-[var(--color-text)] !my-[var(--spacing-lg)] !text-[1.1rem] xs:!text-[1.2rem] sm:!text-[1.55rem] md:!text-[1.85rem]">
                   {currentPost.title}
                 </h1>
 
@@ -684,7 +736,7 @@ const BlogDetail = () => {
 
                 {/* Featured Hero Image */}
                 {currentPost.image && (
-                  <div className="!w-full !max-h-[380px] sm:!max-h-[420px] !overflow-hidden !bg-neutral-100 !rounded-2xl !mb-8">
+                  <div className="!w-full !max-h-[380px] sm:!max-h-[420px] !overflow-hidden !bg-neutral-100 !rounded-2xl !mb-6">
                     <img
                       src={currentPost.image}
                       alt={currentPost.title}
@@ -693,8 +745,49 @@ const BlogDetail = () => {
                   </div>
                 )}
 
+                {/* Call To Action Banner Below Image */}
+                <div className="!w-full !bg-white !rounded-2xl !border !border-[#e2e8f0] !border-l-4 !border-l-[#157347] !p-4 sm:!p-5 !mb-8 sm:!mb-10 !shadow-sm hover:!shadow-md !transition-shadow !flex !flex-col sm:!flex-row !items-start sm:!items-center !justify-between !gap-4">
+                  <div className="!flex !items-center !gap-3.5">
+                    <div className="!w-10 !h-10 !rounded-xl !bg-[#ecfdf5] !text-[#157347] !flex !items-center !justify-center !shrink-0 !border !border-[#a7f3d0]">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="!w-5 !h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                      </svg>
+                    </div>
+                    <div>
+                      <h4 className="!text-[14.5px] sm:!text-[15.5px] !font-bold !text-[#157347] !m-0 !leading-snug">
+                        <span className="!font-medium !text-[#157347]">
+                          {blogCta?.text || "Travelling for this? Price and offset your journey before you go."}
+                        </span>
+                      </h4>
+                    </div>
+                  </div>
+
+                  <Link
+                    to={isLoggedIn ? `/${getCta1Prefix(cta1BtnName)}/dashboard` : `/${getCta1Prefix(cta1BtnName)}/login`}
+                    className="!inline-flex !items-center !justify-center !gap-2 !px-5 !py-2.5 !rounded-xl !bg-[#157347] hover:!bg-[#115c38] active:!scale-95 !text-white !font-semibold !text-[13.5px] sm:!text-[14px] !no-underline !shadow-sm hover:!shadow-md !transition-all !whitespace-nowrap !shrink-0 !w-full sm:!w-auto"
+                  >
+                    <span>
+                      {isLoggedIn
+                        ? (blogCta?.button_name || "Offset my travel")
+                        : (cta1BtnName || "Get Started Today")}
+                    </span>
+                    <FontAwesomeIcon icon={faArrowRight} className="!text-xs" />
+                  </Link>
+                </div>
+
                 {/* Dynamic Blog Content Section */}
-                <article className="!text-[16px] sm:!text-[17px] !leading-[1.9] !text-[#333333] blog-rendered-body">
+                <article className="!text-[14.5px] sm:!text-[15.5px] !leading-[1.75] !text-[#333333] blog-rendered-body">
                   {currentPost.htmlContent ? (
                     <div
                       dangerouslySetInnerHTML={{ __html: currentPost.htmlContent }}
@@ -737,8 +830,8 @@ const BlogDetail = () => {
                         key={cat}
                         onClick={() => handleCategoryClick(cat)}
                         className={`!px-3 !py-1.5 !rounded-xl !text-[12.5px] sm:!text-[13px] !font-medium !transition-all !duration-200 !cursor-pointer !border !shadow-xs ${isSelected
-                            ? "!bg-[#2e7d32] !text-white !border-[#2e7d32] !font-semibold !shadow-sm"
-                            : "!bg-[#f0f9ff] hover:!bg-[#e0f2fe] !text-[#0369a1] hover:!text-[#075985] !border-[#bae6fd] hover:!border-[#7dd3fc] hover:!-translate-y-0.5"
+                          ? "!bg-[#2e7d32] !text-white !border-[#2e7d32] !font-semibold !shadow-sm"
+                          : "!bg-[#f0f9ff] hover:!bg-[#e0f2fe] !text-[#0369a1] hover:!text-[#075985] !border-[#bae6fd] hover:!border-[#7dd3fc] hover:!-translate-y-0.5"
                           }`}
                         title={`View blogs under ${cat}`}
                       >
@@ -774,7 +867,7 @@ const BlogDetail = () => {
                 </div>
 
                 {/* Main Blog Title (Left Aligned) */}
-                <h1 className="!font-[700] !leading-[1.25] !text-left !text-[var(--color-text)] !my-[var(--spacing-lg)] !text-[1.25rem] xs:!text-[1.4rem] sm:!text-[2rem] md:!text-[2.4rem]">
+                <h1 className="!font-[700] !leading-[1.25] !text-left !text-[var(--color-text)] !my-[var(--spacing-lg)] !text-[1.15rem] xs:!text-[1.25rem] sm:!text-[1.65rem] md:!text-[1.95rem]">
                   {currentPost.title}
                 </h1>
 
@@ -821,7 +914,7 @@ const BlogDetail = () => {
 
                 {/* Featured Hero Image */}
                 {currentPost.image && (
-                  <div className="!w-full !max-h-[460px] sm:!max-h-[500px] !overflow-hidden !bg-neutral-100 !rounded-2xl !mb-10 sm:!mb-12 !shadow-xs">
+                  <div className="!w-full !max-h-[460px] sm:!max-h-[500px] !overflow-hidden !bg-neutral-100 !rounded-2xl !mb-6 !shadow-xs">
                     <img
                       src={currentPost.image}
                       alt={currentPost.title}
@@ -830,8 +923,49 @@ const BlogDetail = () => {
                   </div>
                 )}
 
+                {/* Call To Action Banner Below Image */}
+                <div className="!w-full !bg-white !rounded-2xl !border !border-[#e2e8f0] !border-l-4 !border-l-[#157347] !p-4 sm:!p-5 !mb-8 sm:!mb-10 !shadow-sm hover:!shadow-md !transition-shadow !flex !flex-col sm:!flex-row !items-start sm:!items-center !justify-between !gap-4">
+                  <div className="!flex !items-center !gap-3.5">
+                    <div className="!w-10 !h-10 !rounded-xl !bg-[#ecfdf5] !text-[#157347] !flex !items-center !justify-center !shrink-0 !border !border-[#a7f3d0]">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="!w-5 !h-5"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                      </svg>
+                    </div>
+                    <div>
+                      <h4 className="!text-[14.5px] sm:!text-[15.5px] !font-bold !text-[#157347] !m-0 !leading-snug">
+                        <span className="!font-medium !text-[#157347]">
+                          {blogCta?.text || "Travelling for this? Price and offset your journey before you go."}
+                        </span>
+                      </h4>
+                    </div>
+                  </div>
+
+                  <Link
+                    to={isLoggedIn ? `/${getCta1Prefix(cta1BtnName)}/dashboard` : `/${getCta1Prefix(cta1BtnName)}/login`}
+                    className="!inline-flex !items-center !justify-center !gap-2 !px-5 !py-2.5 !rounded-xl !bg-[#157347] hover:!bg-[#115c38] active:!scale-95 !text-white !font-semibold !text-[13.5px] sm:!text-[14px] !no-underline !shadow-sm hover:!shadow-md !transition-all !whitespace-nowrap !shrink-0 !w-full sm:!w-auto"
+                  >
+                    <span>
+                      {isLoggedIn
+                        ? (blogCta?.button_name || "Offset my travel")
+                        : (cta1BtnName || "Get Started Today")}
+                    </span>
+                    <FontAwesomeIcon icon={faArrowRight} className="!text-xs" />
+                  </Link>
+                </div>
+
                 {/* Dynamic Blog Content Section */}
-                <article className="text-[16px] sm:text-[17px] leading-[1.9] text-[#333333] blog-rendered-body">
+                <article className="!text-[14.5px] sm:!text-[15.5px] !leading-[1.75] !text-[#333333] blog-rendered-body">
                   {currentPost.htmlContent ? (
                     <div
                       dangerouslySetInnerHTML={{ __html: currentPost.htmlContent }}

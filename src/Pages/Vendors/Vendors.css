@@ -1,17 +1,19 @@
 .vendors-section {
-  padding: 40px 0;
+  padding-top: 50px;
+  padding-bottom: 25px;
   position: relative;
   background-color: #ffffff;
 }
 
 .vendors-section .section-header {
-  margin-bottom: 50px;
+  margin-bottom: var(--spacing-xl);
   text-align: center;
 }
 
 .vendors-section .section-title {
-  font-size: 3rem;
+  font-size: clamp(1.4rem, 1.2rem + 1.2vw, 2.25rem);
   font-weight: 700;
+  line-height: 1.15;
   background: linear-gradient(135deg, var(--color-primary, #2e7d32), var(--color-secondary, #4caf50));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -20,7 +22,7 @@
 
 .vendors-section .section-subtitle {
   color: #666;
-  font-size: 1.15rem;
+  font-size: clamp(0.78rem, 0.73rem + 0.25vw, 0.88rem);
   max-width: 600px;
   margin: 0 auto;
   line-height: 1.6;
@@ -43,7 +45,8 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  margin-top: 8px;
+  margin-top: 14px;
+  margin-bottom: 16px;
 }
 
 .vendor-nav-arrow {
@@ -75,12 +78,12 @@
 }
 
 .vendor-nav-arrow:disabled {
-  opacity: 0.35;
+  opacity: 0.75;
   cursor: not-allowed;
-  background-color: #f9fafb;
-  border-color: #e5e7eb;
-  color: #d1d5db;
-  box-shadow: none;
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+  color: #94a3b8;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 
 .vendors-slider-overflow {
@@ -290,7 +293,7 @@
 .vendor-card-description {
   color: #4b5563;
   line-height: 1.6;
-  font-size: 0.93rem;
+  font-size: 0.82rem;
   margin-bottom: 16px;
   text-align: center;
   display: -webkit-box;
@@ -397,11 +400,11 @@
   }
 
   .vendors-section {
-    padding: 50px 0;
+    padding: 40px 0;
   }
 
   .vendors-section .section-title {
-    font-size: 2.2rem;
+    font-size: 1.65rem;
   }
 }
 

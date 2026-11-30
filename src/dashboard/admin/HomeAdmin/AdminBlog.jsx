@@ -13,6 +13,7 @@ import {
   faGlobe,
   faArrowUp,
   faArrowDown,
+  faBullhorn,
 } from "@fortawesome/free-solid-svg-icons";
 import { Home, ArrowRight, Loader, Trash2, Edit as EditIcon, Eye as EyeIcon } from "lucide-react";
 import Swal from "sweetalert2";
@@ -28,6 +29,8 @@ import {
   saveAdminCategories,
   getGreenSkiesHeader,
   saveGreenSkiesHeader,
+  getBlogCtaConfig,
+  saveBlogCtaConfig,
   toggleBlogStatus,
   toggleCategoryStatus,
   toggleCategorySidebar,
@@ -46,6 +49,13 @@ const AdminBlog = () => {
     pageUrl: "/greenskies",
   });
   const [savingHeader, setSavingHeader] = useState(false);
+
+  // Blog Detail CTA Banner Config State
+  const [blogCtaConfig, setBlogCtaConfig] = useState({
+    text: "Travelling for this? Price and offset your journey before you go.",
+    button_name: "Offset my travel",
+  });
+  const [savingBlogCta, setSavingBlogCta] = useState(false);
 
   // Category State
   const [newCategoryName, setNewCategoryName] = useState("");
@@ -97,10 +107,11 @@ const AdminBlog = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [fetchedBlogs, fetchedCategories, fetchedHeader] = await Promise.all([
+      const [fetchedBlogs, fetchedCategories, fetchedHeader, fetchedCta] = await Promise.all([
         getAdminBlogs(),
         getAdminCategories(),
         getGreenSkiesHeader(),
+        getBlogCtaConfig(),
       ]);
       setBlogs(fetchedBlogs || []);
       // Normalize categories: support strings or objects { id, name, sort_order, isActive, show_sidebar }
@@ -126,6 +137,9 @@ const AdminBlog = () => {
       if (fetchedHeader) {
         setHeaderConfig(fetchedHeader);
       }
+      if (fetchedCta) {
+        setBlogCtaConfig(fetchedCta);
+      }
       if (normalizedCats?.length > 1 && (!currentBlog.category || currentBlog.category === "All")) {
         setCurrentBlog((prev) => ({
           ...prev,
@@ -142,6 +156,24 @@ const AdminBlog = () => {
       showToast.error("Failed to load blog data.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSaveBlogCta = async (e) => {
+    e.preventDefault();
+    if (!blogCtaConfig.button_name?.trim()) {
+      showToast.warning("Button Name cannot be empty");
+      return;
+    }
+    setSavingBlogCta(true);
+    try {
+      await saveBlogCtaConfig(blogCtaConfig);
+      showToast.success("Blog CTA settings saved successfully!");
+    } catch (err) {
+      console.error("Save Blog CTA error:", err);
+      showToast.error("Failed to save Blog CTA settings");
+    } finally {
+      setSavingBlogCta(false);
     }
   };
 
@@ -715,6 +747,13 @@ const AdminBlog = () => {
             <FontAwesomeIcon icon={faGlobe} />
             <span>Page Header & URL</span>
           </button>
+          <button
+            className={`admin-blog-tab-btn ${activeSubTab === "cta" ? "active" : ""}`}
+            onClick={() => setActiveSubTab("cta")}
+          >
+            <FontAwesomeIcon icon={faBullhorn} />
+            <span>Blog CTA Banner</span>
+          </button>
         </div>
 
         {activeSubTab === "blogs" && (
@@ -727,6 +766,83 @@ const AdminBlog = () => {
           </button>
         )}
       </div>
+
+      {/* TAB 4: BLOG CTA BANNER SETTINGS */}
+      {activeSubTab === "cta" && (
+        <div className="admin-table-container mb-6 p-5 bg-white rounded-2xl border border-gray-200/80 shadow-xs">
+          <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-gray-100">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#157347] flex items-center justify-center font-bold text-sm">
+              <FontAwesomeIcon icon={faBullhorn} />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-gray-800 m-0">
+                Edit Blog Detail Call to Action (CTA)
+              </h2>
+              <p className="text-xs text-gray-500 m-0 mt-0.5">
+                Configure the call-to-action text and button name displayed below the blog image.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSaveBlogCta} className="space-y-4">
+            <div className="admin-form-group w-full mb-0">
+              <label className="text-sm font-semibold text-gray-700 mb-1.5 block">
+                CTA Description Text
+              </label>
+              <input
+                type="text"
+                value={blogCtaConfig.text}
+                onChange={(e) =>
+                  setBlogCtaConfig((prev) => ({ ...prev, text: e.target.value }))
+                }
+                placeholder="e.g. Travelling for this? Price and offset your journey before you go."
+                className="admin-input w-full !text-sm"
+              />
+              <span className="text-[11.5px] text-gray-400 mt-1 block">
+                This text will be shown on the left side of the call to action card.
+              </span>
+            </div>
+
+            <div className="admin-form-group w-full mb-0">
+              <label className="text-sm font-semibold text-gray-700 mb-1.5 block">
+                Button Name
+              </label>
+              <input
+                type="text"
+                value={blogCtaConfig.button_name}
+                onChange={(e) =>
+                  setBlogCtaConfig((prev) => ({
+                    ...prev,
+                    button_name: e.target.value,
+                  }))
+                }
+                placeholder="e.g. Offset my travel"
+                className="admin-input w-full !text-sm"
+              />
+              <span className="text-[11.5px] text-gray-400 mt-1 block">
+                The label displayed inside the action button.
+              </span>
+            </div>
+
+         
+
+            <div className="flex justify-end pt-2">
+              <button
+                type="submit"
+                className="admin-btn-primary whitespace-nowrap min-w-[140px] flex items-center justify-center gap-2"
+                disabled={savingBlogCta}
+              >
+                {savingBlogCta ? (
+                  <Loader size={16} className="dashboard-btn-spinner" />
+                ) : (
+                  <FontAwesomeIcon icon={faSave} />
+                )}
+                <span>Save Blog CTA</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* TAB 3: PAGE HEADER & URL SETTINGS */}
       {activeSubTab === "header" && (

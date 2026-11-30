@@ -1,12 +1,17 @@
 .hero-modern-header {
-    position: relative;
-    z-index: 2;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 1000;
     background: var(--color-background);
-    height: 150px;
+    height: 105px;
     display: flex;
     align-items: center;
     border-bottom: var(--border-width) solid var(--color-border);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    backdrop-filter: blur(8px);
 }
 
 .hero-logo-section {
@@ -16,8 +21,8 @@
 }
 
 .hero-logo {
-    height: 125px;
-    padding: 8px 0;
+    height: 98px;
+    padding: 4px 0;
     width: auto;
     transition: transform var(--transition);
 }
@@ -46,26 +51,31 @@
 .hero-auth-btn {
     display: flex;
     align-items: center;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-sm) var(--spacing-lg);
-    border: var(--border-width-thick) solid var(--color-primary);
-    border-radius: var(--border-radius-lg);
-    font-weight: var(--font-weight-semibold);
+    gap: 5px;
+    padding: 0.45rem 0.75rem;
+    border: var(--border-width) solid var(--color-primary);
+    border-radius: 8px;
+    font-weight: 500;
     cursor: pointer;
     transition: all var(--transition);
-    font-size: var(--font-size-base);
+    font-size: 10.5px;
     background: var(--color-surface);
     color: var(--color-primary);
     text-decoration: none;
     white-space: nowrap;
 }
 
+.hero-auth-btn svg,
+.hero-auth-btn i {
+    font-size: 13px;
+}
+
 .hero-auth-btn.primary {
     background: #007cc6;
     color: #ffffff !important;
-    border: 2px solid #007cc6;
+    border: 1.5px solid #007cc6;
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .hero-auth-btn.primary:hover {
@@ -79,9 +89,9 @@
 .hero-auth-btn.newsroom-btn {
     background: #198754;
     color: #ffffff !important;
-    border: 2px solid #198754;
+    border: 1.5px solid #198754;
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .hero-auth-btn.newsroom-btn:hover {
@@ -97,27 +107,59 @@
     box-shadow: var(--shadow-lg);
 }
 
-@media(max-width:374px){
-    .hero-logo{
-        height: 100px;
-    }
+.public-layout-main {
+    padding-top: 105px;
+}
 
-    .hero-auth-btn {
-        gap: 5px;
-        padding: 10px ;
+@media (max-width: 768px) {
+    .public-layout-main {
+        padding-top: 84px;
     }
 }
 
+@media (max-width: 425px) {
+    .public-layout-main {
+        padding-top: 80px;
+    }
+}
+
+@media (max-width: 340px) {
+    .public-layout-main {
+        padding-top: 74px;
+    }
+}
+
+@media(max-width:768px){
+    .hero-modern-header {
+        height: 84px;
+    }
+    .hero-logo {
+        height: 72px;
+    }
+}
 
 @media(max-width:425px){
-    .hero-modern-header{
-        height: 120px;
+    .hero-modern-header {
+        height: 80px;
+    }
+    .hero-logo {
+        height: 64px;
     }
 }
 
-@media(max-width:320px) {
+@media(max-width:340px) {
     .hero-modern-header {
-        height: 110px;
+        height: 74px;
+    }
+    .hero-logo {
+        height: 56px;
+    }
+}
+
+@media(max-width:374px){
+    .hero-auth-btn {
+        gap: 4px;
+        padding: 7px 10px;
     }
 }
 

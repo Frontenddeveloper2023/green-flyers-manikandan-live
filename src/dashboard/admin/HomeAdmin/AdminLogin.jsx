@@ -21,6 +21,7 @@ import {
 } from "../../../api/manageHome";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSave } from "@fortawesome/free-solid-svg-icons";
+import "./AdminLogin.css";
 
 function AdminLogin() {
   const [activeTab, setActiveTab] = useState("admin"); // 'admin' | 'user'
@@ -307,31 +308,27 @@ function AdminLogin() {
       </div>
 
       {/* TWO TABS: ADMIN LOGIN BACKGROUND vs USER LOGIN PAGE */}
-      <div className="flex items-center gap-3 mb-4 border-b border-gray-200 pb-2">
+      <div className="admin-login-tabs-wrapper">
         <button
           type="button"
           onClick={() => setActiveTab("admin")}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer border-0 ${
-            activeTab === "admin"
-              ? "!bg-[#1565c0] !text-white shadow-sm"
-              : "!bg-gray-100 hover:!bg-gray-200 !text-gray-700"
-          }`}
+          className={`admin-login-tab-btn admin-tab ${activeTab === "admin" ? "active" : ""}`}
         >
-          <ShieldCheck size={16} />
-          <span>Admin Login Background</span>
+          <div className="admin-tab-icon-pill">
+            <ShieldCheck size={16} />
+          </div>
+          <span className="admin-tab-label">Admin Login Background</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("user")}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer border-0 ${
-            activeTab === "user"
-              ? "!bg-[#2e7d32] !text-white shadow-sm"
-              : "!bg-gray-100 hover:!bg-gray-200 !text-gray-700"
-          }`}
+          className={`admin-login-tab-btn user-tab ${activeTab === "user" ? "active" : ""}`}
         >
-          <User size={16} />
-          <span>User Login Background & Content</span>
+          <div className="admin-tab-icon-pill">
+            <User size={16} />
+          </div>
+          <span className="admin-tab-label">User Login Background & Content</span>
         </button>
       </div>
 

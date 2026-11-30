@@ -1,14 +1,22 @@
 // src/api/blogService.js
 import api from "./api";
-import { blogPosts as defaultPosts, categories as defaultCategories } from "../data/blogData";
+
+const defaultPosts = [];
+const defaultCategories = [];
 
 const STORAGE_KEY_POSTS = "green_flyers_blogs";
 const STORAGE_KEY_CATEGORIES = "green_flyers_categories";
 const STORAGE_KEY_HEADER = "green_skies_header_config";
+const STORAGE_KEY_BLOG_CTA = "green_skies_blog_cta_config";
 
 export const DEFAULT_HEADER_CONFIG = {
   title: "Green Skies Newsroom",
   pageUrl: "/greenskies",
+};
+
+export const DEFAULT_BLOG_CTA_CONFIG = {
+  text: "Travelling for this? Price and offset your journey before you go.",
+  button_name: "Offset my travel",
 };
 
 /**
@@ -81,6 +89,34 @@ export const saveGreenSkiesHeader = async (headerConfig) => {
   localStorage.setItem(STORAGE_KEY_HEADER, JSON.stringify(headerConfig));
   window.dispatchEvent(new Event("blog_header_changed"));
   return headerConfig;
+};
+
+/* ---------------- BLOG CTA CONFIG API ---------------- */
+
+export const getBlogCtaConfig = async () => {
+  try {
+    const res = await api.get("/blogs/cta").catch(() => api.get("/admin/blogs/cta"));
+    if (res?.data?.cta) return res.data.cta;
+  } catch {
+    // Fallback to local storage
+  }
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY_BLOG_CTA);
+    return saved ? JSON.parse(saved) : DEFAULT_BLOG_CTA_CONFIG;
+  } catch {
+    return DEFAULT_BLOG_CTA_CONFIG;
+  }
+};
+
+export const saveBlogCtaConfig = async (ctaConfig) => {
+  try {
+    await api.post("/admin/blogs/cta", ctaConfig);
+  } catch {
+    // Fallback
+  }
+  localStorage.setItem(STORAGE_KEY_BLOG_CTA, JSON.stringify(ctaConfig));
+  window.dispatchEvent(new Event("blog_cta_changed"));
+  return ctaConfig;
 };
 
 /* ---------------- CATEGORIES API ---------------- */

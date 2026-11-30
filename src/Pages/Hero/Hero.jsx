@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRight, faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import "./Hero.css";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
@@ -213,6 +213,17 @@ const Hero = ({ slides = [], loading }) => {
                         )}
                       </div>
 
+                      {/* Mobile controls under the image */}
+                      <div className="hero-nav-controls mobile-only-controls">
+                        <button className="hero-nav-btn" onClick={prevSlide} aria-label="Previous slide">
+                          <FontAwesomeIcon icon={faArrowLeft} />
+                        </button>
+
+                        <button className="hero-nav-btn" onClick={nextSlide} aria-label="Next slide">
+                          <FontAwesomeIcon icon={faArrowRight} />
+                        </button>
+                      </div>
+
                       {slide.id === 1 && (
                         <div className="hero-floating-stats">
                           <div className="floating-stat stat-1">
@@ -341,25 +352,14 @@ const Hero = ({ slides = [], loading }) => {
             </div>
           ))}
 
-          <div className="hero-navigation">
-            <div className="container">
-              <div className="row align-items-center">
-                <div className="col-md-6">
-                  <div className="hero-nav-controls">
-                    <button className="hero-nav-btn" onClick={prevSlide}>
-                      <FontAwesomeIcon
-                        icon={faArrowRight}
-                        className="hero-rotate-180"
-                      />
-                    </button>
-
-                    <button className="hero-nav-btn" onClick={nextSlide}>
-                      <FontAwesomeIcon icon={faArrowRight} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* Desktop Fixed Bottom Navigation Arrows */}
+          <div className="hero-desktop-fixed-controls desktop-only-controls">
+            <button className="hero-nav-btn" onClick={prevSlide} aria-label="Previous slide">
+              <FontAwesomeIcon icon={faArrowLeft} />
+            </button>
+            <button className="hero-nav-btn" onClick={nextSlide} aria-label="Next slide">
+              <FontAwesomeIcon icon={faArrowRight} />
+            </button>
           </div>
         </div>
 

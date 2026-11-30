@@ -519,7 +519,7 @@ const Login = () => {
   };
 
   return (
-    <>
+    <div className="login-page-wrapper">
       <Header />
       <div className="newlogin-container">
         <div className="newlogin-content-wrapper">
@@ -795,7 +795,7 @@ const Login = () => {
         )}
       </div>
       <Footer />
-    </>
+    </div>
   );
 };
 
