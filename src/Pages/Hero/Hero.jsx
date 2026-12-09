@@ -166,9 +166,9 @@ const Hero = ({ slides = [], loading }) => {
               key={slide.id}
               className={`hero-slide ${index === currentSlide ? "active" : ""}`}
             >
-              <div className="row align-items-center h-100">
+              <div className="row !gx-0 !gx-lg-4 align-items-center h-100">
                 {/* Text Content - Left Side */}
-                <div className="col-lg-6 col-md-12">
+                <div className="col-lg-6 col-md-12 mt-4">
                   <div className="hero-text-content">
                     <h1 className="hero-title">{slide.title}</h1>
                     <p className="hero-subtitle mb-4 whitespace-pre-line">
@@ -179,7 +179,7 @@ const Hero = ({ slides = [], loading }) => {
 
                 {/* Image Content - Right Side */}
                 <div className="col-lg-6 col-md-12">
-                  <div className="hero-image-section">
+                  <div className="hero-image-section lg:!pr-5">
                     <div className="hero-image-container">
                       <div
                         className="hero-image-wrapper"
@@ -213,16 +213,6 @@ const Hero = ({ slides = [], loading }) => {
                         )}
                       </div>
 
-                      {/* Mobile controls under the image */}
-                      <div className="hero-nav-controls mobile-only-controls">
-                        <button className="hero-nav-btn" onClick={prevSlide} aria-label="Previous slide">
-                          <FontAwesomeIcon icon={faArrowLeft} />
-                        </button>
-
-                        <button className="hero-nav-btn" onClick={nextSlide} aria-label="Next slide">
-                          <FontAwesomeIcon icon={faArrowRight} />
-                        </button>
-                      </div>
 
                       {slide.id === 1 && (
                         <div className="hero-floating-stats">
@@ -354,6 +344,16 @@ const Hero = ({ slides = [], loading }) => {
 
           {/* Desktop Fixed Bottom Navigation Arrows */}
           <div className="hero-desktop-fixed-controls desktop-only-controls">
+            <button className="hero-nav-btn" onClick={prevSlide} aria-label="Previous slide">
+              <FontAwesomeIcon icon={faArrowLeft} />
+            </button>
+            <button className="hero-nav-btn" onClick={nextSlide} aria-label="Next slide">
+              <FontAwesomeIcon icon={faArrowRight} />
+            </button>
+          </div>
+
+          {/* Mobile Fixed Bottom Navigation Arrows */}
+          <div className="hero-nav-controls mobile-only-controls">
             <button className="hero-nav-btn" onClick={prevSlide} aria-label="Previous slide">
               <FontAwesomeIcon icon={faArrowLeft} />
             </button>

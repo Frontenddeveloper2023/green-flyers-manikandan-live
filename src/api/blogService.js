@@ -25,7 +25,7 @@ export const DEFAULT_BLOG_CTA_CONFIG = {
  */
 export const getBlogImageUrl = (image) => {
   if (!image || typeof image !== "string") {
-    return "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80";
+    return "";
   }
   const cleanImage = image.replace(/\\/g, "/").trim();
   if (
@@ -295,6 +295,12 @@ export const saveAdminCategories = async (categories) => {
   updateCategorySidebarCache(categories);
   window.dispatchEvent(new Event("blog_data_changed"));
   return categories;
+};
+
+export const deleteAdminCategory = async (categoryId) => {
+  await api.delete(`/admin/blogs/categories/${categoryId}`);
+  window.dispatchEvent(new Event("blog_data_changed"));
+  return true;
 };
 
 /* ---------------- BLOG POSTS API ---------------- */

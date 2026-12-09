@@ -113,50 +113,53 @@
 
 @media (max-width: 768px) {
     .public-layout-main {
-        padding-top: 84px;
+        padding-top: 100px;
     }
 }
 
 @media (max-width: 425px) {
     .public-layout-main {
-        padding-top: 80px;
+        padding-top: 96px;
     }
 }
 
 @media (max-width: 340px) {
     .public-layout-main {
-        padding-top: 74px;
+        padding-top: 90px;
     }
 }
 
-@media(max-width:768px){
+@media(max-width:768px) {
     .hero-modern-header {
-        height: 84px;
+        height: 100px;
     }
+
     .hero-logo {
-        height: 72px;
+        height: 96px;
     }
 }
 
-@media(max-width:425px){
+@media(max-width:425px) {
     .hero-modern-header {
-        height: 80px;
+        height: 96px;
     }
+
     .hero-logo {
-        height: 64px;
+        height: 90px;
     }
 }
 
 @media(max-width:340px) {
     .hero-modern-header {
-        height: 74px;
+        height: 90px;
     }
+
     .hero-logo {
-        height: 56px;
+        height: 82px;
     }
 }
 
-@media(max-width:374px){
+@media(max-width:374px) {
     .hero-auth-btn {
         gap: 4px;
         padding: 7px 10px;
@@ -164,28 +167,30 @@
 }
 
 .hero-modern-header {
-    background-position: 100% 46%; /* Desktop */
+    background-position: 100% 46%;
+    /* Desktop */
 }
 
 /* Mobile (max-width 768px) */
 @media (max-width: 768px) {
     .hero-modern-header {
-        background-position: center center; /* Mobile */
+        background-position: center center;
+        /* Mobile */
     }
 }
 
 
 /* CSS-based responsive background image (no JS listener needed) */
-/* Points to PNG for now — switch to .webp after running: npm run convert:images */
 .header-bg-responsive {
     background-image: url('/header-bg3.webp');
     background-size: cover;
     background-repeat: no-repeat;
 }
 
-/* Mobile: use smaller image for faster load */
-@media (max-width: 600px) {
+@media (max-width: 768px) {
     .header-bg-responsive {
-        background-image: url('/5.webp');
+        background-image: url('/header-mobhile-bg.png');
+        background-size: 260% auto;
+        background-position: center center;
     }
 }

@@ -317,7 +317,7 @@ function AdminLogin() {
           <div className="admin-tab-icon-pill">
             <ShieldCheck size={16} />
           </div>
-          <span className="admin-tab-label">Admin Login Background</span>
+          <span className="admin-tab-label">Admin Login</span>
         </button>
 
         <button
@@ -328,7 +328,7 @@ function AdminLogin() {
           <div className="admin-tab-icon-pill">
             <User size={16} />
           </div>
-          <span className="admin-tab-label">User Login Background & Content</span>
+          <span className="admin-tab-label">User Login</span>
         </button>
       </div>
 
@@ -454,7 +454,7 @@ function AdminLogin() {
                 ) : (
                   <FontAwesomeIcon icon={faSave} />
                 )}
-                {adminLoading ? "Saving..." : "Save Admin Background"}
+                {adminLoading ? "Saving..." : "Save"}
               </button>
             </div>
           </div>
@@ -467,7 +467,7 @@ function AdminLogin() {
             <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-100">
               <Type size={19} className="text-emerald-600" />
               <h2 className="text-base font-semibold text-gray-800 m-0">
-                Edit User Login Form Header & Text
+                Edit User Login Texts
               </h2>
             </div>
 
@@ -517,7 +517,7 @@ function AdminLogin() {
                     ) : (
                       <FontAwesomeIcon icon={faSave} />
                     )}
-                    {contentLoading ? "Saving..." : "Save Content"}
+                    {contentLoading ? "Saving..." : "Save"}
                   </button>
                 </div>
               </div>

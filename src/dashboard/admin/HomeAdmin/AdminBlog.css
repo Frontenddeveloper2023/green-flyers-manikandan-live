@@ -401,7 +401,7 @@
 }
 
 .blog-toggle-switch.active {
-  background-color: #2e7d32;
+  background-color: rgb(5, 150, 105);
 }
 
 .blog-toggle-slider {

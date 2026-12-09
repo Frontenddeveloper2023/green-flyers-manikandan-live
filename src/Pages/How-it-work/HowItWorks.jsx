@@ -91,7 +91,7 @@ const HowItWorks = ({ steps, title, cta, loading }) => {
   return (
     <section className="how-it-works-section">
       <div className="container">
-        <div className="section-header" data-aos="fade-up">
+        <div className="section-header">
           {loading ? (
             <Skeleton width={400} height={40} />
           ) : (

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./Contact.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBolt } from "@fortawesome/free-solid-svg-icons";
+import { faNewspaper } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
 import { formatCta2Url } from "../../utils/prefixHelper";
 // import { getCalltoAction2 } from "../../api/manageHome"; // Removed
@@ -264,7 +264,10 @@ const Contact = ({ cta, formContent, loading }) => {
         }}
         aria-hidden="true"
       />
-      <div className="container position-relative" style={{ zIndex: 1 }}>
+      <div
+        className="container position-relative"
+        style={{ zIndex: 1, paddingLeft: "20px", paddingRight: "20px" }}
+      >
         <div className="row align-items-center position-relative">
           {/* Left Side - Content */}
 
@@ -310,12 +313,12 @@ const Contact = ({ cta, formContent, loading }) => {
                         rel="noopener noreferrer"
                         className="btn btn-outline-primary"
                       >
-                        <FontAwesomeIcon icon={faBolt} className="me-2" />
+                        <FontAwesomeIcon icon={faNewspaper} className="me-2" />
                         {btnText}
                       </a>
                     ) : (
                       <Link to={btnUrl} className="btn btn-outline-primary">
-                        <FontAwesomeIcon icon={faBolt} className="me-2" />
+                        <FontAwesomeIcon icon={faNewspaper} className="me-2" />
                         {btnText}
                       </Link>
                     );
@@ -328,7 +331,7 @@ const Contact = ({ cta, formContent, loading }) => {
           {/* Right Side - Form */}
           <div className="col-lg-6">
             <div className="contact-form-card position-relative !border !border-[#c8e6c9]/60 !rounded-[20px] !p-5 sm:!p-7 md:!p-8 !shadow-sm hover:!shadow-md !transition-all !duration-300">
-              <h4 className="mb-2 !text-[20px] sm:!text-[22px] !font-bold !text-[#1e6091] !tracking-tight">
+              <h4 className="mb-2 !text-[20px] sm:!text-[22px] !font-bold !text-green-700/90 !tracking-tight">
                 {Array.isArray(formContent)
                   ? formContent[0]?.title
                   : formContent?.title || "Get Started Today"}

@@ -167,6 +167,40 @@
   }
 }
 
+@media (max-width: 768px) {
+  .dashboard-header {
+    background-image: url('/header-mobhile-bg.png') !important;
+    background-size: 130% auto !important;
+    background-position: center center !important;
+    height: 100px !important;
+  }
+
+  .dashboard-header .header-logo img {
+    height: 96px !important;
+    width: auto !important;
+  }
+}
+
+@media (max-width: 425px) {
+  .dashboard-header {
+    height: 96px !important;
+  }
+
+  .dashboard-header .header-logo img {
+    height: 90px !important;
+  }
+}
+
+@media (max-width: 340px) {
+  .dashboard-header {
+    height: 90px !important;
+  }
+
+  .dashboard-header .header-logo img {
+    height: 82px !important;
+  }
+}
+
 .dashboard-header .container {
   display: flex;
   justify-content: space-between;

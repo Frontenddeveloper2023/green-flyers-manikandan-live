@@ -435,12 +435,18 @@ const AdminHero = () => {
 
             <div className="admin-modal-content">
               <div className="admin-form-group">
-                <label>Slide Title</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="!mb-0">Slide Title</label>
+                  <span className="text-xs text-gray-500">
+                    Max. Characters up to 255 ({(editedSlide?.title || "").length}/255)
+                  </span>
+                </div>
                 <input
                   type="text"
+                  maxLength={255}
                   value={editedSlide?.title || ""}
                   onChange={(e) =>
-                    setEditedSlide({ ...editedSlide, title: e.target.value })
+                    setEditedSlide({ ...editedSlide, title: e.target.value.slice(0, 255) })
                   }
                   placeholder="Enter slide title"
                   className="admin-form-input"
@@ -448,11 +454,17 @@ const AdminHero = () => {
               </div>
 
               <div className="admin-form-group">
-                <label>Slide Description</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="!mb-0">Slide Description</label>
+                  <span className="text-xs text-gray-500">
+                    Max. Characters up to 255 ({(editedSlide?.subtitle || "").length}/255)
+                  </span>
+                </div>
                 <textarea
+                  maxLength={255}
                   value={editedSlide?.subtitle || ""}
                   onChange={(e) =>
-                    setEditedSlide({ ...editedSlide, subtitle: e.target.value })
+                    setEditedSlide({ ...editedSlide, subtitle: e.target.value.slice(0, 255) })
                   }
                   placeholder="Enter slide description"
                   rows="4"

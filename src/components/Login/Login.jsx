@@ -766,15 +766,23 @@ const Login = () => {
                 </div>
               )}
 
-              <div className="newhome-terms">
-                <p>
-                  By continuing, you agree to our
-                  <Link to="/TermsOfService" target="_blank">
-                    <a className="team"> Terms of Service</a>
-                  </Link>
-                  <span> and</span>
-                  <Link to="/privacyPolicy" target="_blank">
-                    <a className="team"> Privacy Policy</a>
+              <div className="newhome-terms !text-center !px-1 !mt-3">
+                <p className="!text-[11.5px] sm:!text-[12.5px] !leading-relaxed !text-[#1e293b] !m-0">
+                  By continuing, you agree to our{" "}
+                  <Link
+                    to="/TermsOfService"
+                    target="_blank"
+                    className="team !text-[#0369a1] !font-semibold hover:!underline"
+                  >
+                    Terms of Service
+                  </Link>{" "}
+                  <span>and</span>{" "}
+                  <Link
+                    to="/privacyPolicy"
+                    target="_blank"
+                    className="team !text-[#0369a1] !font-semibold hover:!underline"
+                  >
+                    Privacy Policy
                   </Link>
                 </p>
               </div>

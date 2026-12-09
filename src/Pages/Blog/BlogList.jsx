@@ -282,46 +282,62 @@ const BlogList = () => {
         >
           {/* Section Heading with Left Image */}
           <div className="!flex !items-center  !shrink-0">
-            <h1 className="!text-[20px] xs:!text-[22px] sm:!text-[38px] !font-bold !tracking-tight !m-0 !leading-none !bg-gradient-to-r !from-[#2e7d32] !to-[#1565c0] !bg-clip-text !text-transparent">
+            <h1 className="!text-[18px] xs:!text-[20px] sm:!text-[32px] !font-bold !tracking-tight !m-0 !leading-none !bg-gradient-to-r !from-[#2e7d32] !to-[#1565c0] !bg-clip-text !text-transparent">
               {headerConfig.title || "Green Skies Newsroom"}
             </h1>
           </div>
 
-          {/* Search Blogs Input Moved to Right Corner with Rounded Borders matching Image */}
-          <div className="!relative !w-full sm:!w-80 md:!w-[340px] lg:!w-[380px] md:!ml-auto">
-            <span className="!absolute !inset-y-0 !left-0 !flex !items-center !pl-3.5 !pointer-events-none !text-neutral-400">
-              <FontAwesomeIcon icon={faSearch} className="!text-xs !text-[#2e7d32]" />
-            </span>
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => {
-                const val = e.target.value;
-                setSearchTerm(val);
-                setSearchParams(val ? { search: val } : {});
-              }}
-              placeholder="Search news & insights..."
-              className="!w-full !pl-9 !pr-9 !py-2 !text-[13.5px] !bg-white !border !border-[#c8e6c9] !rounded-2xl focus:!outline-none focus:!border-[#2e7d32] focus:!ring-1 focus:!ring-[#2e7d32]/30 !transition-all !text-neutral-800 placeholder:!text-neutral-400 !shadow-none"
-            />
-            {searchTerm && (
-              <button
-                onClick={() => {
-                  setSearchTerm("");
-                  setSearchParams({});
+          {/* Search Blogs Input + Mobile Category Dropdown on Same Line */}
+          <div className="!flex !items-center !gap-2 !w-full md:!w-auto md:!ml-auto">
+            <div className="!relative !flex-1 md:!w-[260px] lg:!w-[280px]">
+              <span className="!absolute !inset-y-0 !left-0 !flex !items-center !pl-3 !pointer-events-none !text-neutral-400">
+                <FontAwesomeIcon icon={faSearch} className="!text-xs !text-[#2e7d32]" />
+              </span>
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSearchTerm(val);
+                  setSearchParams(val ? { search: val } : {});
                 }}
-                className="!absolute !inset-y-0 !right-0 !flex !items-center !pr-3 !text-neutral-400 hover:!text-neutral-700 !cursor-pointer !bg-transparent !border-0"
-                aria-label="Clear search"
-              >
-                <FontAwesomeIcon icon={faTimes} className="!text-xs" />
-              </button>
-            )}
+                placeholder="Search news..."
+                className="!w-full !pl-8 !pr-8 !py-1.5 !text-[13px] !bg-white !border !border-[#c8e6c9] !rounded-xl focus:!outline-none focus:!border-[#2e7d32] focus:!ring-1 focus:!ring-[#2e7d32]/30 !transition-all !text-neutral-800 placeholder:!text-neutral-400 !shadow-none"
+              />
+              {searchTerm && (
+                <button
+                  onClick={() => {
+                    setSearchTerm("");
+                    setSearchParams({});
+                  }}
+                  className="!absolute !inset-y-0 !right-0 !flex !items-center !pr-2.5 !text-neutral-400 hover:!text-neutral-700 !cursor-pointer !bg-transparent !border-0"
+                  aria-label="Clear search"
+                >
+                  <FontAwesomeIcon icon={faTimes} className="!text-xs" />
+                </button>
+              )}
+            </div>
+
+            {/* Mobile ONLY: Category Dropdown on Same Line */}
+            <select
+              value={selectedCategory}
+              onChange={(e) => handleSelectCategory(e.target.value)}
+              aria-label="Select blog category"
+              className="md:!hidden !w-[135px] xs:!w-[155px] !shrink-0 !py-1.5 !px-2.5 !text-[13px] !font-medium !bg-white !border !border-[#c8e6c9] !rounded-xl !text-[#0369a1] focus:!outline-none focus:!border-[#2e7d32] !cursor-pointer"
+            >
+              {visibleCategories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {/* Category Selection: On mobile, vertical sticky button on left edge; on md/lg, row-by-row centered pills */}
-        <div className="!relative mb-3  !w-full !flex !justify-center">
-          {/* Desktop/Tablet (md+) Centered Category Pills */}
-          <div className="!hidden md:!flex !items-center !gap-2.5 !flex-wrap !justify-center !max-w-full">
+        {/* Category Selection: Desktop/Tablet (md+) Pills */}
+        <div className="!relative mb-3  !w-full !flex !justify-start">
+          {/* Desktop/Tablet (md+) Left-aligned Category Pills */}
+          <div className="!hidden md:!flex !items-center !gap-2 sm:!gap-2.5 !flex-wrap !justify-start !max-w-full">
             {visibleCategories.map((cat) => (
               <button
                 key={cat}
@@ -501,7 +517,7 @@ const BlogList = () => {
                         </div>
 
                         {/* Blog Title: Exact match with HowItWorks .step-title (1.5rem / 24px, #333, bold) */}
-                        <h2 className="!text-[1.05rem] xs:!text-[1.15rem] sm:!text-[1.5rem] !font-[700] !leading-[1.3] !text-[#333333] !mb-4 !tracking-tight !flex-1">
+                        <h2 className="!text-[0.95rem] xs:!text-[1.05rem] sm:!text-[1.25rem] !font-[700] !leading-[1.3] !text-[#333333] !mb-4 !tracking-tight !flex-1">
                           <Link
                             to={blogPath}
                             className="!text-[#333333]/90 hover:!text-[#2e7d32] !no-underline !transition-colors"

@@ -113,6 +113,7 @@
     top: 2%;
     left: 35%;
     width: 260px;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.35));
 }
 
 .shape-plane-loop {
@@ -123,13 +124,16 @@
 
 @media (max-width: 768px) {
     .hero-animated-bg {
-        opacity: 0.35;
+        opacity: 1;
     }
 
     .shape-plane-heart {
-        width: 140px;
-        left: 20%;
-        top: 5%;
+        width: 240px;
+        left: 32%;
+        right: 0;
+        margin: 0 auto;
+        top: 2%;
+        opacity: 0.8;
     }
 
     .shape-plane-loop {
@@ -479,20 +483,47 @@
 
     .mobile-only-controls {
         display: flex !important;
-        justify-content: center;
-        align-items: center;
-        gap: 16px;
-        margin-top: 1rem;
-        margin-bottom: 1.25rem;
-        position: relative;
-        z-index: 50;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 16px !important;
+        position: absolute !important;
+        bottom: 8px !important;
+        left: 0 !important;
+        right: 0 !important;
+        margin: 0 !important;
+        z-index: 50 !important;
     }
 
     .hero-slider-container {
-        position: relative;
-        min-height: auto !important;
+        position: relative !important;
+        height: 540px !important;
+        min-height: 460px !important;
+        max-height: 460px !important;
+        padding-bottom: 66px !important;
+        overflow: hidden !important;
+    }
+
+    .hero-image-wrapper img[src$=".gif"],
+    .hero-image-wrapper img[src*="map"] {
+        max-width: 240px !important;
         height: auto !important;
-        overflow: visible !important;
+        margin: 0 auto;
+    }
+
+    .hero-image-section {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        display: flex !important;
+        justify-content: center !important;
+    }
+
+    .hero-image-container,
+    .hero-image-wrapper {
+        margin: 0 auto !important;
+        display: flex !important;
+        justify-content: center !important;
     }
 
     .hero-slide {
@@ -895,7 +926,17 @@
 
 @media (min-width: 992px) {
     .hero-slider-container {
-        min-height: 420px;
+        height: 490px;
+        min-height: 490px;
+        max-height: 490px;
+        overflow: hidden;
+    }
+
+    .hero-image-wrapper img[src$=".gif"],
+    .hero-image-wrapper img[src*="map"] {
+        width: 580px !important;
+        max-width: 100% !important;
+        height: auto !important;
     }
 }
 

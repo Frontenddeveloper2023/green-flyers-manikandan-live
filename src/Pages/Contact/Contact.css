@@ -62,7 +62,7 @@ content: "";
 }
 
 .contact-description {
-  font-size: clamp(0.78rem, 0.73rem + 0.25vw, 0.88rem);
+  font-size: 1rem;
   color: var(--color-text-light);
   line-height: 1.6;
   margin-bottom: 1.5rem;
@@ -252,7 +252,7 @@ textarea.form-control.message-textarea {
   
   .contact-description {
     text-align: center;
-    font-size: 1rem;
+    font-size: 1.1rem;
   }
   
   .d-flex.flex-wrap {

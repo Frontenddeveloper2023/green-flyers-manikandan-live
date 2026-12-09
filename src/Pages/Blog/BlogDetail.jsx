@@ -389,8 +389,12 @@ const BlogDetail = () => {
     if (!currentPost) return currentUrl;
     const catSlug = slugify(currentPost.category || "general");
     const blogSlug = slugify(currentPost.title || String(currentPost.id));
-    const domain = (import.meta.env.VITE_DOMAIN_URL || "https://jayam.co.in").replace(/\/+$/, "");
-    return `${domain}/green-flyers-backend-testing/greenskies/${catSlug}/${blogSlug}`;
+    const domain = (
+      import.meta.env.VITE_DOMAIN_URL ||
+      (typeof window !== "undefined" ? window.location.origin : "")
+    ).replace(/\/+$/, "");
+    const backendBase = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/+$/, "");
+    return `${domain}${backendBase}/greenskies/${catSlug}/${blogSlug}`;
   }, [currentPost, currentUrl]);
 
   const shareTitle = encodeURIComponent(
@@ -551,14 +555,20 @@ const BlogDetail = () => {
     if (block.type === "table") {
       if (!block.rows || !Array.isArray(block.rows) || block.rows.length === 0) return null;
       return (
-        <div key={idx} className="!my-8">
+        <section key={idx} className="!my-8 !w-full !max-w-full !min-w-0">
           {block.title && (
             <h3 className="!text-[15px] sm:!text-[16px] !font-bold !text-neutral-800 !mb-3">
               {block.title}
             </h3>
           )}
-          <div className="!overflow-x-auto !rounded-2xl !border !border-[#c8e6c9] !shadow-sm">
-            <table className="!w-full !text-left !border-collapse !bg-white">
+          <div className="sm:!hidden !text-[11px] !text-gray-400 !mb-1.5 !text-right !select-none">
+            ← Swipe to view more →
+          </div>
+          <div
+            className="!w-full !max-w-full !overflow-x-auto !rounded-2xl !border !border-[#c8e6c9] !shadow-sm"
+            style={{ maxWidth: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch", touchAction: "pan-x pan-y" }}
+          >
+            <table className="!w-full !min-w-[600px] !text-left !border-collapse !bg-white">
               {block.headers && Array.isArray(block.headers) && block.headers.length > 0 && (
                 <thead>
                   <tr className="!bg-[#e8f5e9]/70 !border-b !border-[#c8e6c9]">
@@ -592,7 +602,7 @@ const BlogDetail = () => {
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       );
     }
 
@@ -626,7 +636,7 @@ const BlogDetail = () => {
 
   return (
     <div
-      className="!w-full !min-h-screen !py-8 !font-sans"
+      className="!w-full !max-w-[100vw] !overflow-x-clip !min-h-screen !py-8 !font-sans"
       style={{ backgroundColor: "var(--color-background, #f8fdf8)" }}
     >
       <div className="container">
@@ -689,7 +699,7 @@ const BlogDetail = () => {
                 </div>
 
                 {/* Main Blog Title */}
-                <h1 className="!font-[700] !leading-[1.25] !text-[var(--color-text)] !my-[var(--spacing-lg)] !text-[1.1rem] xs:!text-[1.2rem] sm:!text-[1.55rem] md:!text-[1.85rem]">
+                <h1 className="!font-[700] !leading-[1.25] !text-[var(--color-text)] !my-[var(--spacing-lg)] !text-[1rem] xs:!text-[1.1rem] sm:!text-[1.35rem] md:!text-[1.6rem]">
                   {currentPost.title}
                 </h1>
 
@@ -787,11 +797,18 @@ const BlogDetail = () => {
                 </div>
 
                 {/* Dynamic Blog Content Section */}
-                <article className="!text-[14.5px] sm:!text-[15.5px] !leading-[1.75] !text-[#333333] blog-rendered-body">
+                <article
+                  className="!w-full !max-w-full !min-w-0 !overflow-x-hidden !text-[14.5px] sm:!text-[15.5px] !leading-[1.75] !text-[#333333] blog-rendered-body"
+                  style={{ maxWidth: "100%", minWidth: 0, overflowX: "hidden" }}
+                >
                   {currentPost.htmlContent ? (
                     <div
-                      dangerouslySetInnerHTML={{ __html: currentPost.htmlContent }}
-                      className="ck-content prose max-w-none"
+                      dangerouslySetInnerHTML={{
+                        __html: currentPost.htmlContent
+                          .replace(/<table(\b[^>]*)>/gi, '<div style="width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;margin:1rem 0;"><table$1>')
+                          .replace(/<\/table>/gi, "</table></div>"),
+                      }}
+                      className="ck-content prose max-w-none !w-full !max-w-full [&_figure.table]:!block [&_figure.table]:!w-full [&_figure.table]:!max-w-full [&_figure.table]:!overflow-x-auto [&_figure.table]:!touch-pan-x [&_table]:!w-full [&_table]:!min-w-[600px] [&_table]:!border-collapse [&_table]:!bg-white [&_th]:!bg-[#f3f4f6] [&_th]:!text-gray-900 [&_th]:!font-semibold [&_th]:!border [&_th]:!border-[#d1d5db] [&_td]:!border [&_td]:!border-[#d1d5db] [&_th]:!whitespace-nowrap [&_td]:!whitespace-nowrap [&_th]:!px-3.5 [&_th]:!py-2.5 [&_td]:!px-3.5 [&_td]:!py-2.5"
                     />
                   ) : (
                     currentPost.content?.map((block, idx) =>
@@ -803,11 +820,12 @@ const BlogDetail = () => {
             </main>
 
             {/* Right Column: Sticky Category Widget */}
-            <aside className="lg:!col-span-4 !w-full lg:!sticky lg:!top-[20px] !space-y-6">
+            <aside className="lg:!col-span-4 !w-full lg:!sticky lg:!top-[120px] !space-y-6">
               <div className="!w-full !rounded-[20px]">
                 <div className="!flex !items-center !justify-between !mb-5">
-                  <h3 className="!text-[22px] sm:!text-[24px] !font-bold !text-neutral-900 !tracking-tight !m-0">
-                    Categories
+                  <h3 className="!text-[18px] sm:!text-[24px] !font-bold !text-neutral-900 !tracking-tight !m-0">
+                    <span className="md:!hidden">Other Categories</span>
+                    <span className="!hidden md:!inline">Categories</span>
                   </h3>
                   <Link
                     to={basePath}
@@ -819,7 +837,9 @@ const BlogDetail = () => {
 
                 {/* Pill Tags Grid */}
                 <div className="!flex !flex-wrap !gap-2">
-                  {visibleCategories.map((cat) => {
+                  {visibleCategories
+                    .filter((cat) => cat === "All" || checkCategorySidebarVisibility(cat, categoryObjects))
+                    .map((cat) => {
                     const isSelected =
                       cat === "All"
                         ? false
@@ -965,11 +985,18 @@ const BlogDetail = () => {
                 </div>
 
                 {/* Dynamic Blog Content Section */}
-                <article className="!text-[14.5px] sm:!text-[15.5px] !leading-[1.75] !text-[#333333] blog-rendered-body">
+                <article
+                  className="!w-full !max-w-full !min-w-0 !overflow-x-hidden !text-[14.5px] sm:!text-[15.5px] !leading-[1.75] !text-[#333333] blog-rendered-body"
+                  style={{ maxWidth: "100%", minWidth: 0, overflowX: "hidden" }}
+                >
                   {currentPost.htmlContent ? (
                     <div
-                      dangerouslySetInnerHTML={{ __html: currentPost.htmlContent }}
-                      className="ck-content prose max-w-none"
+                      dangerouslySetInnerHTML={{
+                        __html: currentPost.htmlContent
+                          .replace(/<table(\b[^>]*)>/gi, '<div style="width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;margin:1rem 0;"><table$1>')
+                          .replace(/<\/table>/gi, "</table></div>"),
+                      }}
+                      className="ck-content prose max-w-none !w-full !max-w-full [&_figure.table]:!block [&_figure.table]:!w-full [&_figure.table]:!max-w-full [&_figure.table]:!overflow-x-auto [&_figure.table]:!touch-pan-x [&_table]:!w-full [&_table]:!min-w-[600px] [&_table]:!border-collapse [&_table]:!bg-white [&_th]:!bg-[#f3f4f6] [&_th]:!text-gray-900 [&_th]:!font-semibold [&_th]:!border [&_th]:!border-[#d1d5db] [&_td]:!border [&_td]:!border-[#d1d5db] [&_th]:!whitespace-nowrap [&_td]:!whitespace-nowrap [&_th]:!px-3.5 [&_th]:!py-2.5 [&_td]:!px-3.5 [&_td]:!py-2.5"
                     />
                   ) : (
                     currentPost.content?.map((block, idx) =>
@@ -988,7 +1015,7 @@ const BlogDetail = () => {
             <div className="!flex !items-center !justify-between !mb-6 sm:!mb-8">
               <div>
                 <h2 className="!text-[18px] xs:!text-[20px] sm:!text-[28px] !font-bold !text-neutral-900 !mt-1 !mb-0 !tracking-tight">
-                  Related News
+                  Related Topic
                 </h2>
               </div>
               <Link

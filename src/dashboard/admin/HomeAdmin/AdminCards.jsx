@@ -192,14 +192,29 @@ const AdminCards = () => {
   const saveCard = async () => {
     if (!editedCard) return;
 
+    if (!editedCard.title?.trim()) {
+      showToast.warning("Please enter a card title.");
+      return;
+    }
+
+    const cardDesc = (editedCard.description ?? editedCard.subtitle ?? "").trim();
+    if (!cardDesc) {
+      showToast.warning("Please enter a card description.");
+      return;
+    }
+
+    if (!editedCard.icon?.trim()) {
+      showToast.warning("Please enter an icon name.");
+      return;
+    }
+
     try {
       setLoading(true);
-      const cardDesc = editedCard.description || editedCard.subtitle || "";
       const formData = new FormData();
-      formData.append("title", editedCard.title);
+      formData.append("title", editedCard.title.trim());
       formData.append("description", cardDesc);
       formData.append("subtitle", cardDesc);
-      formData.append("icon", editedCard.icon);
+      formData.append("icon", editedCard.icon.trim());
       formData.append("gradient", editedCard.gradient);
       formData.append("order", editedCard.order || cards.length + 1);
       formData.append("isActive", editedCard.isActive ? true : false);
@@ -216,8 +231,14 @@ const AdminCards = () => {
       setShowModal(false);
       setEditedCard(null);
       fetchCards();
-    } catch {
-      showToast.error("Operation failed");
+    } catch (err) {
+      const errors = err?.response?.data?.errors;
+      const firstError = errors ? Object.values(errors).flat()[0] : null;
+      const message =
+        firstError ||
+        err?.response?.data?.message ||
+        "Failed to save card. Please check your inputs and try again.";
+      showToast.error(message);
     } finally {
       setLoading(false);
     }
@@ -524,12 +545,20 @@ const AdminCards = () => {
 
             <div className="admin-modal-content">
               <div className="admin-form-group">
-                <label>Title</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="!mb-0">
+                    Title <span className="text-red-500">*</span>
+                  </label>
+                  <span className="text-xs text-gray-500">
+                    Max. Characters up to 255 ({(editedCard?.title || "").length}/255)
+                  </span>
+                </div>
                 <input
                   type="text"
-                  value={editedCard?.title}
+                  maxLength={255}
+                  value={editedCard?.title || ""}
                   onChange={(e) =>
-                    setEditedCard({ ...editedCard, title: e.target.value })
+                    setEditedCard({ ...editedCard, title: e.target.value.slice(0, 255) })
                   }
                   placeholder="Enter Card title"
                   className="admin-form-input"
@@ -537,16 +566,25 @@ const AdminCards = () => {
               </div>
 
               <div className="admin-form-group">
-                <label>Description</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="!mb-0">
+                    Description <span className="text-red-500">*</span>
+                  </label>
+                  <span className="text-xs text-gray-500">
+                    Max. Characters up to 255 ({(editedCard?.description ?? editedCard?.subtitle ?? "").length}/255)
+                  </span>
+                </div>
                 <textarea
+                  maxLength={255}
                   value={editedCard?.description ?? editedCard?.subtitle ?? ""}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const val = e.target.value.slice(0, 255);
                     setEditedCard({
                       ...editedCard,
-                      description: e.target.value,
-                      subtitle: e.target.value,
-                    })
-                  }
+                      description: val,
+                      subtitle: val,
+                    });
+                  }}
                   placeholder="Enter Card description"
                   rows="4"
                   className="admin-form-textarea"
@@ -555,7 +593,7 @@ const AdminCards = () => {
 
               <div className="admin-form-group">
                 <label>
-                  Icon Name (react-icons) -{" "}
+                  Icon Name (react-icons) <span className="text-red-500">*</span> -{" "}
                   <a
                     href="https://react-icons.github.io/react-icons/"
                     target="_blank"
