@@ -279,18 +279,27 @@ const BlogDetail = () => {
   // Target identifier from URL params: blogSlug OR slug (id or slugified title)
   const targetSlug = blogSlug || slug;
 
-  // Resolve current post based on URL slug/title/id
+  // Resolve the current post using its database slug, title, or ID.
   const currentPost = useMemo(() => {
     if (!activePosts || activePosts.length === 0) return null;
 
     if (targetSlug) {
-      // 1. Match by slugified title
+      // 1. Match the exact database slug first.
+      const matchedBySlug = activePosts.find(
+        (post) =>
+          String(post.slug || "").toLowerCase() ===
+          String(targetSlug).toLowerCase()
+      );
+      if (matchedBySlug) return matchedBySlug;
+
+      // 2. Backward-compatible match by slugified title.
       const matchedByTitle = matchBySlug(activePosts, targetSlug, "title");
       if (matchedByTitle) return matchedByTitle;
 
-      // 2. Match by exact or string ID
+      // 3. Backward-compatible match by ID.
       const matchedById = activePosts.find(
-        (p) => String(p.id).toLowerCase() === String(targetSlug).toLowerCase()
+        (post) =>
+          String(post.id).toLowerCase() === String(targetSlug).toLowerCase()
       );
       if (matchedById) return matchedById;
     }
@@ -300,6 +309,9 @@ const BlogDetail = () => {
 
   useEffect(() => {
     if (currentPost) {
+      //  console.log("Current Post:", currentPost);
+      // console.log("Current URL:", window.location.href);
+      // console.log("Current Slug:", targetSlug);
       const pageTitle = currentPost.meta_title?.trim()
         ? currentPost.meta_title
         : `${currentPost.title} | Green Flyers Club`;
@@ -313,7 +325,7 @@ const BlogDetail = () => {
         ? currentPost.meta_keywords
         : `aviation, carbon offset, ${currentPost.category || "green skies"}, sustainable flight`;
 
-      const pageUrl = typeof window !== "undefined" ? window.location.href : "";
+      const pageUrl = `${window.location.origin}${window.location.pathname}`;
       const pageImage = currentPost.image || "";
 
       // Helper function to update or insert meta tags
@@ -327,6 +339,15 @@ const BlogDetail = () => {
         }
         el.setAttribute("content", contentValue);
       };
+
+      // Keep the canonical URL synchronized with the current blog route.
+      let canonicalTag = document.querySelector('link[rel="canonical"]');
+      if (!canonicalTag) {
+        canonicalTag = document.createElement("link");
+        canonicalTag.setAttribute("rel", "canonical");
+        document.head.appendChild(canonicalTag);
+      }
+      canonicalTag.setAttribute("href", pageUrl);
 
       // Standard SEO Meta Tags
       setMetaTag("name", "title", pageTitle);
@@ -388,13 +409,19 @@ const BlogDetail = () => {
   const backendShareUrl = useMemo(() => {
     if (!currentPost) return currentUrl;
     const catSlug = slugify(currentPost.category || "general");
-    const blogSlug = slugify(currentPost.title || String(currentPost.id));
+    const blogSlug = currentPost.slug || slugify(currentPost.title || String(currentPost.id));
     const domain = (
       import.meta.env.VITE_DOMAIN_URL ||
       (typeof window !== "undefined" ? window.location.origin : "")
     ).replace(/\/+$/, "");
     const backendBase = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/+$/, "");
-    return `${domain}${backendBase}/greenskies/${catSlug}/${blogSlug}`;
+    const rawVersion = `${currentPost.updated_at || currentPost.updatedAt || currentPost.timestamp || ""}_${currentPost.meta_title || currentPost.title || ""}_${currentPost.image || ""}`;
+    let hash = 0;
+    for (let i = 0; i < rawVersion.length; i++) {
+      hash = (hash * 31 + rawVersion.charCodeAt(i)) | 0;
+    }
+    const baseUrl = `${domain}${backendBase}/greenskies/${catSlug}/${blogSlug}`;
+    return `${baseUrl}?v=${Math.abs(hash)}`;
   }, [currentPost, currentUrl]);
 
   const shareTitle = encodeURIComponent(
@@ -407,7 +434,7 @@ const BlogDetail = () => {
   const handleShare = (platform) => {
     let url = "";
     // Use backend sharing URL so crawlers get the blog's dynamic image and meta tags
-    const targetShareUrl = backendShareUrl || currentUrl;
+    const targetShareUrl = currentUrl;
     const encodedUrl = encodeURIComponent(targetShareUrl);
 
     switch (platform) {
@@ -452,7 +479,7 @@ const BlogDetail = () => {
   // Navigating to a specific blog
   const handleSelectPost = (post) => {
     const catSlug = slugify(post.category || "general");
-    const postSlug = slugify(post.title || String(post.id));
+    const postSlug = post.slug || slugify(post.title || String(post.id));
     navigate(`${basePath}/${catSlug}/${postSlug}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -840,25 +867,25 @@ const BlogDetail = () => {
                   {visibleCategories
                     .filter((cat) => cat === "All" || checkCategorySidebarVisibility(cat, categoryObjects))
                     .map((cat) => {
-                    const isSelected =
-                      cat === "All"
-                        ? false
-                        : slugify(cat) === currentCategorySlug;
+                      const isSelected =
+                        cat === "All"
+                          ? false
+                          : slugify(cat) === currentCategorySlug;
 
-                    return (
-                      <button
-                        key={cat}
-                        onClick={() => handleCategoryClick(cat)}
-                        className={`!px-3 !py-1.5 !rounded-xl !text-[12.5px] sm:!text-[13px] !font-medium !transition-all !duration-200 !cursor-pointer !border !shadow-xs ${isSelected
-                          ? "!bg-[#2e7d32] !text-white !border-[#2e7d32] !font-semibold !shadow-sm"
-                          : "!bg-[#f0f9ff] hover:!bg-[#e0f2fe] !text-[#0369a1] hover:!text-[#075985] !border-[#bae6fd] hover:!border-[#7dd3fc] hover:!-translate-y-0.5"
-                          }`}
-                        title={`View blogs under ${cat}`}
-                      >
-                        {cat}
-                      </button>
-                    );
-                  })}
+                      return (
+                        <button
+                          key={cat}
+                          onClick={() => handleCategoryClick(cat)}
+                          className={`!px-3 !py-1.5 !rounded-xl !text-[12.5px] sm:!text-[13px] !font-medium !transition-all !duration-200 !cursor-pointer !border !shadow-xs ${isSelected
+                            ? "!bg-[#2e7d32] !text-white !border-[#2e7d32] !font-semibold !shadow-sm"
+                            : "!bg-[#f0f9ff] hover:!bg-[#e0f2fe] !text-[#0369a1] hover:!text-[#075985] !border-[#bae6fd] hover:!border-[#7dd3fc] hover:!-translate-y-0.5"
+                            }`}
+                          title={`View blogs under ${cat}`}
+                        >
+                          {cat}
+                        </button>
+                      );
+                    })}
                 </div>
               </div>
             </aside>

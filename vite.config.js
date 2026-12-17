@@ -81,7 +81,13 @@ export default defineConfig(({ mode }) => {
               }
 
               // 13. React core runtime
-              if (id.includes("react-dom") || id.includes("react-router") || id.includes("scheduler")) {
+              if (
+                id.includes("/react/") ||
+                id.includes("\\react\\") ||
+                id.includes("react-dom") ||
+                id.includes("react-router") ||
+                id.includes("scheduler")
+              ) {
                 return "vendor-react";
               }
             }

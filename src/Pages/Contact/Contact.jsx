@@ -315,9 +315,9 @@ const Contact = ({ cta, formContent, loading }) => {
                       >
                         <FontAwesomeIcon icon={faNewspaper} className="me-2" />
                         {btnText}
-                      </a>
-                    ) : (
-                      <Link to={btnUrl} className="btn btn-outline-primary">
+                      </a> 
+                    ) : (  
+                      <Link to={btnUrl} className="btn contact-newsroom-btn">
                         <FontAwesomeIcon icon={faNewspaper} className="me-2" />
                         {btnText}
                       </Link>

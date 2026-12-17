@@ -333,12 +333,18 @@ export const getAdminBlogs = async () => {
 
         return {
           ...post,
+          slug: post.slug || "",
           date: displayDate,
           meta_title: post.meta_title || post.metaTitle || "",
           meta_description: post.meta_description || post.metaDescription || "",
           meta_keywords: post.meta_keywords || post.metaKeywords || "",
           image: getBlogImageUrl(post.image),
-          sort_order: post.sort_order !== undefined ? Number(post.sort_order) : (post.order !== undefined ? Number(post.order) : idx + 1),
+          sort_order:
+            post.sort_order !== undefined && post.sort_order !== null && post.sort_order !== "" && Number(post.sort_order) > 0
+              ? Number(post.sort_order)
+              : post.order !== undefined && post.order !== null && post.order !== "" && Number(post.order) > 0
+                ? Number(post.order)
+                : idx + 1,
           isActive: post.isActive !== undefined ? Boolean(Number(post.isActive)) : (post.status !== undefined ? post.status === "active" || post.status === 1 || post.status === "1" : true),
         };
       });
@@ -447,11 +453,18 @@ export const saveAdminBlog = async (postData) => {
   try {
     const formData = new FormData();
     formData.append("title", postData.title || "");
+    if (postData.slug) {
+      formData.append("slug", postData.slug);
+    }
     formData.append("category", postData.category || "");
     formData.append("htmlContent", postData.htmlContent || "");
     formData.append("date", postData.date || "");
     formData.append("isActive", postData.isActive ? "1" : "0");
     formData.append("status", postData.isActive ? "active" : "inactive");
+    if (postData.sort_order !== undefined && postData.sort_order !== "") {
+      formData.append("sort_order", String(postData.sort_order));
+      formData.append("order", String(postData.sort_order));
+    }
 
     // SEO Meta Fields
     formData.append("meta_title", postData.meta_title || "");

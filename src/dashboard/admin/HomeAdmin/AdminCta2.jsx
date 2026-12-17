@@ -240,7 +240,7 @@ const AdminCta2 = () => {
         console.error("Cache update error:", e);
       }
 
-      showToast.success("CTA (2) & Navbar button link saved successfully!", {
+      showToast.success("CTA (2) button saved successfully!", {
         autoClose: 1500,
       });
 
@@ -257,7 +257,7 @@ const AdminCta2 = () => {
   return (
     <div className="admin-hero-panel">
       <div className="admin-dashboard-header flex justify-between items-center">
-        <h1>Edit CTA Section (2) & Navbar Newsroom Link</h1>
+        <h1>Edit CTA Section (2)</h1>
 
         <div className="flex flex-wrap gap-2 items-center text-[12px]">
           <div className="icon flex gap-1 items-center">
@@ -306,7 +306,7 @@ const AdminCta2 = () => {
           {/* Button Display Name */}
           <div className="admin-form-group">
             <label className="text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5 block flex items-center justify-between">
-              <span>Button Display Name (Navbar & CTA 2)</span>
+              <span>Button Display Name </span>
               <span className="text-[11px] font-normal text-gray-400">Shown to visitors</span>
             </label>
             <input
@@ -319,8 +319,7 @@ const AdminCta2 = () => {
           </div>
 
           {/* PREMIUM SMART LINK DESTINATION SELECTOR */}
-          <div className="p-5 sm:p-6 bg-gradient-to-b from-[#f8fdf9] to-[#ffffff] border border-emerald-200/80 rounded-2xl shadow-xs space-y-5">
-            {/* Header with Title and Mode Badge */}
+          {/* <div className="p-5 sm:p-6 bg-gradient-to-b from-[#f8fdf9] to-[#ffffff] border border-emerald-200/80 rounded-2xl shadow-xs space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-100/80 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
@@ -341,7 +340,6 @@ const AdminCta2 = () => {
               </span>
             </div>
 
-            {/* Target Mode Selector Tabs: Premium 3-Option Segmented Control (All Newsroom | Specific Category | Specific Blog) */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-1.5 bg-gray-100/80 rounded-2xl border border-gray-200/60">
               <button
                 type="button"
@@ -383,7 +381,6 @@ const AdminCta2 = () => {
               </button>
             </div>
 
-            {/* Contextual Selector Cards */}
             {linkTargetType === "category" && (
               <div className="bg-white p-4 rounded-xl border border-emerald-200/80 shadow-xs space-y-2">
                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
@@ -454,7 +451,6 @@ const AdminCta2 = () => {
               </div>
             )}
 
-            {/* Final Target Route / URL Display & Live Checker */}
             <div className="pt-2">
               <div className="bg-emerald-900/5 p-4 rounded-xl border border-emerald-200/60 space-y-2">
                 <div className="flex items-center justify-between">
@@ -475,9 +471,8 @@ const AdminCta2 = () => {
                 />
               </div>
             </div>
-          </div>
+          </div> */}
 
-          {/* Save Button */}
           <div className="faq-v-footer pt-3">
             <button
               className="admin-btn-primary !px-7 !py-3 !rounded-xl !text-sm !font-bold !bg-emerald-600 hover:!bg-emerald-700 transition-all shadow-sm hover:shadow"

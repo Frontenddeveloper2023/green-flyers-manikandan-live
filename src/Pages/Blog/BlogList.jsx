@@ -354,7 +354,7 @@ const BlogList = () => {
         </div>
 
         {/* Mobile ONLY: Sticky Category Icon Button on Left Edge */}
-        <div className="md:!hidden !fixed !left-0 !top-[50%] !-translate-y-1/2 !z-[9990]">
+        {/* <div className="md:!hidden !fixed !left-0 !top-[50%] !-translate-y-1/2 !z-[9990]">
           <button
             onClick={() => setIsMobileCategoryDrawerOpen(true)}
             className="!flex !items-center !justify-center !bg-[#2e7d32] hover:!bg-[#1b5e20] !text-white !p-1 !rounded-r-2xl !border-0 !cursor-pointer !transition-transform active:!scale-95"
@@ -364,12 +364,11 @@ const BlogList = () => {
             aria-label="Open Categories Drawer"
             title="View All Categories"
           >
-            {/* White Circular Badge with categories layer-group icon in brand green */}
             <span className="!w-7 !h-7 !bg-white !rounded-full !flex !items-center !justify-center !text-[#2e7d32] !shadow-xs">
               <FontAwesomeIcon icon={faLayerGroup} className="!text-[14px]" />
             </span>
           </button>
-        </div>
+        </div> */}
 
         {/* Mobile Sticky Left Drawer for All Categories */}
         {isMobileCategoryDrawerOpen && (

@@ -185,8 +185,12 @@ const useLandingData = () => {
         };
 
         fetchData();
+        window.addEventListener("focus", fetchData);
 
-        return () => { cancelled = true; };
+        return () => {
+            cancelled = true;
+            window.removeEventListener("focus", fetchData);
+        };
     }, []);
 
     return { data, loading, error };

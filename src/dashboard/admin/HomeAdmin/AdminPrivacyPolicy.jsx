@@ -67,7 +67,7 @@ function AdminPrivacyPolicy() {
 
       setSections(normalized);
 
-      showToast.success("Privacy Policy loaded ✅");
+      // showToast.success("Privacy Policy loaded ✅");
     } catch (err) {
       console.error(err);
       showToast.error("Failed to load Privacy Policy ❌");

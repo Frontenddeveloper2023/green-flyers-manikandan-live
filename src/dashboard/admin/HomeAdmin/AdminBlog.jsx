@@ -452,6 +452,8 @@ const AdminBlog = () => {
       confirmButtonColor: "#dc2626",
       cancelButtonColor: "#64748b",
       confirmButtonText: "Yes, delete",
+      scrollbarPadding: false,
+      heightAuto: false,
     });
 
     if (result.isConfirmed) {
@@ -623,12 +625,20 @@ const AdminBlog = () => {
       showToast.warning("Meta Title cannot exceed 70 characters.");
       return;
     }
-    if (currentBlog.meta_description && currentBlog.meta_description.trim().length > 320) {
-      showToast.warning("Meta Description cannot exceed 320 characters.");
+    if (currentBlog.meta_description && currentBlog.meta_description.trim().length > 160) {
+      showToast.warning("Meta Description cannot exceed 160 characters.");
       return;
     }
     if (currentBlog.meta_keywords && currentBlog.meta_keywords.trim().length > 500) {
       showToast.warning("Meta Keywords cannot exceed 500 characters.");
+      return;
+    }
+
+    const catCount = blogs.filter((b) => b.category === currentBlog.category).length;
+    const maxSortOrder = Math.max(1, isEditing ? catCount : catCount + 1);
+    const sortOrderNum = Number(currentBlog.sort_order);
+    if (!currentBlog.sort_order || sortOrderNum < 1 || sortOrderNum > maxSortOrder) {
+      showToast.warning(`Sort order must be between 1 and ${maxSortOrder}.`);
       return;
     }
 
@@ -655,6 +665,20 @@ const AdminBlog = () => {
               });
             await reorderAdminBlogs(swappedCategoryBlogs, currentBlog.category);
           }
+        }
+      } else if (!isEditing) {
+        const newOrder = Number(currentBlog.sort_order || 0);
+        const catBlogs = blogs.filter((b) => b.category === currentBlog.category);
+        const hasConflict = catBlogs.some((b) => Number(b.sort_order || 0) === newOrder);
+        if (newOrder && hasConflict) {
+          const shiftedCategoryBlogs = catBlogs.map((b) => {
+            const order = Number(b.sort_order || 0);
+            return {
+              id: b.id,
+              sort_order: order >= newOrder ? order + 1 : order,
+            };
+          });
+          await reorderAdminBlogs(shiftedCategoryBlogs, currentBlog.category);
         }
       }
       await saveAdminBlog(currentBlog);
@@ -754,13 +778,30 @@ const AdminBlog = () => {
       confirmButtonColor: "#dc2626",
       cancelButtonColor: "#64748b",
       confirmButtonText: "Yes, delete it",
+      scrollbarPadding: false,
+      heightAuto: false,
     });
 
     if (result.isConfirmed) {
       try {
         await deleteAdminBlog(post.id);
+        const remaining = blogs.filter((b) => b.id !== post.id);
+        const categoryBlogs = remaining
+          .filter((b) => b.category === post.category)
+          .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0))
+          .map((b, idx) => ({ ...b, sort_order: idx + 1 }));
+
+        if (categoryBlogs.length > 0) {
+          await reorderAdminBlogs(categoryBlogs, post.category);
+        }
+
+        const updatedAll = remaining.map((b) => {
+          const match = categoryBlogs.find((cb) => cb.id === b.id);
+          return match ? { ...b, sort_order: match.sort_order } : b;
+        });
+
+        setBlogs(updatedAll);
         showToast.success("Blog post deleted successfully");
-        setBlogs((prev) => prev.filter((b) => b.id !== post.id));
       } catch {
         showToast.error("Failed to delete blog post");
       }
@@ -769,10 +810,18 @@ const AdminBlog = () => {
 
   // Filtered list: filtered by category and search keyword, sorted by sort_order
   const filteredBlogs = useMemo(() => {
+    const selectedCat = categories.find(
+      (c) => (typeof c === "string" ? c : c.name) === categoryFilter
+    );
+    const selectedCatId = typeof selectedCat === "object" ? selectedCat?.id : null;
+
     return blogs
       .filter((b) => {
         const matchesCategory =
-          categoryFilter === "All" || b.category === categoryFilter;
+          categoryFilter === "All" ||
+          (selectedCatId && b.category_id
+            ? Number(b.category_id) === Number(selectedCatId)
+            : b.category === categoryFilter);
         const matchesSearch =
           searchTerm === "" ||
           b.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -780,7 +829,7 @@ const AdminBlog = () => {
         return matchesCategory && matchesSearch;
       })
       .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
-  }, [blogs, categoryFilter, searchTerm]);
+  }, [blogs, categories, categoryFilter, searchTerm]);
 
   // Paginated blogs (20 per page)
   const totalPages = Math.ceil(filteredBlogs.length / rowsPerPage) || 1;
@@ -833,21 +882,11 @@ const AdminBlog = () => {
         {activeSubTab === "blogs" && (
           <div className="flex items-center gap-2">
             <button
-              type="button"
-              onClick={() => {
-                setCategoryFilter("All");
-                setActiveSubTab("categories");
-              }}
-              className="px-3.5 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap border-0 cursor-pointer"
-            >
-              <span>← Back to Categories</span>
-            </button>
-            <button
               onClick={handleOpenAddBlog}
               className="admin-btn-primary flex items-center gap-2 whitespace-nowrap"
             >
               <FontAwesomeIcon icon={faPlus} />
-              <span>Create New Blog</span>
+              <span>Create Blog</span>
             </button>
           </div>
         )}
@@ -862,7 +901,7 @@ const AdminBlog = () => {
             </div>
             <div>
               <h2 className="text-base font-bold text-gray-800 m-0">
-                Edit Blog Detail Call to Action (CTA)
+                Edit CTA
               </h2>
               <p className="text-xs text-gray-500 m-0 mt-0.5">
                 Configure the call-to-action text and button name displayed below the blog image.
@@ -934,7 +973,7 @@ const AdminBlog = () => {
       {activeSubTab === "header" && (
         <div className="admin-table-container mb-4 p-4">
           <h2 className="text-base font-semibold mb-3 text-[#1e6091] flex items-center justify-between">
-            <span>Edit Green Skies Newsroom Header & URL</span>
+            <span>Edit Header & URL</span>
 
           </h2>
           <form onSubmit={handleSaveHeader} className="flex flex-col sm:flex-row gap-3 items-end">
@@ -1111,7 +1150,11 @@ const AdminBlog = () => {
                       const isCatActive = cat.isActive !== undefined ? Boolean(cat.isActive) : true;
                       const isSidebarOn = cat.show_sidebar !== undefined ? Boolean(cat.show_sidebar) : true;
                       const isRowEditing = editingCategoryKey === (cat.id || catName);
-                      const blogCount = blogs.filter((b) => b.category === catName).length;
+                      const blogCount = blogs.filter((b) =>
+                        cat?.id && b.category_id
+                          ? Number(b.category_id) === Number(cat.id)
+                          : b.category === catName
+                      ).length;
 
                       return (
                         <tr
@@ -1245,7 +1288,7 @@ const AdminBlog = () => {
                                     className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors border-0 bg-transparent cursor-pointer"
                                     title="Save Changes"
                                   >
-                                    <FontAwesomeIcon icon={faSave} className="text-sm" />
+                                   <FontAwesomeIcon icon={faSave} className="text-sm" />
                                   </button>
                                   <button
                                     type="button"
@@ -1345,7 +1388,7 @@ const AdminBlog = () => {
       {activeSubTab === "blogs" && (
         <div className="admin-card-surface !p-5">
           {/* Controls Bar */}
-          <div className="admin-blog-controls">
+          <div className="admin-blog-controls flex items-center justify-between gap-3 flex-wrap">
             <div className="admin-blog-search-box">
               <FontAwesomeIcon
                 icon={faSearch}
@@ -1366,6 +1409,17 @@ const AdminBlog = () => {
                 </button>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCategoryFilter("All");
+                setActiveSubTab("categories");
+              }}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap border-0 cursor-pointer"
+            >
+              <span>← Back to Categories</span>
+            </button>
 
             {/* <div className="flex items-center gap-3">
               <label className="text-xs font-semibold text-gray-600 whitespace-nowrap">
@@ -1542,7 +1596,72 @@ const AdminBlog = () => {
             </div>
 
             <form onSubmit={handleSaveBlog} className="flex flex-col flex-1 overflow-hidden">
-              <div className="admin-blog-modal-body space-y-4">
+              <div className="admin-blog-modal-body flex flex-col gap-4">
+                {/* Category (Read-Only Left) & Sort Order + Blog Status Toggle (Right) */}
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-gray-700 uppercase">
+                      Category:
+                    </span>
+                    <span className="px-3 py-1.5 text-sm font-semibold text-gray-800 bg-gray-100 border border-gray-300 rounded-lg">
+                      {currentBlog.category || "General"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2">
+                      <label className="text-xs font-bold text-gray-700 uppercase m-0 whitespace-nowrap">
+                        Sort Order:
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        max={Math.max(
+                          1,
+                          isEditing
+                            ? blogs.filter((b) => b.category === currentBlog.category).length
+                            : blogs.filter((b) => b.category === currentBlog.category).length + 1
+                        )}
+                        disabled={
+                          (isEditing
+                            ? blogs.filter((b) => b.category === currentBlog.category).length
+                            : blogs.filter((b) => b.category === currentBlog.category).length + 1) <= 1
+                        }
+                        placeholder="1"
+                        value={currentBlog.sort_order ?? 1}
+                        onChange={(e) => {
+                          const maxOrder = Math.max(
+                            1,
+                            isEditing
+                              ? blogs.filter((b) => b.category === currentBlog.category).length
+                              : blogs.filter((b) => b.category === currentBlog.category).length + 1
+                          );
+                          if (e.target.value === "") {
+                            setCurrentBlog((prev) => ({ ...prev, sort_order: "" }));
+                            return;
+                          }
+                          const num = Math.min(maxOrder, Math.max(1, Number(e.target.value)));
+                          setCurrentBlog((prev) => ({ ...prev, sort_order: num }));
+                        }}
+                        className="w-16 px-2 py-1 !text-[13px] text-center border border-gray-300 rounded-lg outline-none focus:border-[#2e7d32] focus:ring-1 focus:ring-[#2e7d32] text-gray-800 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
+                      />
+                    </div>
+                    <div
+                      className="blog-status-toggle-wrapper"
+                      onClick={() =>
+                        setCurrentBlog((prev) => ({
+                          ...prev,
+                          isActive: !prev.isActive,
+                        }))
+                      }
+                      title={currentBlog.isActive ? "Active" : "Inactive"}
+                    >
+                      <div className={`blog-toggle-switch ${currentBlog.isActive ? "active" : ""}`}>
+                        <div className="blog-toggle-slider" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
                 {/* Title */}
                 <div>
                   <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
@@ -1560,56 +1679,9 @@ const AdminBlog = () => {
                   />
                 </div>
 
-                {/* Category, Sort Order & Cover Image Row */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-                      Category <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      value={currentBlog.category}
-                      onChange={(e) =>
-                        setCurrentBlog((prev) => ({
-                          ...prev,
-                          category: e.target.value,
-                        }))
-                      }
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg outline-none bg-white focus:border-[#2e7d32]"
-                    >
-                      {categories
-                        .filter((c) => (c.name || c) !== "All")
-                        .map((c, idx) => {
-                          const val = c.name || c;
-                          return (
-                            <option key={idx} value={val}>
-                              {val}
-                            </option>
-                          );
-                        })}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
-                      Sort Order
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      placeholder="e.g. 1, 2, 3..."
-                      value={currentBlog.sort_order ?? 1}
-                      onChange={(e) =>
-                        setCurrentBlog((prev) => ({
-                          ...prev,
-                          sort_order: e.target.value === "" ? "" : Number(e.target.value),
-                        }))
-                      }
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg outline-none focus:border-[#2e7d32] focus:ring-1 focus:ring-[#2e7d32] font-semibold text-gray-800"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
+                {/* Cover Image Row */}
+                <div>
+                    <div className="flex items-center gap-2 mb-1">
                       <label className="block text-xs font-bold text-gray-700 uppercase">
                         Cover Image <span className="text-red-500">*</span>
                       </label>
@@ -1617,7 +1689,7 @@ const AdminBlog = () => {
                         16:9 ratio (1200×675 px)
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-4">
                       <label className="cursor-pointer flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[#e8f5e9] text-[#1b5e20] hover:bg-[#c8e6c9] rounded-lg border border-[#a5d6a7] transition-all whitespace-nowrap">
                         <FontAwesomeIcon icon={faUpload} />
                         <span>Choose File</span>
@@ -1629,23 +1701,22 @@ const AdminBlog = () => {
                         />
                       </label>
                       {currentBlog.image && (
-                        <div className="flex items-center gap-1.5 min-w-0">
+                        <div className="flex items-center gap-2 min-w-0">
                           <img
                             src={currentBlog.image}
                             alt="Cover Preview"
-                            className="w-9 h-9 object-cover rounded-md border border-gray-300 shadow-xs flex-shrink-0"
+                            className="w-44 h-24 object-cover rounded-lg border border-gray-300 shadow-sm flex-shrink-0"
                           />
                           <span className="text-[11px] text-gray-500 truncate">
                             Attached
                           </span>
                         </div>
                       )}
+                      <p className="text-[11px] text-gray-400 italic m-0 flex-1">
+                        Recommended: 16:9 ratio (e.g. 1200×675 px, max 2MB) for best display on website & social shares (LinkedIn, FB).
+                      </p>
                     </div>
-                    <p className="text-[11px] text-gray-400 mt-1.5 italic">
-                      Recommended: 16:9 ratio (e.g. 1200×675 px, max 2MB) for best display on website & social shares (LinkedIn, FB).
-                    </p>
                   </div>
-                </div>
 
                 {/* CKEditor Rich Text Area */}
                 <div>
@@ -1666,45 +1737,19 @@ const AdminBlog = () => {
                   />
                 </div>
 
-                {/* Status Active / Inactive Toggle inside Modal */}
-                <div className="flex items-center justify-between p-3.5 bg-gray-50 border border-gray-200 rounded-xl">
-                  <div>
-                    <span className="block text-xs font-bold text-gray-800 uppercase">
-                      Blog Status
-                    </span>
-                    <span className="text-xs text-gray-500">
-                      {currentBlog.isActive ? "Blog is visible on the public website" : "Blog is hidden from the public website"}
-                    </span>
-                  </div>
-                  <div
-                    className="blog-status-toggle-wrapper"
-                    onClick={() =>
-                      setCurrentBlog((prev) => ({
-                        ...prev,
-                        isActive: !prev.isActive,
-                      }))
-                    }
-                  >
-                    <div className={`blog-toggle-switch ${currentBlog.isActive ? "active" : ""}`}>
-                      <div className="blog-toggle-slider" />
-                    </div>
-                 
-                  </div>
-                </div>
-
                 {/* SEO Meta Information Section */}
-                <div className="p-4 bg-emerald-50/40 border border-emerald-200/60 rounded-xl space-y-3.5">
+                <div className="p-4 bg-emerald-50/40 border border-emerald-200/60 rounded-xl flex flex-col gap-3">
                   <div className="flex items-center justify-between border-b border-emerald-100 pb-2">
                     <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
                       <FontAwesomeIcon icon={faGlobe} className="text-emerald-600" />
-                      Search Engine Optimization (SEO Meta Tags)
+                      SEO Meta Tags
                     </span>
                     <span className="text-[11px] text-gray-400">Optional</span>
                   </div>
 
                   {/* Meta Title */}
                   <div>
-                    <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center gap-2 mb-1">
                       <label className="text-xs font-semibold text-gray-700 m-0">
                         Meta Title
                       </label>
@@ -1726,21 +1771,21 @@ const AdminBlog = () => {
 
                   {/* Meta Description */}
                   <div>
-                    <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center gap-2 mb-1">
                       <label className="text-xs font-semibold text-gray-700 m-0">
-                        Meta Description
+                        Description of this post for Google Indexing.
                       </label>
-                      <span className={`text-[11px] font-mono ${(currentBlog.meta_description || "").length > 320 ? "text-red-500 font-bold" : "text-gray-400"}`}>
-                        {(currentBlog.meta_description || "").length}/320
+                      <span className={`text-[11px] font-mono ${(currentBlog.meta_description || "").length > 160 ? "text-red-500 font-bold" : "text-gray-400"}`}>
+                        {(currentBlog.meta_description || "").length}/160
                       </span>
                     </div>
                     <textarea
                       rows={2}
-                      maxLength={320}
-                      placeholder="Concise summary for Google search results (recommended 150-160 characters, max 320)..."
+                      maxLength={160}
+                      placeholder="Concise summary for Google search results ..."
                       value={currentBlog.meta_description || ""}
                       onChange={(e) =>
-                        setCurrentBlog((prev) => ({ ...prev, meta_description: e.target.value }))
+                        setCurrentBlog((prev) => ({ ...prev, meta_description: e.target.value.slice(0, 160) }))
                       }
                       className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg outline-none bg-white focus:border-[#2e7d32] focus:ring-1 focus:ring-[#2e7d32] resize-none"
                     />
@@ -1748,7 +1793,7 @@ const AdminBlog = () => {
 
                   {/* Meta Keywords */}
                   <div>
-                    <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center gap-2 mb-1">
                       <label className="text-xs font-semibold text-gray-700 m-0">
                         Meta Keywords
                       </label>
@@ -1759,7 +1804,7 @@ const AdminBlog = () => {
                     <input
                       type="text"
                       maxLength={500}
-                      placeholder="aviation, carbon offset, SAF, eco travel, net zero (comma separated, max 500)"
+                      placeholder="aviation, carbon offset, SAF, eco travel, net zero"
                       value={currentBlog.meta_keywords || ""}
                       onChange={(e) =>
                         setCurrentBlog((prev) => ({ ...prev, meta_keywords: e.target.value }))
@@ -1774,14 +1819,14 @@ const AdminBlog = () => {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                  className="admin-btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingBlog}
-                  className="px-5 py-2 text-sm font-semibold text-white bg-[#2e7d32] hover:bg-[#1b5e20] rounded-lg transition-colors flex items-center gap-2"
+                  className="admin-btn-primary"
                 >
                   {savingBlog ? (
                     <>
@@ -1791,7 +1836,7 @@ const AdminBlog = () => {
                   ) : (
                     <>
                       <FontAwesomeIcon icon={faSave} />
-                      <span>{isEditing ? "Update Post" : "Publish Post"}</span>
+                      <span>{isEditing ? "Update Post" : "Publish"}</span>
                     </>
                   )}
                 </button>

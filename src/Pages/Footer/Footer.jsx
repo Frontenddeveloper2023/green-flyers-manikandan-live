@@ -18,12 +18,12 @@ const Footer = () => {
         <div className="footer-left">
 
 
-          <Link to="/TermsOfService" className="footer-link" target="_blank"
+          <Link to="/TermsOfService" className="footer-link"
             rel="noopener noreferrer">
             Terms of Service
           </Link>
           <span className="separator">|</span>
-          <Link to="/privacyPolicy" className="footer-link" target="_blank"
+          <Link to="/privacyPolicy" className="footer-link" 
             rel="noopener noreferrer">
             Privacy Policy
           </Link>

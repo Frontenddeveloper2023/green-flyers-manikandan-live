@@ -241,6 +241,7 @@ const Hero = ({ slides = [], loading }) => {
                         </div>
                       )}
 
+
                       {slide.id === 3 && (
                         <div className="hero-floating-stats">
                           <div className="floating-stat flight-1">

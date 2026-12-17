@@ -523,7 +523,7 @@ const AdminVendors = () => {
   const base = import.meta.env.VITE_BASE_URL; // Adjust as needed
 
   const handleDownload = async () => {
-    const fileUrl = `${base}SampleExcel.xlsx`;
+    const fileUrl = `${(base || "").replace(/\/+$/, "")}/SampleExcel.xlsx`;
     const fileName = "Sample_Excel.xlsx";
 
     try {

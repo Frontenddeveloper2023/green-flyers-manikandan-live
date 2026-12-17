@@ -77,7 +77,7 @@ const Faq = ({ faqData = [], visual, title, description, loading }) => {
 
         <div className="row align-items-start">
           {/* LEFT: Visual Section */}
-          <div className="col-lg-5" data-aos="fade-right">
+          <div className="col-md-5 col-lg-5" data-aos="fade-right">
             {loading ? (
               <Skeleton height={400} />
             ) : (
@@ -143,7 +143,7 @@ const Faq = ({ faqData = [], visual, title, description, loading }) => {
           </div>
 
           {/* RIGHT: FAQ Accordion aligned with image-container */}
-          <div className="col-lg-7" data-aos="fade-left">
+          <div className="col-md-7 col-lg-7" data-aos="fade-left">
             <div className="faq-content-side faq-align-with-image">
               <div className="accordion-container">
                 {loading ? (

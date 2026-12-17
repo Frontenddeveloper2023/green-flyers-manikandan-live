@@ -316,3 +316,26 @@ textarea.form-control.message-textarea {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+
+.contact-newsroom-btn {
+  background: #198754 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #198754 !important;
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+
+.contact-newsroom-btn:hover {
+  background: #157347 !important;
+  color: #ffffff !important;
+  border-color: #157347 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(25, 135, 84, 0.25);
+}
+
+@media (max-width: 768px) {
+  .contact-newsroom-btn {
+    width: auto !important;
+    min-width: 200px;
+  }
+}

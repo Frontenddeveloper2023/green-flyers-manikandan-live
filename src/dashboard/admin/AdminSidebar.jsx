@@ -44,7 +44,7 @@ const AdminSidebar = ({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) 
         { id: 'cards', label: 'Manage Cards', icon: LayoutGrid },
         { id: 'card-meta', label: 'Social Sharing Meta', icon: FaEdit },
         { id: 'cta1', label: 'Call To Action(1)', icon: Megaphone },
-         { id: 'cta2', label: 'Call To Action(2)', icon: Megaphone },
+        { id: 'cta2', label: 'Call To Action(2)', icon: Megaphone },
         { id: 'faq', label: 'FAQ', icon: HelpCircle },
         { id: 'vendorContent', label: 'Vendor Section', icon: FileText },
         { id: 'formContent', label: 'Form-Content', icon: FileText },
@@ -52,7 +52,7 @@ const AdminSidebar = ({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) 
         { id: 'blogs', label: 'Blogs', icon: FaNewspaper },
         { id: 'team', label: 'Terms of Service', icon: FaFileContract },
         { id: 'policy', label: 'Privacy Policy', icon: AiOutlineFileProtect },
-        
+
     ];
 
 
@@ -75,7 +75,7 @@ const AdminSidebar = ({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) 
         } finally {
             dispatch(clearAuth()); // Clear Redux state
             // Redirect to admin login
-            window.location.href = (import.meta.env.VITE_BASE_URL) + 'admin';
+            window.location.href = (import.meta.env.VITE_BASE_URL) + '/admin';
         }
     };
 

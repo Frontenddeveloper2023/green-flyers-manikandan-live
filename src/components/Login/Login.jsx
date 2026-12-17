@@ -216,7 +216,7 @@ const Login = () => {
       const response = await sendOTP(payload);
 
       if (response.data.status) {
-        showToast.success(`OTP sent to your Email Id`);
+        showToast.success("OTP sent to your Email Id", { autoClose: 1000 });
         setIsOtpSent(true);
         setNewUser(false);
         setOtp(["", "", "", "", "", ""]);
@@ -321,7 +321,7 @@ const Login = () => {
       }
 
       // 🔥 EXISTING USER
-      showToast.success("OTP verified successfully 🎉");
+      showToast.success("Logged in successfully", { autoClose: 1000 });
 
       const user = verifyResponse.data.user;
 

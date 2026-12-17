@@ -216,7 +216,9 @@
 
 .hero-image-container {
     position: relative;
+    width: fit-content;
     max-width: 100%;
+    margin: 0 auto;
 }
 
 @media (max-width:375px) {
@@ -289,60 +291,57 @@
     }
 
     .flight-1 {
-        right: 35%;
+        right: 15%;
         top: 20%;
     }
 
     .flight-2 {
-        right: 25% !important;
-        bottom: 18% !important;
+          right: 12% !important;
+          bottom: 12.5% !important;
     }
 
     .flight-3 {
-        left: 12% !important;
-        bottom: 51% !important;
+        left: 25% !important;
+        bottom: 24% !important;
     }
 
 }
 
 .stat-1 {
-    top: 18%;
-    right: 15%;
+    top: 20% !important;
+    right: 14% !important;
     animation-delay: 0s;
 }
 
 .stat-2 {
-    bottom: 20%;
-    left: 16%;
+    bottom: 22% !important;
+    left: 15% !important;
     animation-delay: 1s;
 }
 
 .stat-3 {
-    bottom: 29%;
-    right: 12%;
+    bottom: 28% !important;
+    right: 11% !important;
     animation-delay: 2s;
 }
 
 .stat-4 {
-    top: 23%;
-    left: 15%;
+    top: 24% !important;
+    left: 16% !important;
     animation-delay: 3s;
 }
 
 
-.flight-1 {
-    right: 35%;
-    top: 20%;
-}
+
 
 .flight-2 {
-    right: 7%;
-    bottom: 18% !important;
+    right: 22% !important;
+    bottom: 12.5% !important;
 }
 
 .flight-3 {
-    left: 0%;
-    bottom: 50%;
+    left: -5% !important;
+        bottom: 24% !important;
 }
 
 @keyframes stat-float {
@@ -734,28 +733,56 @@
 }
 
 
-@media (min-width: 1025px) and (max-width: 1199px) {
 
-    .flight-1 {
-        right: 30%;
-        top: 20%;
-    }
+
+@media (min-width: 992px) and (max-width: 2199px) {
+
+  
 
     .flight-2 {
-        right: 25%;
-        bottom: 10% !important;
+       right: 22% !important;
+       bottom: 12.5% !important;
     }
 
-    .flight-3 {
-        left: -12%;
-        bottom: 49%;
+   
+ .flight-1 {
+       right: 33% !important;
+       bottom: 65% !important;
+    }
+
+}
+
+@media (min-width: 992px) and (max-width: 1042px) {
+       .flight-3 {
+       left: 2% !important;
+        bottom: 26% !important;
+    }
+
+    
+}
+
+
+@media (min-width: 1042px) and (max-width: 1130px) {
+       .flight-3 {
+       left: 5% !important;
+        bottom: 26% !important;
     }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1131px) and (max-width: 2130px) {
+       .flight-3 {
+       left: 11% !important;
+        bottom: 26% !important;
+    }
+}
+
+
+
+
+@media (min-width: 1404px) {
     .flight-2 {
-        right: 20%;
-        bottom: 10%;
+        right: 20.5% !important;
+        bottom: 13.5% !important;
     }
 }
 
@@ -852,43 +879,69 @@
 
 /* Mobile Flight Stats Responsiveness */
 @media (max-width: 768px) {
+    .flight-1 {
+        top: 18% !important;
+        right: 20% !important;
+    }
     .floating-stat {
-        padding: 4px 8px;
-        transform: scale(0.8);
+       
+        transform: scale(0.3);
     }
 
-    .stat-label {
+    /* .stat-label {
         font-size: 10px;
     }
 
     .stat-value {
         font-size: 14px;
-    }
+    } */
 
     /* Slide 1 Markers Positioning */
 
 
     /* Slide 3 Flight Boxes Positioning */
-    .flight-1 {
-        right: 35%;
-        top: 15%;
-    }
+  
 
     .flight-2 {
-        right: 26%;
-        bottom: 10% !important;
+        right: -1% !important;
+        bottom: -2% !important;
     }
 
     .flight-3 {
-        left: 14%;
-        bottom: 50%;
+          left: -5% !important;
+        bottom: 24% !important;
     }
 }
 
+
+@media (max-width: 768px) {
+    .flight-1 {
+        top: 18% !important;
+        right: 20% !important;
+    }
+    .floating-stat {
+       
+        transform: scale(0.3);
+
+  .flight-1 {
+      
+        right: 35% !important;
+        top: 16% !important;
+    }
+    
+
+     }
+      
+
+    } 
+
+    
+    
+
 @media (max-width: 480px) {
     .floating-stat {
-        transform: scale(0.65);
-        padding: 2px 4px;
+        transform: scale(0.48);
+      
     }
 
     /* Slide 1 */
@@ -898,19 +951,16 @@
     .stat-4 { top: 22%; left: 10px; } */
 
     /* Slide 3 */
-    .flight-1 {
-        right: 33% !important;
-        top: 16% !important;
-    }
+   
 
     .flight-2 {
-        right: 21% !important;
-        bottom: 14% !important;
+        right: 7% !important;
+        bottom: 3% !important;
     }
 
     .flight-3 {
         left: -5% !important;
-        bottom: 51% !important;
+        bottom: 24% !important;
     }
 }
 
@@ -941,8 +991,26 @@
 }
 
 @media (max-width: 991px) and (min-width: 769px) {
+    .hero-section {
+        height: auto !important;
+        min-height: auto !important;
+        overflow: visible !important;
+        padding-top: 30px;
+        padding-bottom: 40px;
+    }
+
     .hero-slider-container {
+        height: auto !important;
         min-height: 420px;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    .hero-main-image {
+        max-height: 280px !important;
+        width: auto;
+        max-width: 100%;
+        margin: 0 auto;
     }
 }
 
@@ -1021,119 +1089,60 @@
 }
 
 
+@media (max-width: 768px) {
+    .flight-1 {
+        top: 18% !important;
+        right: 20% !important;
+    }
+    .floating-stat {
+        padding: 4px 7px;
+        transform: scale(0.82);
+    }
+    .stat-1 {
+        transform-origin: top right !important;
+        top: 25% !important;
+        right: 18% !important;
+    }
+    .stat-2 {
+        transform-origin: center left !important;
+        left: 18% !important;
+        bottom: 22% !important;
+    }
+    .stat-3 {
+        transform-origin: bottom right !important;
+        right: 16% !important;
+        bottom: 30% !important;
+    }
+}
+
+@media (max-width: 991px) {
+    .floating-stat {
+        padding: 3px 6px;
+        transform: scale(0.68);
+    }
+}
+
+@media (max-width: 991px) {
+    .floating-stat {
+        transform: scale(0.58);
+    }
+}
+
+
 @media (max-width: 991px) {
 
-    .stat-1 {
-        right: 21%;
-    }
-
-    .stat-2 {
-        left: 24%;
-    }
-
-    .stat-3 {
-        right: 20%;
-    }
-
-    .stat-4 {
-        left: 21%;
+    .flight-2 {
+       right: 3% !important;
+        bottom: 4% !important;
     }
 
 }
 
-@media (max-width: 768px) {
-
-    .stat-1 {
-        right: 23%;
-    }
-
-    .stat-2 {
-        left: 24%;
-    }
-
-    .stat-3 {
-        right: 23%;
-    }
-
-    .stat-4 {
-        left: 23%;
-    }
-
-}
-
-@media (max-width: 595px) {
-
-    .stat-1 {
-        right: 17%;
-        top: 21%;
-    }
-
-    .stat-2 {
-        left: 17%;
-        bottom: 23%;
-    }
-
-    .stat-3 {
-        right: 17%;
-    }
-
-    .stat-4 {
-        left: 17%;
-    }
-
-}
-
-@media (max-width: 425px) {
-
-    .stat-1 {
-        top: 22%;
-    }
-
-    .stat-2 {
-        bottom: 25%;
-    }
-
-    .stat-4 {
-        top: 25%;
-    }
-
-}
-
-@media (max-width: 375px) {
-
-    .stat-1 {
-        top: 25%;
-    }
-
-    .stat-2 {
-        bottom: 27%;
-    }
-
-    .stat-3 {
-        bottom: 32%;
-    }
-
-    .stat-4 {
-        top: 28%;
-    }
-
-}
-
-
-@media (max-width: 595px) {
+@media (max-width: 991px) {
 
     .flight-2 {
-        right: 16% !important;
-        bottom: 12% !important;
-    }
-
-}
-
-@media (max-width: 375px) {
-
-    .flight-2 {
-        right: 10% !important;
-        bottom: 12% !important;
+        right: 7% !important;
+        bottom: 3% !important;
     }
 
 }

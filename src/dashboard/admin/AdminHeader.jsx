@@ -63,7 +63,7 @@ const AdminHeader = ({ sidebarOpen, setSidebarOpen, adminStats }) => {
     } finally {
       dispatch(clearAuth()); // Clear Redux state
       // Redirect to admin login
-      window.location.href = import.meta.env.VITE_BASE_URL + "admin";
+      window.location.href = import.meta.env.VITE_BASE_URL.replace(/\/+$/, "") + "/admin";
     }
   };
 

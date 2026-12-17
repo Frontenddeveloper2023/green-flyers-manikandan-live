@@ -55,7 +55,7 @@ function AdminTermsofService() {
       }));
 
       setTerms(normalized);
-      showToast.success("Teams of Service loaded ✅");
+      // showToast.success("Teams of Service loaded ✅");
     } catch {
       showToast.error("Failed to load terms");
     } finally {
