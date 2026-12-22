@@ -15,7 +15,7 @@ import {
   faArrowDown,
   faBullhorn,
 } from "@fortawesome/free-solid-svg-icons";
-import { Home, ArrowRight, Loader, Trash2, Edit as EditIcon, Eye as EyeIcon } from "lucide-react";
+import { Home, ArrowRight, Loader, Trash2, Edit as EditIcon, Eye as EyeIcon, ChevronDown, Check } from "lucide-react";
 import Swal from "sweetalert2";
 import { showToast } from "../../../utils/toast";
 import CKEditorField from "./CKEditorField";
@@ -65,6 +65,7 @@ const AdminBlog = () => {
   const [newCategoryName, setNewCategoryName] = useState("");
   const [newCategoryOrder, setNewCategoryOrder] = useState("");
   const [editingCategoryKey, setEditingCategoryKey] = useState(null);
+  const [editingCategory, setEditingCategory] = useState(null);
   const [editCategoryName, setEditCategoryName] = useState("");
   const [editCategoryOrder, setEditCategoryOrder] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
@@ -91,8 +92,13 @@ const AdminBlog = () => {
 
   // Blog Modal / Form State
   const [showModal, setShowModal] = useState(false);
+  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [savingBlog, setSavingBlog] = useState(false);
+
+  useEffect(() => {
+    if (!showModal) setShowCategoryDropdown(false);
+  }, [showModal]);
 
   // Preview Modal State
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -311,15 +317,19 @@ const AdminBlog = () => {
 
   const handleStartEditCategory = (cat) => {
     setEditingCategoryKey(cat.id || cat.name);
+    setEditingCategory(cat);
     setEditCategoryName(cat.name || cat);
-    setEditCategoryOrder(cat.sort_order !== undefined ? cat.sort_order : 0);
+    setEditCategoryOrder(cat.sort_order !== undefined ? cat.sort_order : 1);
   };
 
   const handleCancelEditCategory = () => {
     setEditingCategoryKey(null);
+    setEditingCategory(null);
     setEditCategoryName("");
     setEditCategoryOrder("");
   };
+
+  const getCategoryKey = (cat) => (typeof cat === "object" && cat !== null ? (cat.id ?? cat.name) : cat);
 
   const handleSaveEditCategory = async (catItem) => {
     const trimmed = editCategoryName.trim();
@@ -328,25 +338,42 @@ const AdminBlog = () => {
       return;
     }
 
-    const oldOrder = Number(catItem.sort_order || 0);
-    const newOrder = editCategoryOrder !== "" ? Number(editCategoryOrder) : oldOrder;
-    const updated = categories.map((c) => {
-      const match = (c.id && c.id === catItem.id) || (c.name === catItem.name);
-      if (match) {
-        return {
-          ...c,
-          name: trimmed,
-          sort_order: newOrder,
-        };
-      }
-      if (newOrder !== oldOrder && Number(c.sort_order || 0) === newOrder && (c.name || c) !== "All") {
-        return {
-          ...c,
-          sort_order: oldOrder,
-        };
-      }
-      return c;
-    }).sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+    const catKey = getCategoryKey(catItem);
+    const nonAllCategories = categories
+      .filter((c) => (c.name || c) !== "All")
+      .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+
+    const duplicate = nonAllCategories.some(
+      (c) => getCategoryKey(c) !== catKey && String(c.name || c).toLowerCase() === trimmed.toLowerCase()
+    );
+    if (duplicate) {
+      showToast.warning("Another category with this name already exists");
+      return;
+    }
+
+    const currentIndex = nonAllCategories.findIndex((c) => getCategoryKey(c) === catKey);
+    if (currentIndex === -1) return;
+
+    const parsedOrder = editCategoryOrder !== "" ? parseInt(editCategoryOrder, 10) : currentIndex + 1;
+    const clampedOrder = isNaN(parsedOrder)
+      ? currentIndex + 1
+      : Math.max(1, Math.min(parsedOrder, nonAllCategories.length));
+
+    const reordered = [...nonAllCategories];
+    const [movedItem] = reordered.splice(currentIndex, 1);
+    const updatedMoved = {
+      ...(typeof movedItem === "object" ? movedItem : { id: catItem.id || Date.now(), isActive: true, show_sidebar: true }),
+      name: trimmed,
+    };
+    reordered.splice(clampedOrder - 1, 0, updatedMoved);
+
+    const updatedNonAll = reordered.map((item, idx) => ({
+      ...item,
+      sort_order: idx + 1,
+    }));
+
+    const allItem = categories.find((c) => (c.name || c) === "All");
+    const updated = allItem ? [allItem, ...updatedNonAll] : updatedNonAll;
 
     try {
       await saveAdminCategories(updated);
@@ -358,34 +385,34 @@ const AdminBlog = () => {
     }
   };
 
-  const handleMoveCategoryOrder = async (index, direction) => {
-    // Non-All categories
-    const nonAllCategories = categories.filter((c) => (c.name || c) !== "All");
-    const targetIndex = direction === "up" ? index - 1 : index + 1;
+  const handleMoveCategoryOrder = async (catKey, direction) => {
+    const nonAllCategories = categories
+      .filter((c) => (c.name || c) !== "All")
+      .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+    const currentIndex = nonAllCategories.findIndex((c) => getCategoryKey(c) === catKey);
+    const targetIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
 
-    if (targetIndex < 0 || targetIndex >= nonAllCategories.length) return;
+    if (currentIndex === -1 || targetIndex < 0 || targetIndex >= nonAllCategories.length) return;
 
-    // Swap items
     const reordered = [...nonAllCategories];
-    const temp = reordered[index];
-    reordered[index] = reordered[targetIndex];
-    reordered[targetIndex] = temp;
+    const [moved] = reordered.splice(currentIndex, 1);
+    reordered.splice(targetIndex, 0, moved);
 
-    // Re-assign 1-based sequential sort_orders
     const updatedNonAll = reordered.map((item, idx) => ({
       ...item,
       sort_order: idx + 1,
     }));
 
-    // Recombine with "All" if it was present
     const allItem = categories.find((c) => (c.name || c) === "All");
     const updated = allItem ? [allItem, ...updatedNonAll] : updatedNonAll;
+    const prevCategories = categories;
 
+    setCategories(updated);
     try {
       await saveAdminCategories(updated);
-      setCategories(updated);
       showToast.success("Category order updated!");
     } catch {
+      setCategories(prevCategories);
       showToast.error("Failed to update category order");
     }
   };
@@ -634,8 +661,10 @@ const AdminBlog = () => {
       return;
     }
 
-    const catCount = blogs.filter((b) => b.category === currentBlog.category).length;
-    const maxSortOrder = Math.max(1, isEditing ? catCount : catCount + 1);
+    const otherBlogsInCat = blogs.filter(
+      (b) => b.category === currentBlog.category && b.id !== currentBlog.id
+    ).length;
+    const maxSortOrder = Math.max(1, otherBlogsInCat + 1);
     const sortOrderNum = Number(currentBlog.sort_order);
     if (!currentBlog.sort_order || sortOrderNum < 1 || sortOrderNum > maxSortOrder) {
       showToast.warning(`Sort order must be between 1 and ${maxSortOrder}.`);
@@ -646,9 +675,23 @@ const AdminBlog = () => {
     try {
       if (isEditing && currentBlog.id) {
         const existingBlog = blogs.find((b) => b.id === currentBlog.id);
+        const categoryChanged = existingBlog && existingBlog.category !== currentBlog.category;
         const oldOrder = Number(existingBlog?.sort_order || 0);
         const newOrder = Number(currentBlog.sort_order || 0);
-        if (oldOrder && newOrder && newOrder !== oldOrder) {
+        if (categoryChanged) {
+          const catBlogs = blogs.filter((b) => b.category === currentBlog.category);
+          const hasConflict = catBlogs.some((b) => Number(b.sort_order || 0) === newOrder);
+          if (newOrder && hasConflict) {
+            const shiftedCategoryBlogs = catBlogs.map((b) => {
+              const order = Number(b.sort_order || 0);
+              return {
+                id: b.id,
+                sort_order: order >= newOrder ? order + 1 : order,
+              };
+            });
+            await reorderAdminBlogs(shiftedCategoryBlogs, currentBlog.category);
+          }
+        } else if (oldOrder && newOrder && newOrder !== oldOrder) {
           const conflictingBlog = blogs.find(
             (b) =>
               b.id !== currentBlog.id &&
@@ -1117,6 +1160,91 @@ const AdminBlog = () => {
             </div>
           )}
 
+          {/* Edit Category Modal */}
+          {editingCategory && (
+            <div
+              className="!fixed !inset-0 !z-[1050] !flex !items-center !justify-center !bg-black/50 !backdrop-blur-[2px] !p-3 sm:!p-4"
+              onClick={handleCancelEditCategory}
+            >
+              <div
+                className="!bg-white !rounded-2xl !shadow-2xl !w-full !max-w-md !overflow-hidden !border !border-gray-200/80"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="!flex !items-center !justify-between !px-5 !py-4 !border-b !border-gray-100 !bg-gray-50/70">
+                  <div className="!flex !items-center !gap-2.5">
+                    <h3 className="!text-base sm:!text-lg !font-bold !text-gray-800 !m-0">Edit Category</h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCancelEditCategory}
+                    className="!w-8 !h-8 !flex !items-center !justify-center !text-gray-400 hover:!text-gray-700 hover:!bg-gray-100 !rounded-lg !border-0 !bg-transparent !cursor-pointer !transition-colors"
+                    aria-label="Close modal"
+                  >
+                    <FontAwesomeIcon icon={faTimes} />
+                  </button>
+                </div>
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    await handleSaveEditCategory(editingCategory);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      handleCancelEditCategory();
+                    }
+                  }}
+                  className="!p-5 !space-y-4"
+                >
+                  <div>
+                    <label className="!text-xs !font-semibold !text-gray-700 !mb-1.5 !block">
+                      Category Name <span className="!text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Enter category name..."
+                      value={editCategoryName}
+                      onChange={(e) => setEditCategoryName(e.target.value)}
+                      autoFocus
+                      className="!w-full !px-4 !py-2.5 !text-sm !bg-gray-50/70 !border !border-gray-200 !rounded-xl !outline-none focus:!bg-white focus:!border-emerald-600 focus:!ring-2 focus:!ring-emerald-500/20 !transition-all !font-medium !text-gray-800"
+                    />
+                  </div>
+                  <div>
+                    <label className="!text-xs !font-semibold !text-gray-700 !mb-1.5 !block">
+                      Order Position
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max={Math.max(1, categories.filter((c) => (c.name || c) !== "All").length)}
+                      value={editCategoryOrder}
+                      onChange={(e) => setEditCategoryOrder(e.target.value)}
+                      className="!w-full !px-4 !py-2.5 !text-sm !bg-gray-50/70 !border !border-gray-200 !rounded-xl !outline-none focus:!bg-white focus:!border-emerald-600 focus:!ring-2 focus:!ring-emerald-500/20 !transition-all !font-semibold !text-gray-800"
+                    />
+                    <span className="!text-[11px] !text-gray-400 !mt-1 !block">
+                      Enter a number between 1 and {Math.max(1, categories.filter((c) => (c.name || c) !== "All").length)}.
+                    </span>
+                  </div>
+                  <div className="!flex !flex-col-reverse sm:!flex-row !items-stretch sm:!items-center !justify-end !gap-2 !pt-2">
+                    <button
+                      type="button"
+                      onClick={handleCancelEditCategory}
+                      className="!px-4 !py-2 !text-sm !font-medium !text-gray-600 !bg-gray-100 hover:!bg-gray-200 !rounded-xl !border-0 !cursor-pointer !transition-colors !text-center"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="admin-btn-primary !flex !items-center !justify-center !gap-2 !px-5 !py-2 !rounded-xl !text-sm"
+                    >
+                      <FontAwesomeIcon icon={faSave} className="!text-xs" />
+                      <span>Save Changes</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
           {/* Categories Table Container */}
           <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
 
@@ -1134,196 +1262,141 @@ const AdminBlog = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {categories
-                    .filter(
-                      (cat) =>
-                        (cat.name || cat) !== "All" &&
-                        (!categorySearch.trim() ||
+                  {(() => {
+                    const nonAllCategories = categories
+                      .filter((c) => (c.name || c) !== "All")
+                      .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+                    const totalNonAll = nonAllCategories.length;
+
+                    return nonAllCategories
+                      .filter(
+                        (cat) =>
+                          !categorySearch.trim() ||
                           String(cat.name || cat)
                             .toLowerCase()
-                            .includes(categorySearch.toLowerCase().trim()))
-                    )
-                    .slice((categoryPage - 1) * 10, categoryPage * 10)
-                    .map((cat, idx, arr) => {
-                      const catName = cat.name || cat;
-                      const catOrder = cat.sort_order !== undefined ? cat.sort_order : idx + 1;
-                      const isCatActive = cat.isActive !== undefined ? Boolean(cat.isActive) : true;
-                      const isSidebarOn = cat.show_sidebar !== undefined ? Boolean(cat.show_sidebar) : true;
-                      const isRowEditing = editingCategoryKey === (cat.id || catName);
-                      const blogCount = blogs.filter((b) =>
-                        cat?.id && b.category_id
-                          ? Number(b.category_id) === Number(cat.id)
-                          : b.category === catName
-                      ).length;
+                            .includes(categorySearch.toLowerCase().trim())
+                      )
+                      .slice((categoryPage - 1) * 10, categoryPage * 10)
+                      .map((cat, idx) => {
+                        const catName = cat.name || cat;
+                        const catKey = getCategoryKey(cat);
+                        const globalIdx = nonAllCategories.findIndex(
+                          (c) => getCategoryKey(c) === catKey
+                        );
+                        const catOrder = cat.sort_order !== undefined ? cat.sort_order : globalIdx + 1;
+                        const isCatActive = cat.isActive !== undefined ? Boolean(cat.isActive) : true;
+                        const isSidebarOn = cat.show_sidebar !== undefined ? Boolean(cat.show_sidebar) : true;
+                        const blogCount = blogs.filter((b) =>
+                          cat?.id && b.category_id
+                            ? Number(b.category_id) === Number(cat.id)
+                            : b.category === catName
+                        ).length;
 
-                      return (
-                        <tr
-                          key={cat.id || idx}
-                          className="hover:bg-slate-50/70 transition-colors group"
-                        >
-                          {/* Order Column */}
-                          <td className="py-3.5 px-4 text-center">
-                            {isRowEditing ? (
-                              <input
-                                type="number"
-                                value={editCategoryOrder}
-                                onChange={(e) => setEditCategoryOrder(e.target.value)}
-                                className="w-16 text-center px-2 py-1 border border-emerald-500 rounded-lg text-sm font-bold text-emerald-700 outline-none"
-                              />
-                            ) : (
-                              <div className="inline-flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-lg border border-gray-200/70">
-                                <button
-                                  type="button"
-                                  onClick={() => handleMoveCategoryOrder(idx, "up")}
-                                  disabled={idx === 0}
-                                  className="w-6 h-6 flex items-center justify-center rounded text-gray-400 hover:text-emerald-700 hover:bg-emerald-50 disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-gray-400 transition-all cursor-pointer border-0 bg-transparent"
-                                  title="Move Up"
-                                >
-                                  <FontAwesomeIcon icon={faArrowUp} className="text-[11px]" />
-                                </button>
+                        return (
+                          <tr
+                            key={cat.id || idx}
+                            className="hover:bg-slate-50/70 transition-colors group"
+                          >
+                            {/* Order Column */}
+                            <td className="py-3.5 px-4 text-center">
+                              <span className="text-[13px] font-semibold text-gray-800">
+                                {catOrder}
+                              </span>
+                            </td>
 
-                                <span className="text-xs font-black text-gray-800 min-w-[18px]">
-                                  {catOrder}
-                                </span>
-
-                                <button
-                                  type="button"
-                                  onClick={() => handleMoveCategoryOrder(idx, "down")}
-                                  disabled={idx === arr.length - 1}
-                                  className="w-6 h-6 flex items-center justify-center rounded text-gray-400 hover:text-emerald-700 hover:bg-emerald-50 disabled:opacity-20 disabled:hover:bg-transparent disabled:hover:text-gray-400 transition-all cursor-pointer border-0 bg-transparent"
-                                  title="Move Down"
-                                >
-                                  <FontAwesomeIcon icon={faArrowDown} className="text-[11px]" />
-                                </button>
-                              </div>
-                            )}
-                          </td>
-
-                          {/* Category Name */}
-                          <td className="py-3.5 px-4">
-                            {isRowEditing ? (
-                              <input
-                                type="text"
-                                value={editCategoryName}
-                                onChange={(e) => setEditCategoryName(e.target.value)}
-                                className="w-full max-w-sm px-3 py-1.5 border border-emerald-500 rounded-lg text-sm font-semibold text-gray-800 outline-none"
-                              />
-                            ) : (
+                            {/* Category Name */}
+                            <td className="py-3.5 px-4">
                               <div className="flex items-center gap-2.5">
-                           
                                 <div>
                                   <span className="font-medium text-gray-800 text-[13.5px]">
-                                   {catName}
+                                    {catName}
                                   </span>
                                 </div>
                               </div>
-                            )}
-                          </td>
+                            </td>
 
-                          {/* Associated Blogs */}
-                          <td className="py-3.5 px-4 text-center">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setCategoryFilter(catName);
-                                setActiveSubTab("blogs");
-                              }}
-                              className={`!inline-flex !items-center !gap-1.5 !px-2.5 sm:!px-3.5 !py-1 sm:!py-1.5 !rounded-lg !text-[10.5px] sm:!text-xs !whitespace-nowrap !font-semibold !cursor-pointer !border-0 !shadow-xs !transition-all ${blogCount > 0
-                                  ? "!bg-[#059669] hover:!bg-[#047857] !text-white"
-                                  : "!bg-gray-200 hover:!bg-gray-300 !text-gray-700"
-                                }`}
-                              title={`Manage blogs in ${catName}`}
-                            >
-                              <span>Manage Blogs ({blogCount})</span>
-                            </button>
-                          </td>
-
-                          {/* Active / Inactive Status Toggle */}
-                          <td className="!py-3.5 !px-4 !text-center">
-                            <div
-                              className="!inline-flex !items-center !justify-center !cursor-pointer !select-none"
-                              onClick={() => handleToggleCategoryStatus(cat)}
-                              title={isCatActive ? "Click to set Inactive" : "Click to set Active"}
-                            >
-                              <div
-                                className={`!w-9 !h-5 !rounded-full !p-0.5 !flex !items-center !shrink-0 !transition-colors !duration-200 !ease-in-out ${isCatActive ? "!bg-emerald-600" : "!bg-gray-300"
+                            {/* Associated Blogs */}
+                            <td className="py-3.5 px-4 text-center">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCategoryFilter(catName);
+                                  setActiveSubTab("blogs");
+                                }}
+                                className={`!inline-flex !items-center !gap-1.5 !px-2.5 sm:!px-3.5 !py-1 sm:!py-1.5 !rounded-lg !text-[10.5px] sm:!text-xs !whitespace-nowrap !font-semibold !cursor-pointer !border-0 !shadow-xs !transition-all ${blogCount > 0
+                                    ? "!bg-[#059669] hover:!bg-[#047857] !text-white"
+                                    : "!bg-gray-200 hover:!bg-gray-300 !text-gray-700"
                                   }`}
+                                title={`Manage blogs in ${catName}`}
+                              >
+                                <span>Manage Blogs ({blogCount})</span>
+                              </button>
+                            </td>
+
+                            {/* Active / Inactive Status Toggle */}
+                            <td className="!py-3.5 !px-4 !text-center">
+                              <div
+                                className="!inline-flex !items-center !justify-center !cursor-pointer !select-none"
+                                onClick={() => handleToggleCategoryStatus(cat)}
+                                title={isCatActive ? "Click to set Inactive" : "Click to set Active"}
                               >
                                 <div
-                                  className={`!w-4 !h-4 !rounded-full !bg-white !shadow-sm !transform !transition-transform !duration-200 !ease-in-out ${isCatActive ? "!translate-x-4" : "!translate-x-0"
+                                  className={`!w-9 !h-5 !rounded-full !p-0.5 !flex !items-center !shrink-0 !transition-colors !duration-200 !ease-in-out ${isCatActive ? "!bg-emerald-600" : "!bg-gray-300"
                                     }`}
-                                />
+                                >
+                                  <div
+                                    className={`!w-4 !h-4 !rounded-full !bg-white !shadow-sm !transform !transition-transform !duration-200 !ease-in-out ${isCatActive ? "!translate-x-4" : "!translate-x-0"
+                                      }`}
+                                  />
+                                </div>
                               </div>
-                            </div>
-                          </td>
+                            </td>
 
-                          {/* Sidebar in Blog Details Toggle */}
-                          <td className="py-3.5 px-4 text-center">
-                            <div
-                              className={`inline-flex items-center gap-2 select-none ${isCatActive ? "cursor-pointer" : "cursor-not-allowed opacity-50"}`}
-                              onClick={() => isCatActive && handleToggleCategorySidebar(cat)}
-                              title={!isCatActive ? "Enable category status to edit sidebar visibility" : (isSidebarOn ? "Click to hide sidebar in blog details (center blog)" : "Click to show sidebar in blog details")}
-                            >
+                            {/* Sidebar in Blog Details Toggle */}
+                            <td className="py-3.5 px-4 text-center">
                               <div
-                                className={`w-9 h-5 !rounded-full !p-0.5 transition-colors duration-200 ease-in-out ${isCatActive && isSidebarOn ? "admin-btn-primary" : "bg-gray-300"
-                                  }`}
+                                className={`inline-flex items-center gap-2 select-none ${isCatActive ? "cursor-pointer" : "cursor-not-allowed opacity-50"}`}
+                                onClick={() => isCatActive && handleToggleCategorySidebar(cat)}
+                                title={!isCatActive ? "Enable category status to edit sidebar visibility" : (isSidebarOn ? "Click to hide sidebar in blog details (center blog)" : "Click to show sidebar in blog details")}
                               >
                                 <div
-                                  className={`w-4 h-4 rounded-full bg-white shadow-xs transform transition-transform duration-200 ease-in-out ${isCatActive && isSidebarOn ? "translate-x-4" : "translate-x-0"
+                                  className={`w-9 h-5 !rounded-full !p-0.5 transition-colors duration-200 ease-in-out ${isCatActive && isSidebarOn ? "admin-btn-primary" : "bg-gray-300"
                                     }`}
-                                />
+                                >
+                                  <div
+                                    className={`w-4 h-4 rounded-full bg-white shadow-xs transform transition-transform duration-200 ease-in-out ${isCatActive && isSidebarOn ? "translate-x-4" : "translate-x-0"
+                                      }`}
+                                  />
+                                </div>
+                              
                               </div>
-                            
-                            </div>
-                          </td>
+                            </td>
 
-                          {/* Actions */}
-                          <td className="py-3.5 px-4 text-right">
-                            <div className="flex items-center justify-end gap-1.5">
-                              {isRowEditing ? (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSaveEditCategory(cat)}
-                                    className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors border-0 bg-transparent cursor-pointer"
-                                    title="Save Changes"
-                                  >
-                                   <FontAwesomeIcon icon={faSave} className="text-sm" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={handleCancelEditCategory}
-                                    className="p-1.5 text-gray-400 hover:bg-gray-100 rounded-lg transition-colors border-0 bg-transparent cursor-pointer"
-                                    title="Cancel"
-                                  >
-                                    <FontAwesomeIcon icon={faTimes} className="text-sm" />
-                                  </button>
-                                </>
-                              ) : (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleStartEditCategory(cat)}
-                                    className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors border-0 bg-transparent cursor-pointer"
-                                    title="Edit Category Name & Order"
-                                  >
-                                    <EditIcon size={16} />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteCategory(cat)}
-                                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors border-0 bg-transparent cursor-pointer"
-                                    title="Delete Category"
-                                  >
-                                    <Trash2 size={16} />
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
+                            {/* Actions */}
+                            <td className="py-3.5 px-4 text-right">
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartEditCategory(cat)}
+                                  className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors border-0 bg-transparent cursor-pointer"
+                                  title="Edit Category Name & Order"
+                                >
+                                  <EditIcon size={16} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteCategory(cat)}
+                                  className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors border-0 bg-transparent cursor-pointer"
+                                  title="Delete Category"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      });
+                  })()}
                 </tbody>
               </table>
             </div>
@@ -1597,15 +1670,99 @@ const AdminBlog = () => {
 
             <form onSubmit={handleSaveBlog} className="flex flex-col flex-1 overflow-hidden">
               <div className="admin-blog-modal-body flex flex-col gap-4">
-                {/* Category (Read-Only Left) & Sort Order + Blog Status Toggle (Right) */}
+                {/* Category Dropdown (Left) & Sort Order + Blog Status Toggle (Right) */}
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-gray-700 uppercase">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-bold text-gray-700 uppercase whitespace-nowrap">
                       Category:
                     </span>
-                    <span className="px-3 py-1.5 text-sm font-semibold text-gray-800 bg-gray-100 border border-gray-300 rounded-lg">
-                      {currentBlog.category || "General"}
-                    </span>
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setShowCategoryDropdown((prev) => !prev)}
+                        className={`flex items-center justify-between gap-3 min-w-[220px] !px-4 !py-2.5 text-sm !font-semibold !text-gray-800 !rounded-md border shadow-sm transition-all duration-200 cursor-pointer outline-none ${
+                          showCategoryDropdown
+                            ? "!bg-white !border-[#2e7d32] ring-2 ring-[#2e7d32]/15"
+                            : "!bg-gray-50 !border-gray-300 hover:!bg-white hover:!border-gray-400"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 truncate">
+                          <FontAwesomeIcon
+                            icon={faTag}
+                            className="text-xs text-[#2e7d32] shrink-0"
+                          />
+                          <span className="truncate">
+                            {currentBlog.category || "Select Category"}
+                          </span>
+                        </span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-gray-500 shrink-0 transition-transform duration-200 ${
+                            showCategoryDropdown ? "rotate-180 text-[#2e7d32]" : ""
+                          }`}
+                        />
+                      </button>
+
+                      {showCategoryDropdown && (
+                        <>
+                          <div
+                            className="fixed inset-0 z-40"
+                            onClick={() => setShowCategoryDropdown(false)}
+                          />
+                          <div className="blog-category-dropdown-list absolute left-0 top-full mt-2 w-full min-w-[240px] bg-white border border-gray-200 rounded-md shadow-xl !p-2 z-50 max-h-64 overflow-y-auto space-y-1">
+                            {(() => {
+                              const available = categories
+                                .map((c) => (typeof c === "object" ? c.name : c))
+                                .filter((name) => name && name !== "All");
+                              const options =
+                                currentBlog.category &&
+                                !available.includes(currentBlog.category)
+                                  ? [currentBlog.category, ...available]
+                                  : available;
+                              return options.map((catName) => {
+                                const isSelected = currentBlog.category === catName;
+                                return (
+                                  <button
+                                    key={catName}
+                                    type="button"
+                                    onClick={() => {
+                                      const existingBlog =
+                                        isEditing && currentBlog.id
+                                          ? blogs.find((b) => b.id === currentBlog.id)
+                                          : null;
+                                      const targetCatCount = blogs.filter(
+                                        (b) =>
+                                          b.category === catName &&
+                                          b.id !== currentBlog.id
+                                      ).length;
+                                      const nextSortOrder =
+                                        existingBlog && existingBlog.category === catName
+                                          ? existingBlog.sort_order ?? 1
+                                          : targetCatCount + 1;
+                                      setCurrentBlog((prev) => ({
+                                        ...prev,
+                                        category: catName,
+                                        sort_order: nextSortOrder,
+                                      }));
+                                      setShowCategoryDropdown(false);
+                                    }}
+                                    className={`w-full flex items-center justify-between gap-2.5 !px-3.5 !py-2.5 !rounded !border-0 text-sm text-left transition-all duration-150 cursor-pointer ${
+                                      isSelected
+                                        ? "!bg-[#ecfdf5] !text-[#166534] !font-semibold"
+                                        : "!bg-transparent !text-gray-700 hover:!bg-gray-100 hover:!text-gray-900 !font-medium"
+                                    }`}
+                                  >
+                                    <span className="truncate">{catName}</span>
+                                    {isSelected && (
+                                      <Check className="w-4 h-4 text-[#2e7d32] shrink-0" />
+                                    )}
+                                  </button>
+                                );
+                              });
+                            })()}
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-4">
@@ -1618,23 +1775,25 @@ const AdminBlog = () => {
                         min="1"
                         max={Math.max(
                           1,
-                          isEditing
-                            ? blogs.filter((b) => b.category === currentBlog.category).length
-                            : blogs.filter((b) => b.category === currentBlog.category).length + 1
+                          blogs.filter(
+                            (b) => b.category === currentBlog.category && b.id !== currentBlog.id
+                          ).length + 1
                         )}
                         disabled={
-                          (isEditing
-                            ? blogs.filter((b) => b.category === currentBlog.category).length
-                            : blogs.filter((b) => b.category === currentBlog.category).length + 1) <= 1
+                          blogs.filter(
+                            (b) => b.category === currentBlog.category && b.id !== currentBlog.id
+                          ).length +
+                            1 <=
+                          1
                         }
                         placeholder="1"
                         value={currentBlog.sort_order ?? 1}
                         onChange={(e) => {
                           const maxOrder = Math.max(
                             1,
-                            isEditing
-                              ? blogs.filter((b) => b.category === currentBlog.category).length
-                              : blogs.filter((b) => b.category === currentBlog.category).length + 1
+                            blogs.filter(
+                              (b) => b.category === currentBlog.category && b.id !== currentBlog.id
+                            ).length + 1
                           );
                           if (e.target.value === "") {
                             setCurrentBlog((prev) => ({ ...prev, sort_order: "" }));
