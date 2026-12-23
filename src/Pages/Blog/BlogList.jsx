@@ -10,6 +10,7 @@ import {
   faChevronRight,
   faLayerGroup,
   faCalendarAlt,
+  faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
 import { getGreenSkiesHeader, getAdminBlogs, getAdminCategories } from "../../api/blogService";
 import { slugify, matchBySlug } from "../../utils/slugHelper";
@@ -25,37 +26,9 @@ const BlogList = () => {
     pageUrl: "/greenskies",
   });
 
-  const [allPosts, setAllPosts] = useState(() => {
-    try {
-      if (typeof window !== "undefined") {
-        const saved = localStorage.getItem("green_flyers_blogs");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      }
-    } catch {
-      // Ignore
-    }
-    return [];
-  });
-  const [allCategories, setAllCategories] = useState(() => {
-    try {
-      if (typeof window !== "undefined") {
-        const saved = localStorage.getItem("green_flyers_categories");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const names = parsed.map((c) => (typeof c === "object" ? c.name || c.category : String(c)));
-            return names.includes("All") ? names : ["All", ...names];
-          }
-        }
-      }
-    } catch {
-      // Ignore
-    }
-    return ["All"];
-  });
+  const [allPosts, setAllPosts] = useState([]);
+  const [allCategories, setAllCategories] = useState(["All"]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchHeader = async () => {
@@ -105,6 +78,8 @@ const BlogList = () => {
         }
       } catch (err) {
         console.error("Failed to load blog data:", err);
+      } finally {
+        if (isMounted) setLoading(false);
       }
     };
 
@@ -443,7 +418,12 @@ const BlogList = () => {
 
         {/* Full-width Blog Grid */}
         <main className="!w-full">
-          {filteredPosts.length === 0 ? (
+          {loading ? (
+            <div className="!py-20 !flex !flex-col !items-center !justify-center !gap-3 !text-[#2e7d32]">
+              <FontAwesomeIcon icon={faSpinner} spin className="!text-3xl" />
+              <p className="!text-sm !font-medium !text-neutral-600 !m-0">Loading news...</p>
+            </div>
+          ) : filteredPosts.length === 0 ? (
             <div
               className="!py-16 !text-center !rounded-[20px] !border !p-8 !bg-[var(--color-background)]"
               style={{

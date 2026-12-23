@@ -15,7 +15,7 @@ import {
   faArrowDown,
   faBullhorn,
 } from "@fortawesome/free-solid-svg-icons";
-import { Home, ArrowRight, Loader, Trash2, Edit as EditIcon, Eye as EyeIcon, ChevronDown, Check } from "lucide-react";
+import { Home, ArrowLeft, ArrowRight, Loader, Trash2, Edit as EditIcon, Eye as EyeIcon, ChevronDown, Check } from "lucide-react";
 import Swal from "sweetalert2";
 import { showToast } from "../../../utils/toast";
 import CKEditorField from "./CKEditorField";
@@ -309,10 +309,20 @@ const AdminBlog = () => {
       setCategoryPage(1);
       setNewCategoryName("");
       setNewCategoryOrder("");
+      setShowCategoryModal(false);
       await loadData();
       showToast.success(`Category "${trimmed}" added!`);
-    } catch {
-      showToast.error("Failed to add category");
+    } catch (err) {
+      const validationErrors = err?.response?.data?.errors;
+      const firstValidationError = validationErrors
+        ? Object.values(validationErrors).flat()[0]
+        : null;
+      showToast.error(
+        err?.response?.data?.message ||
+          firstValidationError ||
+          err?.message ||
+          "Failed to add category"
+      );
     }
   };
 
@@ -331,6 +341,14 @@ const AdminBlog = () => {
   };
 
   const getCategoryKey = (cat) => (typeof cat === "object" && cat !== null ? (cat.id ?? cat.name) : cat);
+
+  const getCategoryIdByName = (catName) => {
+    if (!catName || catName === "All") return null;
+    const match = categories.find(
+      (c) => (typeof c === "object" ? c.name : c) === catName
+    );
+    return match && typeof match === "object" ? (match.id ?? null) : null;
+  };
 
   const handleSaveEditCategory = async (catItem) => {
     const trimmed = editCategoryName.trim();
@@ -380,9 +398,19 @@ const AdminBlog = () => {
       await saveAdminCategories(updated);
       setCategories(updated);
       handleCancelEditCategory();
+      await loadData();
       showToast.success("Category updated successfully!");
-    } catch {
-      showToast.error("Failed to update category");
+    } catch (err) {
+      const validationErrors = err?.response?.data?.errors;
+      const firstValidationError = validationErrors
+        ? Object.values(validationErrors).flat()[0]
+        : null;
+      showToast.error(
+        err?.response?.data?.message ||
+          firstValidationError ||
+          err?.message ||
+          "Failed to update category"
+      );
     }
   };
 
@@ -412,9 +440,18 @@ const AdminBlog = () => {
     try {
       await saveAdminCategories(updated);
       showToast.success("Category order updated!");
-    } catch {
+    } catch (err) {
       setCategories(prevCategories);
-      showToast.error("Failed to update category order");
+      const validationErrors = err?.response?.data?.errors;
+      const firstValidationError = validationErrors
+        ? Object.values(validationErrors).flat()[0]
+        : null;
+      showToast.error(
+        err?.response?.data?.message ||
+          firstValidationError ||
+          err?.message ||
+          "Failed to update category order"
+      );
     }
   };
 
@@ -499,10 +536,18 @@ const AdminBlog = () => {
         }
         await saveAdminCategories(updated);
         setCategories(updated);
-        localStorage.setItem("green_flyers_categories", JSON.stringify(updated));
         showToast.success("Category deleted");
-      } catch {
-        showToast.error("Failed to delete category");
+      } catch (err) {
+        const validationErrors = err?.response?.data?.errors;
+        const firstValidationError = validationErrors
+          ? Object.values(validationErrors).flat()[0]
+          : null;
+        showToast.error(
+          err?.response?.data?.message ||
+            firstValidationError ||
+            err?.message ||
+            "Failed to delete category"
+        );
       }
     }
   };
@@ -708,7 +753,7 @@ const AdminBlog = () => {
                 sort_order: order >= newOrder ? order + 1 : order,
               };
             });
-            await reorderAdminBlogs(shiftedCategoryBlogs, currentBlog.category);
+            await reorderAdminBlogs(shiftedCategoryBlogs, getCategoryIdByName(currentBlog.category));
           }
         } else if (oldOrder && newOrder && newOrder !== oldOrder) {
           const conflictingBlog = blogs.find(
@@ -725,7 +770,7 @@ const AdminBlog = () => {
                 if (b.id === conflictingBlog.id) return { id: b.id, sort_order: oldOrder };
                 return { id: b.id, sort_order: Number(b.sort_order || 0) };
               });
-            await reorderAdminBlogs(swappedCategoryBlogs, currentBlog.category);
+            await reorderAdminBlogs(swappedCategoryBlogs, getCategoryIdByName(currentBlog.category));
           }
         }
       } else if (!isEditing) {
@@ -740,13 +785,13 @@ const AdminBlog = () => {
               sort_order: order >= newOrder ? order + 1 : order,
             };
           });
-          await reorderAdminBlogs(shiftedCategoryBlogs, currentBlog.category);
+          await reorderAdminBlogs(shiftedCategoryBlogs, getCategoryIdByName(currentBlog.category));
         }
       }
       await saveAdminBlog(currentBlog);
       showToast.success(isEditing ? "Blog updated successfully!" : "New blog published!");
       setShowModal(false);
-      loadData();
+      await loadData();
     } catch (err) {
       console.error("Save blog error:", err);
       const validationErrors = err?.response?.data?.errors;
@@ -756,6 +801,7 @@ const AdminBlog = () => {
       const errorMessage =
         err?.response?.data?.message ||
         firstValidationError ||
+        err?.message ||
         "Failed to save blog post.";
       showToast.error(errorMessage);
     } finally {
@@ -801,7 +847,7 @@ const AdminBlog = () => {
     try {
       // Send ONLY the category blogs in payload (e.g. 5 blogs in Aviation Insights)
       // along with category context for backend
-      await reorderAdminBlogs(categoryPayload, categoryFilter);
+      await reorderAdminBlogs(categoryPayload, getCategoryIdByName(categoryFilter));
       setBlogs(updatedAllBlogs);
       showToast.success("Blog order updated!");
     } catch {
@@ -831,7 +877,7 @@ const AdminBlog = () => {
     });
 
     try {
-      await reorderAdminBlogs(categoryPayload, categoryFilter);
+      await reorderAdminBlogs(categoryPayload, getCategoryIdByName(categoryFilter));
       setBlogs(updatedAllBlogs);
       showToast.success(`Sort order updated to ${num}`);
     } catch {
@@ -862,7 +908,7 @@ const AdminBlog = () => {
           .map((b, idx) => ({ ...b, sort_order: idx + 1 }));
 
         if (categoryBlogs.length > 0) {
-          await reorderAdminBlogs(categoryBlogs, post.category);
+          await reorderAdminBlogs(categoryBlogs, post.category_id ?? getCategoryIdByName(post.category));
         }
 
         const updatedAll = remaining.map((b) => {
@@ -1148,7 +1194,6 @@ const AdminBlog = () => {
                 <form
                   onSubmit={async (e) => {
                     await handleAddCategory(e);
-                    setShowCategoryModal(false);
                   }}
                   className="!p-5 !space-y-4"
                 >
@@ -1516,9 +1561,10 @@ const AdminBlog = () => {
                 setCategoryFilter("All");
                 setActiveSubTab("categories");
               }}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap border-0 cursor-pointer"
+              className="group !inline-flex !items-center !gap-2 !px-3.5 !py-2 !text-xs !font-semibold !text-gray-700 !bg-white !border !border-gray-200 !rounded-lg !shadow-xs hover:!bg-blue-50 hover:!border-blue-300 hover:!text-blue-700 !transition-all !duration-200 !whitespace-nowrap !cursor-pointer"
             >
-              <span>← Back to Categories</span>
+              <ArrowLeft size={14} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
+              <span>Back to Categories</span>
             </button>
 
             {/* <div className="flex items-center gap-3">
@@ -1707,23 +1753,23 @@ const AdminBlog = () => {
                       <button
                         type="button"
                         onClick={() => setShowCategoryDropdown((prev) => !prev)}
-                        className={`flex items-center justify-between gap-3 min-w-[220px] !px-4 !py-2.5 text-sm !font-semibold !text-gray-800 !rounded-md border shadow-sm transition-all duration-200 cursor-pointer outline-none ${
+                        className={`flex items-center justify-between gap-2 min-w-[175px] !px-3 !py-1.5 text-xs !font-semibold !text-gray-800 !rounded-md border shadow-sm transition-all duration-200 cursor-pointer outline-none ${
                           showCategoryDropdown
                             ? "!bg-white !border-[#2e7d32] ring-2 ring-[#2e7d32]/15"
                             : "!bg-gray-50 !border-gray-300 hover:!bg-white hover:!border-gray-400"
                         }`}
                       >
-                        <span className="flex items-center gap-2.5 truncate">
+                        <span className="flex items-center gap-2 truncate">
                           <FontAwesomeIcon
                             icon={faTag}
-                            className="text-xs text-[#2e7d32] shrink-0"
+                            className="text-[11px] text-[#2e7d32] shrink-0"
                           />
                           <span className="truncate">
                             {currentBlog.category || "Select Category"}
                           </span>
                         </span>
                         <ChevronDown
-                          className={`w-4 h-4 text-gray-500 shrink-0 transition-transform duration-200 ${
+                          className={`w-3.5 h-3.5 text-gray-500 shrink-0 transition-transform duration-200 ${
                             showCategoryDropdown ? "rotate-180 text-[#2e7d32]" : ""
                           }`}
                         />
@@ -1735,7 +1781,7 @@ const AdminBlog = () => {
                             className="fixed inset-0 z-40"
                             onClick={() => setShowCategoryDropdown(false)}
                           />
-                          <div className="blog-category-dropdown-list absolute left-0 top-full mt-2 w-full min-w-[240px] bg-white border border-gray-200 rounded-md shadow-xl !p-2 z-50 max-h-64 overflow-y-auto space-y-1">
+                          <div className="blog-category-dropdown-list absolute left-0 top-full mt-1.5 w-full min-w-[180px] bg-white border border-gray-200 rounded-md shadow-xl !p-1 z-50 max-h-48 overflow-y-auto space-y-0.5">
                             {(() => {
                               const available = categories
                                 .map((c) => (typeof c === "object" ? c.name : c))
@@ -1772,7 +1818,7 @@ const AdminBlog = () => {
                                       }));
                                       setShowCategoryDropdown(false);
                                     }}
-                                    className={`w-full flex items-center justify-between gap-2.5 !px-3.5 !py-2.5 !rounded !border-0 text-sm text-left transition-all duration-150 cursor-pointer ${
+                                    className={`w-full flex items-center justify-between gap-2 !px-2.5 !py-1.5 !rounded !border-0 text-xs text-left transition-all duration-150 cursor-pointer ${
                                       isSelected
                                         ? "!bg-[#ecfdf5] !text-[#166534] !font-semibold"
                                         : "!bg-transparent !text-gray-700 hover:!bg-gray-100 hover:!text-gray-900 !font-medium"
@@ -1780,7 +1826,7 @@ const AdminBlog = () => {
                                   >
                                     <span className="truncate">{catName}</span>
                                     {isSelected && (
-                                      <Check className="w-4 h-4 text-[#2e7d32] shrink-0" />
+                                      <Check className="w-3.5 h-3.5 text-[#2e7d32] shrink-0" />
                                     )}
                                   </button>
                                 );

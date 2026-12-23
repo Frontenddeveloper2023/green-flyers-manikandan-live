@@ -7,6 +7,7 @@ import {
   faArrowRight,
   faShareNodes,
   faCalendarAlt,
+  faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
 import {
   FaFacebookF,
@@ -19,27 +20,12 @@ import { slugify, matchBySlug } from "../../utils/slugHelper";
 import { getCta1Prefix } from "../../utils/prefixHelper";
 import useLandingData from "../../hooks/useLandingData";
 
-// Fast synchronous category sidebar checker (resolves on render frame 0 with 0ms delay)
+// Check category sidebar visibility from the loaded category list
 const checkCategorySidebarVisibility = (targetCatName, catList = []) => {
   if (!targetCatName) return true;
   const targetClean = String(targetCatName).toLowerCase().trim();
   const targetSlug = slugify(targetClean);
 
-  // 1. Direct fast lookup in quick map (O(1) synchronous)
-  try {
-    if (typeof window !== "undefined") {
-      const fastMap = localStorage.getItem("green_skies_category_sidebar_map");
-      if (fastMap) {
-        const parsedMap = JSON.parse(fastMap);
-        if (parsedMap[targetClean] !== undefined) return Boolean(parsedMap[targetClean]);
-        if (parsedMap[targetSlug] !== undefined) return Boolean(parsedMap[targetSlug]);
-      }
-    }
-  } catch {
-    // Ignore
-  }
-
-  // 2. Check in passed category list
   if (Array.isArray(catList) && catList.length > 0) {
     const found = catList.find((c) => {
       const name = typeof c === "object" && c !== null ? (c.name || c.category || "") : String(c || "");
@@ -50,29 +36,6 @@ const checkCategorySidebarVisibility = (targetCatName, catList = []) => {
       if (found.show_sidebar !== undefined) return Boolean(Number(found.show_sidebar));
       if (found.showSidebar !== undefined) return Boolean(Number(found.showSidebar));
     }
-  }
-
-  // 3. Fallback check from raw category list in localStorage
-  try {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("green_flyers_categories");
-      if (stored) {
-        const list = JSON.parse(stored);
-        if (Array.isArray(list)) {
-          const found = list.find((c) => {
-            const name = typeof c === "object" && c !== null ? (c.name || c.category || "") : String(c || "");
-            const clean = name.toLowerCase().trim();
-            return clean === targetClean || slugify(clean) === targetSlug;
-          });
-          if (found && typeof found === "object") {
-            if (found.show_sidebar !== undefined) return Boolean(Number(found.show_sidebar));
-            if (found.showSidebar !== undefined) return Boolean(Number(found.showSidebar));
-          }
-        }
-      }
-    }
-  } catch {
-    // Ignore
   }
 
   return true;
@@ -100,51 +63,10 @@ const BlogDetail = () => {
     pageUrl: "/greenskies",
   });
 
-  const [allPosts, setAllPosts] = useState(() => {
-    try {
-      if (typeof window !== "undefined") {
-        const saved = localStorage.getItem("green_flyers_blogs");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      }
-    } catch {
-      // Ignore
-    }
-    return [];
-  });
-  const [allCategories, setAllCategories] = useState(() => {
-    try {
-      if (typeof window !== "undefined") {
-        const saved = localStorage.getItem("green_flyers_categories");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const names = parsed.map((c) => (typeof c === "object" ? c.name || c.category : String(c)));
-            return names.includes("All") ? names : ["All", ...names];
-          }
-        }
-      }
-    } catch {
-      // Ignore
-    }
-    return ["All"];
-  });
-  const [categoryObjects, setCategoryObjects] = useState(() => {
-    try {
-      if (typeof window !== "undefined") {
-        const saved = localStorage.getItem("green_flyers_categories");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      }
-    } catch {
-      // Ignore
-    }
-    return [];
-  });
+  const [allPosts, setAllPosts] = useState([]);
+  const [allCategories, setAllCategories] = useState(["All"]);
+  const [categoryObjects, setCategoryObjects] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [blogCta, setBlogCta] = useState(() => {
     try {
       if (typeof window !== "undefined") {
@@ -237,6 +159,8 @@ const BlogDetail = () => {
         }
       } catch (err) {
         console.error("Failed to load blog data in detail:", err);
+      } finally {
+        if (isMounted) setLoading(false);
       }
     };
 
@@ -302,10 +226,33 @@ const BlogDetail = () => {
           String(post.id).toLowerCase() === String(targetSlug).toLowerCase()
       );
       if (matchedById) return matchedById;
+
+      return null;
     }
 
     return activePosts[0];
   }, [activePosts, targetSlug]);
+
+  // Keep URL category slug in sync when a post's category is changed in admin
+  useEffect(() => {
+    if (!currentPost || !categorySlug || !targetSlug) return;
+    const targetLower = String(targetSlug).toLowerCase();
+    const matchesTarget =
+      String(currentPost.slug || "").toLowerCase() === targetLower ||
+      slugify(currentPost.title || "") === targetLower ||
+      String(currentPost.id || "").toLowerCase() === targetLower;
+    if (!matchesTarget) return;
+
+    const expectedCategorySlug = slugify(currentPost.category || "general");
+    if (!expectedCategorySlug) return;
+    if (String(categorySlug).toLowerCase() !== expectedCategorySlug) {
+      const expectedBlogSlug =
+        currentPost.slug || slugify(currentPost.title || String(currentPost.id));
+      navigate(`${basePath}/${expectedCategorySlug}/${expectedBlogSlug}`, {
+        replace: true,
+      });
+    }
+  }, [currentPost, categorySlug, targetSlug, basePath, navigate]);
 
   useEffect(() => {
     if (currentPost) {
@@ -396,7 +343,7 @@ const BlogDetail = () => {
       document.body.style.overflowX = prevBodyOverflowX;
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [currentPost]);
+  }, [currentPost, categorySlug]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -651,6 +598,15 @@ const BlogDetail = () => {
       </p>
     );
   };
+
+  if (loading) {
+    return (
+      <div className="!w-full !min-h-[60vh] !flex !flex-col !items-center !justify-center !gap-3 !py-12 !text-[#2e7d32]">
+        <FontAwesomeIcon icon={faSpinner} spin className="!text-3xl" />
+        <p className="!text-sm !font-medium !text-neutral-600 !m-0">Loading...</p>
+      </div>
+    );
+  }
 
   if (!currentPost) {
     return (

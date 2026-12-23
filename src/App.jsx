@@ -12,12 +12,11 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import Loader from "./components/Loader/Loader";
-import PublicLayout from "./components/PublicLayout.jsx";
-import Home from "./components/Home";
 import useLandingData from "./hooks/useLandingData";
 import { getCta1Prefix, getBlogRootPath } from "./utils/prefixHelper";
-
 // Lazy load components
+const PublicLayout = lazy(() => import("./components/PublicLayout.jsx"));
+const Home = lazy(() => import("./components/Home"));
 const Login = lazy(() => import("./components/Login/Login"));
 const Dashboard = lazy(() => import("./dashboard/user-dashboard/Dashboard"));
 const Admin = lazy(() => import("./dashboard/admin/Admin"));
@@ -122,7 +121,7 @@ function App() {
       <Router basename={import.meta.env.VITE_BASE_URL}>
         {/* <NetworkError /> */}
 
-        <Suspense fallback={<div />}>
+        <Suspense fallback={<Loader />}>
           <Routes>
 
             {/* PUBLIC ROUTES */}
