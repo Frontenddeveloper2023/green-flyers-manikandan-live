@@ -749,7 +749,15 @@ const AdminBlog = () => {
       loadData();
     } catch (err) {
       console.error("Save blog error:", err);
-      showToast.error("Failed to save blog post.");
+      const validationErrors = err?.response?.data?.errors;
+      const firstValidationError = validationErrors
+        ? Object.values(validationErrors).flat()[0]
+        : null;
+      const errorMessage =
+        err?.response?.data?.message ||
+        firstValidationError ||
+        "Failed to save blog post.";
+      showToast.error(errorMessage);
     } finally {
       setSavingBlog(false);
     }

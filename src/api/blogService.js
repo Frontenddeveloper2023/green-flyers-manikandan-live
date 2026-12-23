@@ -489,7 +489,10 @@ export const saveAdminBlog = async (postData) => {
       });
       if (res?.data) return res.data;
     }
-  } catch {
+  } catch (error) {
+    if (error?.response?.status === 422 || error?.response?.status === 409) {
+      throw error;
+    }
     // Save to local storage cache seamlessly
   }
 
