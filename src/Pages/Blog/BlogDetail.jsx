@@ -529,11 +529,18 @@ const BlogDetail = () => {
       if (!block.url) return null;
       return (
         <figure key={idx} className="!my-8">
-          <div className="!w-full !overflow-hidden !rounded-2xl !border !border-[#c8e6c9]/50 !bg-neutral-100">
+          <div className="!relative !w-full !overflow-hidden !rounded-2xl !border !border-[#c8e6c9]/50 !bg-neutral-100">
+            <img
+              src={block.url}
+              alt=""
+              aria-hidden="true"
+              className="!absolute !inset-0 !w-full !h-full !object-cover !scale-110 !blur-2xl !opacity-60 !pointer-events-none"
+              loading="lazy"
+            />
             <img
               src={block.url}
               alt={block.alt || block.caption || "Blog image"}
-              className="!w-full !max-h-[460px] !object-cover !rounded-2xl"
+              className="!relative !z-10 !w-full !h-auto !max-h-[460px] !object-contain !mx-auto !block"
               loading="lazy"
             />
           </div>
@@ -773,11 +780,17 @@ const BlogDetail = () => {
 
                 {/* Featured Hero Image */}
                 {currentPost.image && (
-                  <div className="!w-full !max-h-[380px] sm:!max-h-[420px] !overflow-hidden !bg-neutral-100 !rounded-2xl !mb-6">
+                  <div className="!relative !w-full !overflow-hidden !bg-neutral-100 !rounded-2xl !mb-6">
+                    <img
+                      src={currentPost.image}
+                      alt=""
+                      aria-hidden="true"
+                      className="!absolute !inset-0 !w-full !h-full !object-cover !scale-110 !blur-2xl !opacity-60 !pointer-events-none"
+                    />
                     <img
                       src={currentPost.image}
                       alt={currentPost.title}
-                      className="!w-full !h-[260px] sm:!h-[360px] md:!h-[400px] !object-cover !rounded-2xl"
+                      className="!relative !z-10 !w-full !h-auto !max-h-[380px] sm:!max-h-[420px] !object-contain !mx-auto !block"
                     />
                   </div>
                 )}
@@ -961,11 +974,17 @@ const BlogDetail = () => {
 
                 {/* Featured Hero Image */}
                 {currentPost.image && (
-                  <div className="!w-full !max-h-[460px] sm:!max-h-[500px] !overflow-hidden !bg-neutral-100 !rounded-2xl !mb-6 !shadow-xs">
+                  <div className="!relative !w-full !overflow-hidden !bg-neutral-100 !rounded-2xl !mb-6 !shadow-xs">
+                    <img
+                      src={currentPost.image}
+                      alt=""
+                      aria-hidden="true"
+                      className="!absolute !inset-0 !w-full !h-full !object-cover !scale-110 !blur-2xl !opacity-60 !pointer-events-none"
+                    />
                     <img
                       src={currentPost.image}
                       alt={currentPost.title}
-                      className="!w-full !h-[280px] sm:!h-[400px] md:!h-[480px] !object-cover !rounded-2xl"
+                      className="!relative !z-10 !w-full !h-auto !max-h-[460px] sm:!max-h-[500px] !object-contain !mx-auto !block"
                     />
                   </div>
                 )}
@@ -1066,11 +1085,18 @@ const BlogDetail = () => {
                   }}
                 >
                   <div className="!p-3.5 !pb-0">
-                    <div className="!w-full !aspect-[16/10] !overflow-hidden !rounded-[16px] !bg-neutral-100 !block">
+                    <div className="!relative !w-full !aspect-[16/10] !overflow-hidden !rounded-[16px] !bg-neutral-100 !flex !items-center !justify-center">
+                      <img
+                        src={post.image}
+                        alt=""
+                        aria-hidden="true"
+                        className="!absolute !inset-0 !w-full !h-full !object-cover !scale-110 !blur-xl !opacity-60 !pointer-events-none"
+                        loading="lazy"
+                      />
                       <img
                         src={post.image}
                         alt={post.title}
-                        className="!w-full !h-full !object-cover !rounded-[16px] !transition-transform !duration-400 group-hover:!scale-105"
+                        className="!relative !z-10 !w-full !h-full !object-contain !transition-transform !duration-400 group-hover:!scale-105"
                         loading="lazy"
                       />
                     </div>

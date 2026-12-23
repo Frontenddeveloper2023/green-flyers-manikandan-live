@@ -487,12 +487,19 @@ const BlogList = () => {
                       <div className="!p-4 !pb-0">
                         <Link
                           to={blogPath}
-                          className="!w-full !aspect-[16/10] !overflow-hidden !rounded-[16px] !bg-neutral-100 !block"
+                          className="!relative !w-full !aspect-[16/10] !overflow-hidden !rounded-[16px] !bg-neutral-100 !flex !items-center !justify-center"
                         >
                           <img
                             src={post.image}
+                            alt=""
+                            aria-hidden="true"
+                            className="!absolute !inset-0 !w-full !h-full !object-cover !scale-110 !blur-xl !opacity-60 !pointer-events-none"
+                            loading="lazy"
+                          />
+                          <img
+                            src={post.image}
                             alt={post.title}
-                            className="!w-full !h-full !object-cover !rounded-[16px] !transition-transform !duration-400 group-hover:!scale-105"
+                            className="!relative !z-10 !w-full !h-full !object-contain !transition-transform !duration-400 group-hover:!scale-105"
                             loading="lazy"
                           />
                         </Link>

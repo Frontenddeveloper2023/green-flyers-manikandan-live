@@ -1890,7 +1890,7 @@ const AdminBlog = () => {
                           <img
                             src={currentBlog.image}
                             alt="Cover Preview"
-                            className="w-44 h-24 object-cover rounded-lg border border-gray-300 shadow-sm flex-shrink-0"
+                            className="w-44 h-24 object-contain bg-gray-100 rounded-lg border border-gray-300 shadow-sm flex-shrink-0"
                           />
                           <span className="text-[11px] text-gray-500 truncate">
                             Attached
