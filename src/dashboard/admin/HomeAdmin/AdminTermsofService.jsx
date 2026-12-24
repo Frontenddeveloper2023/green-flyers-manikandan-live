@@ -10,7 +10,7 @@ import {
   deleteTeam,
   getTeamIntroduction,
   updateTeamIntroduction,
-} from "../../../api/manageHome";
+} from "../../../Redux";
 import {
   faPlus,
   faEdit,
@@ -377,10 +377,10 @@ function AdminTermsofService() {
                         <ul className="list-disc pl-4">
                           {Array.isArray(section.content)
                             ? section.content.map((point, i) => (
-                                <li key={i} title={point}>
-                                  {truncate(point)}
-                                </li>
-                              ))
+                              <li key={i} title={point}>
+                                {truncate(point)}
+                              </li>
+                            ))
                             : null}
                         </ul>
                       </td>
@@ -411,11 +411,10 @@ function AdminTermsofService() {
                       {/* STATUS */}
                       <td>
                         <span
-                          className={`admin-status-badge ${
-                            section.isActive
+                          className={`admin-status-badge ${section.isActive
                               ? "admin-status-active"
                               : "admin-status-inactive"
-                          }`}
+                            }`}
                         >
                           {section.isActive ? "Active" : "Inactive"}
                         </span>
@@ -432,9 +431,8 @@ function AdminTermsofService() {
                           </button>
 
                           <button
-                            className={`admin-btn-${
-                              section.isActive ? "warning" : "success"
-                            }`}
+                            className={`admin-btn-${section.isActive ? "warning" : "success"
+                              }`}
                             onClick={() => toggleStatus(section)}
                           >
                             <FontAwesomeIcon

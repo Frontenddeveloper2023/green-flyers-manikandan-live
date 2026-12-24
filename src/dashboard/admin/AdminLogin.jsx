@@ -15,9 +15,7 @@ import {
 import { FaArrowLeft } from "react-icons/fa";
 import "./admin.css";
 import { showToast } from "../../utils/toast";
-import { adminLogin } from "../../api/adminService";
-import { bootstrapCSRF } from "../../api/api";
-import { getBackGround } from "../../api/manageHome";
+import { adminLogin, bootstrapCSRF, getBackGround } from "../../Redux";
 import Loader from "../../components/Loader/Loader";
 
 const AdminLogin = () => {

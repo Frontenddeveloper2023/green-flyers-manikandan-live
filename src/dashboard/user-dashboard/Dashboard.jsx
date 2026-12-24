@@ -32,7 +32,7 @@ import {
   getLimiteItineraries,
   deleteItinerary,
   updateItinerary,
-} from "../../api/userService";
+} from "../../Redux";
 import { useSelector } from "react-redux";
 import airportsData from "../../data/airports.json";
 import Loader from "../../components/Loader/Loader";
@@ -226,16 +226,16 @@ const Dashboard = () => {
 
       const originMatch = filters.origin
         ? item.origin?.toLowerCase().includes(filters.origin.toLowerCase()) ||
-          item.originCity?.toLowerCase().includes(filters.origin.toLowerCase())
+        item.originCity?.toLowerCase().includes(filters.origin.toLowerCase())
         : true;
 
       const destinationMatch = filters.destination
         ? item.destination
-            ?.toLowerCase()
-            .includes(filters.destination.toLowerCase()) ||
-          item.destinationCity
-            ?.toLowerCase()
-            .includes(filters.destination.toLowerCase())
+          ?.toLowerCase()
+          .includes(filters.destination.toLowerCase()) ||
+        item.destinationCity
+          ?.toLowerCase()
+          .includes(filters.destination.toLowerCase())
         : true;
 
       const dateMatch = filters.date ? itemDate === filters.date : true;

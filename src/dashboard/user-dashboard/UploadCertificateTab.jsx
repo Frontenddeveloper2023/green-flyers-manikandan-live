@@ -14,7 +14,7 @@ import {
   uploadCertificate,
   getProjectContributed,
   getVendor,
-} from "../../api/userService";
+} from "../../Redux";
 
 const UploadCertificateTab = ({
   currentItineraryId,

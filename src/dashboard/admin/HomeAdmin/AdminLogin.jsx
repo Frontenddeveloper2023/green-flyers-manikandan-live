@@ -18,7 +18,7 @@ import {
   updateBackGround,
   getLoginPageContent,
   updateLoginPageContent,
-} from "../../../api/manageHome";
+} from "../../../Redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSave } from "@fortawesome/free-solid-svg-icons";
 import "./AdminLogin.css";
@@ -365,9 +365,8 @@ function AdminLogin() {
               <div className="admin-bg-preview-frame">
                 <img src={adminImage} alt="Admin Login Background" />
                 <span
-                  className={`admin-bg-badge ${
-                    adminImageFile ? "admin-bg-badge-unsaved" : "admin-bg-badge-current"
-                  }`}
+                  className={`admin-bg-badge ${adminImageFile ? "admin-bg-badge-unsaved" : "admin-bg-badge-current"
+                    }`}
                 >
                   {adminImageFile ? (
                     <>
@@ -524,7 +523,7 @@ function AdminLogin() {
             </div>
           </div>
 
-          
+
         </div>
       )}
     </div>

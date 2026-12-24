@@ -8,7 +8,7 @@ import {
   getFreshAPIDetailsFromDB,
   getFreshAPICallsStats,
   getDeletedItineraryDetails,
-} from "../../api/adminService";
+} from "../../Redux";
 import * as XLSX from "xlsx";
 import airportsData from "../../data/airports.json";
 

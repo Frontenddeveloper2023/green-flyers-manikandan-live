@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSave } from "@fortawesome/free-solid-svg-icons";
-import { getSTMP, updateSTMP } from "../../api/adminService";
+import { getSTMP, updateSTMP } from "../../Redux";
 import { showToast } from "../../utils/toast";
 
 const AdminSmtpSettings = () => {

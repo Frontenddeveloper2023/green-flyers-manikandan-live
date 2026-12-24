@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { linkedInLogin } from "../api/userService";
+import { linkedInLogin } from "...../ReduxuserService";
 import Loader from "./Loader/Loader";
 import { getCta1Prefix } from "../utils/prefixHelper";
 

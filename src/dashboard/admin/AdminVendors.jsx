@@ -14,15 +14,15 @@ import {
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import Swal from "sweetalert2";
-import { emailSend } from "../../api/adminService";
-import { showToast } from "../../utils/toast";
 import {
+  emailSend,
   addVendor,
   getVendor,
   updateVendors,
   deleteVendors,
   bulkVendorsAdd,
-} from "../../api/adminService";
+} from "../../Redux";
+import { showToast } from "../../utils/toast";
 
 const AdminVendors = () => {
   const [adminVendors, setAdminVendors] = useState([]);
@@ -1052,9 +1052,9 @@ const AdminVendors = () => {
                             ? vendor.projects
                             : typeof vendor.projects === "string"
                               ? vendor.projects
-                                  .replace(/[\[\]"]/g, "")
-                                  .split(",")
-                                  .map((p) => p.trim())
+                                .replace(/[\[\]"]/g, "")
+                                .split(",")
+                                .map((p) => p.trim())
                               : []
                           ).map((project, idx) => (
                             <span key={idx} className="admin-project-tag">

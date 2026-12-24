@@ -32,7 +32,7 @@ import {
   UpdateTreeOffsets,
   getTreeOffsets,
   notificationSend,
-} from "../../api/adminService";
+} from "../../Redux";
 
 const AdminVerification = () => {
   const [adminVerifications, setAdminVerifications] = useState([]);
@@ -658,7 +658,7 @@ const AdminVerification = () => {
                             <td className="admin-table-col-actions">
                               <div className="admin-action-buttons">
                                 {verification.approvelStatus === "Completed" ||
-                                verification.approvelStatus === "Rejected" ? (
+                                  verification.approvelStatus === "Rejected" ? (
                                   // ✅ MARKED (no icon, no click)
                                   <span
                                     className="text-xs font-semibold"

@@ -11,13 +11,14 @@ export const useAirports = () => {
 
   const airportMap = useMemo(
     () => new Map(airports.map((a) => [a.iata, a])),
-    [airports],
+    [airports]
   );
 
   const getAirport = useCallback(
     (iata) => airportMap.get(iata?.toUpperCase()),
-    [airportMap],
+    [airportMap]
   );
 
   return { getAirport };
 };
+

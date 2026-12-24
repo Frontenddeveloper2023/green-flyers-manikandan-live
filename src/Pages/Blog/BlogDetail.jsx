@@ -15,7 +15,14 @@ import {
   FaLinkedinIn,
 } from "react-icons/fa";
 
-import { getGreenSkiesHeader, getAdminBlogs, getAdminCategories, getBlogCtaConfig } from "../../api/blogService";
+import {
+  useGetGreenSkiesHeaderQuery,
+  useGetBlogsQuery,
+  useGetCategoriesQuery,
+  useGetBlogCtaConfigQuery,
+  DEFAULT_HEADER_CONFIG,
+  DEFAULT_BLOG_CTA_CONFIG,
+} from "../../Redux/blogApi";
 import { slugify, matchBySlug } from "../../utils/slugHelper";
 import { getCta1Prefix } from "../../utils/prefixHelper";
 import useLandingData from "../../hooks/useLandingData";
@@ -58,121 +65,47 @@ const BlogDetail = () => {
     "Get Started Today";
 
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [headerConfig, setHeaderConfig] = useState({
-    title: "Green Skies Newsroom",
-    pageUrl: "/greenskies",
-  });
+  const { data: headerData } = useGetGreenSkiesHeaderQuery();
+  const { data: ctaData } = useGetBlogCtaConfigQuery();
+  const { data: backendBlogs, isLoading: blogsLoading } = useGetBlogsQuery();
+  const { data: backendCats, isLoading: catsLoading } = useGetCategoriesQuery();
 
-  const [allPosts, setAllPosts] = useState([]);
-  const [allCategories, setAllCategories] = useState(["All"]);
-  const [categoryObjects, setCategoryObjects] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [blogCta, setBlogCta] = useState(() => {
-    try {
-      if (typeof window !== "undefined") {
-        const saved = localStorage.getItem("green_skies_blog_cta_config");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          return {
-            text: parsed?.text || "Travelling for this? Price and offset your journey before you go.",
-            button_name: parsed?.button_name || "Offset my travel",
-          };
+  const headerConfig = headerData || DEFAULT_HEADER_CONFIG;
+  const allPosts = useMemo(() => (Array.isArray(backendBlogs) ? backendBlogs : []), [backendBlogs]);
+  const categoryObjects = useMemo(() => (Array.isArray(backendCats) ? backendCats : []), [backendCats]);
+  const allCategories = useMemo(() => {
+    if (!Array.isArray(backendCats) || backendCats.length === 0) return ["All"];
+    const sortedCats = [...backendCats]
+      .filter((c) => {
+        if (typeof c === "object" && c !== null && c.isActive !== undefined) {
+          return Boolean(c.isActive);
         }
-      }
-    } catch {
-      // Ignore
-    }
-    return {
-      text: "Travelling for this? Price and offset your journey before you go.",
-      button_name: "Offset my travel",
-    };
-  });
-
-  useEffect(() => {
-    const fetchCta = async () => {
-      const cfg = await getBlogCtaConfig();
-      if (cfg) {
-        setBlogCta({
-          text: cfg.text || "Travelling for this? Price and offset your journey before you go.",
-          button_name: cfg.button_name || "Offset my travel",
-        });
-      }
-    };
-    fetchCta();
-
-    const handleCtaChanged = () => fetchCta();
-    window.addEventListener("blog_cta_changed", handleCtaChanged);
-    return () => window.removeEventListener("blog_cta_changed", handleCtaChanged);
-  }, []);
-
-  useEffect(() => {
-    const fetchHeader = async () => {
-      const cfg = await getGreenSkiesHeader();
-      if (cfg) setHeaderConfig(cfg);
-    };
-    fetchHeader();
-
-    const handleHeaderChanged = () => fetchHeader();
-    window.addEventListener("blog_header_changed", handleHeaderChanged);
-    return () => window.removeEventListener("blog_header_changed", handleHeaderChanged);
-  }, []);
+        return true;
+      })
+      .sort((a, b) => {
+        const orderA = typeof a === "object" && a !== null ? (a.sort_order ?? a.order ?? 999) : 999;
+        const orderB = typeof b === "object" && b !== null ? (b.sort_order ?? b.order ?? 999) : 999;
+        return Number(orderA) - Number(orderB);
+      });
+    const stringCats = sortedCats.map((c) =>
+      typeof c === "object" && c !== null ? c.name || c.category : String(c)
+    );
+    return stringCats.includes("All") ? stringCats : ["All", ...stringCats];
+  }, [backendCats]);
+  const loading = blogsLoading || catsLoading;
+  const blogCta = useMemo(
+    () => ({
+      text: ctaData?.text || DEFAULT_BLOG_CTA_CONFIG.text,
+      button_name: ctaData?.button_name || DEFAULT_BLOG_CTA_CONFIG.button_name,
+    }),
+    [ctaData]
+  );
 
   // Current base path configured by admin (e.g. "/greenskies" or custom path)
   const basePath = useMemo(() => {
     let p = headerConfig?.pageUrl?.trim() || "/greenskies";
     return p.startsWith("/") ? p : `/${p}`;
   }, [headerConfig]);
-
-  // Fetch blogs & categories from backend with local fallback
-  useEffect(() => {
-    let isMounted = true;
-    const loadData = async () => {
-      try {
-        const [backendBlogs, backendCats] = await Promise.all([
-          getAdminBlogs(),
-          getAdminCategories(),
-        ]);
-        if (isMounted) {
-          if (Array.isArray(backendBlogs) && backendBlogs.length > 0) {
-            setAllPosts(backendBlogs);
-          }
-          if (Array.isArray(backendCats) && backendCats.length > 0) {
-            setCategoryObjects(backendCats);
-            const sortedCats = [...backendCats]
-              .filter((c) => {
-                if (typeof c === "object" && c !== null && c.isActive !== undefined) {
-                  return Boolean(c.isActive);
-                }
-                return true;
-              })
-              .sort((a, b) => {
-                const orderA = typeof a === "object" && a !== null ? (a.sort_order ?? a.order ?? 999) : 999;
-                const orderB = typeof b === "object" && b !== null ? (b.sort_order ?? b.order ?? 999) : 999;
-                return Number(orderA) - Number(orderB);
-              });
-            const stringCats = sortedCats.map((c) => (typeof c === "object" && c !== null ? c.name || c.category : String(c)));
-            const cleanCats = stringCats.includes("All")
-              ? stringCats
-              : ["All", ...stringCats];
-            setAllCategories(cleanCats);
-          }
-        }
-      } catch (err) {
-        console.error("Failed to load blog data in detail:", err);
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-
-    loadData();
-
-    const handleDataChanged = () => loadData();
-    window.addEventListener("blog_data_changed", handleDataChanged);
-    return () => {
-      isMounted = false;
-      window.removeEventListener("blog_data_changed", handleDataChanged);
-    };
-  }, []);
 
   // Filter only active posts if isActive or status property is present
   const activePosts = useMemo(() => {

@@ -12,7 +12,12 @@ import {
   faCalendarAlt,
   faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
-import { getGreenSkiesHeader, getAdminBlogs, getAdminCategories } from "../../api/blogService";
+import {
+  useGetGreenSkiesHeaderQuery,
+  useGetBlogsQuery,
+  useGetCategoriesQuery,
+  DEFAULT_HEADER_CONFIG,
+} from "../../Redux/blogApi";
 import { slugify, matchBySlug } from "../../utils/slugHelper";
 
 const BlogList = () => {
@@ -21,77 +26,32 @@ const BlogList = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const searchParam = searchParams.get("search");
 
-  const [headerConfig, setHeaderConfig] = useState({
-    title: "Green Skies Newsroom",
-    pageUrl: "/greenskies",
-  });
+  const { data: headerData } = useGetGreenSkiesHeaderQuery();
+  const { data: backendBlogs, isLoading: blogsLoading } = useGetBlogsQuery();
+  const { data: backendCats, isLoading: catsLoading } = useGetCategoriesQuery();
 
-  const [allPosts, setAllPosts] = useState([]);
-  const [allCategories, setAllCategories] = useState(["All"]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchHeader = async () => {
-      const cfg = await getGreenSkiesHeader();
-      if (cfg) setHeaderConfig(cfg);
-    };
-    fetchHeader();
-
-    const handleHeaderChanged = () => fetchHeader();
-    window.addEventListener("blog_header_changed", handleHeaderChanged);
-    return () => window.removeEventListener("blog_header_changed", handleHeaderChanged);
-  }, []);
-
-  // Fetch blogs & categories from backend with local fallback
-  useEffect(() => {
-    let isMounted = true;
-    const loadData = async () => {
-      try {
-        const [backendBlogs, backendCats] = await Promise.all([
-          getAdminBlogs(),
-          getAdminCategories(),
-        ]);
-        if (isMounted) {
-          if (Array.isArray(backendBlogs) && backendBlogs.length > 0) {
-            setAllPosts(backendBlogs);
-          }
-          if (Array.isArray(backendCats) && backendCats.length > 0) {
-            // Sort categories by sort_order / order ascending, filtering for active only
-            const sortedCats = [...backendCats]
-              .filter((c) => {
-                if (typeof c === "object" && c !== null && c.isActive !== undefined) {
-                  return Boolean(c.isActive);
-                }
-                return true;
-              })
-              .sort((a, b) => {
-                const orderA = typeof a === "object" && a !== null ? (a.sort_order ?? a.order ?? 999) : 999;
-                const orderB = typeof b === "object" && b !== null ? (b.sort_order ?? b.order ?? 999) : 999;
-                return Number(orderA) - Number(orderB);
-              });
-            const stringCats = sortedCats.map((c) => (typeof c === "object" && c !== null ? c.name || c.category : String(c)));
-            const cleanCats = stringCats.includes("All")
-              ? stringCats
-              : ["All", ...stringCats];
-            setAllCategories(cleanCats);
-          }
+  const headerConfig = headerData || DEFAULT_HEADER_CONFIG;
+  const allPosts = useMemo(() => (Array.isArray(backendBlogs) ? backendBlogs : []), [backendBlogs]);
+  const allCategories = useMemo(() => {
+    if (!Array.isArray(backendCats) || backendCats.length === 0) return ["All"];
+    const sortedCats = [...backendCats]
+      .filter((c) => {
+        if (typeof c === "object" && c !== null && c.isActive !== undefined) {
+          return Boolean(c.isActive);
         }
-      } catch (err) {
-        console.error("Failed to load blog data:", err);
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-
-    loadData();
-
-    const handleDataChanged = () => loadData();
-    window.addEventListener("blog_data_changed", handleDataChanged);
-    return () => {
-      isMounted = false;
-      window.removeEventListener("blog_data_changed", handleDataChanged);
-    };
-  }, []);
+        return true;
+      })
+      .sort((a, b) => {
+        const orderA = typeof a === "object" && a !== null ? (a.sort_order ?? a.order ?? 999) : 999;
+        const orderB = typeof b === "object" && b !== null ? (b.sort_order ?? b.order ?? 999) : 999;
+        return Number(orderA) - Number(orderB);
+      });
+    const stringCats = sortedCats.map((c) =>
+      typeof c === "object" && c !== null ? c.name || c.category : String(c)
+    );
+    return stringCats.includes("All") ? stringCats : ["All", ...stringCats];
+  }, [backendCats]);
+  const loading = blogsLoading || catsLoading;
 
   const [searchTerm, setSearchTerm] = useState(searchParam || "");
 

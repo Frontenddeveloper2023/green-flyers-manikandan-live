@@ -11,7 +11,7 @@
 //     Legend,
 // } from "chart.js";
 // import { Bar } from "react-chartjs-2";
-// import { getUserDistribution } from "../api/adminService";
+// import { getUserDistribution } from "../Redux";
 
 // ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -131,7 +131,7 @@ import {
     Legend,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
-import { getUserDistribution } from "../api/adminService";
+import { getUserDistribution } from "../Redux";
 import { showToast } from "../utils/toast";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);

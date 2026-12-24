@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { getTeam, getTeamIntroduction } from "../api/manageHome";
+import { getTeam, getTeamIntroduction } from "../Redux";
 import Loader from "../components/Loader/Loader";
 import "./Login/Login.css"
 import { showToast } from "../utils/toast";
@@ -55,7 +55,7 @@ const TermsOfService = () => {
     }, []);
 
     if (loading) {
-        return <Loader/>
+        return <Loader />
     }
 
     return (

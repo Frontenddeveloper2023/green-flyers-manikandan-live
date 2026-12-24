@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { getPrivacy, getPrivacyIntroduction } from "../api/manageHome";
+import { getPrivacy, getPrivacyIntroduction } from "../Redux";
 import Loader from "../components/Loader/Loader";
 import "./Login/Login.css"
 import { showToast } from "../utils/toast";

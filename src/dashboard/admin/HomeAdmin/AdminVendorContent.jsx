@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Home, ArrowRight, Loader } from "lucide-react";
 import { showToast } from "../../../utils/toast";
-import { getVendorContent, updateVendorContent } from "../../../api/manageHome";
+import { getVendorContent, updateVendorContent } from "../../../Redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSave } from "@fortawesome/free-solid-svg-icons";
 

@@ -20,7 +20,7 @@ import {
   verifyOldPassword,
   passwordChange,
   logoutAdmin,
-} from "../../api/adminService";
+} from "../../Redux";
 import { showToast } from "../../utils/toast";
 
 const AdminHeader = ({ sidebarOpen, setSidebarOpen, adminStats }) => {
@@ -188,7 +188,7 @@ const AdminHeader = ({ sidebarOpen, setSidebarOpen, adminStats }) => {
     } catch (error) {
       showToast.error(
         error.response?.data?.message ||
-          "Something went wrong. Please try again.",
+        "Something went wrong. Please try again.",
       );
     } finally {
       setLoading(false);

@@ -10,7 +10,7 @@ import {
   extraOffsets,
   emailSend,
   downloadOffsetsCertificate,
-} from "../../api/adminService";
+} from "../../Redux";
 import { VscGitStashApply } from "react-icons/vsc";
 import checkIcon from "/check.png";
 import { Loader, X } from "lucide-react";
@@ -968,11 +968,10 @@ ${manualUpdateData.notes}
 
                       <td className="admin-table-col-flag">
                         <span
-                          className={`status-badge ${
-                            verification.approvelStatus
+                          className={`status-badge ${verification.approvelStatus
                               ? verification.approvelStatus.toLowerCase()
                               : "pending"
-                          }`}
+                            }`}
                         >
                           {verification.approvelStatus || "Pending"}
                         </span>
@@ -1165,11 +1164,10 @@ ${manualUpdateData.notes}
                             <td>
                               <button
                                 className={`admin-btn-apply px-4 py-2 rounded font-medium transition-all duration-200 text-sm
-        ${
-          item.status === "completed" || !isPastOrTodayTrip(item.date)
-            ? "bg-gray-400 cursor-not-allowed text-white"
-            : "bg-green-500 hover:bg-green-600 text-white"
-        }`}
+        ${item.status === "completed" || !isPastOrTodayTrip(item.date)
+                                    ? "bg-gray-400 cursor-not-allowed text-white"
+                                    : "bg-green-500 hover:bg-green-600 text-white"
+                                  }`}
                                 onClick={() => handleExtraOffsets(item)}
                                 title={
                                   !isPastOrTodayTrip(item.date)

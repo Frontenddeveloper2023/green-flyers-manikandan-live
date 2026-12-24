@@ -14,7 +14,7 @@ import {
     BarElement,
 } from "chart.js";
 import { Line, Bar } from "react-chartjs-2";
-import { getOffsetsProcessChart } from "../api/adminService";
+import { getOffsetsProcessChart } from "../Redux";
 import { showToast } from "../utils/toast";
 
 ChartJS.register(
@@ -70,7 +70,7 @@ const CarbonOffsetProgressChart = ({
             } catch (error) {
                 console.error(error);
                 showToast.error("Carbon Offsets Process fetch error");
-            }finally{
+            } finally {
                 setLoading(false);
             }
         };

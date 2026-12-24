@@ -19,7 +19,7 @@ import {
   getCarousel,
   updateCarousel,
   deleteCarousel,
-} from "../../../api/manageHome";
+} from "../../../Redux";
 
 const AdminHero = () => {
   const [slides, setSlides] = useState([]);
@@ -377,11 +377,10 @@ const AdminHero = () => {
 
                     <td className="admin-table-col-status">
                       <span
-                        className={`admin-status-badge ${
-                          slide.isActive
+                        className={`admin-status-badge ${slide.isActive
                             ? "admin-status-active"
                             : "admin-status-inactive"
-                        }`}
+                          }`}
                       >
                         {slide.isActive ? "Active" : "Inactive"}
                       </span>
@@ -397,9 +396,8 @@ const AdminHero = () => {
                         </button>
 
                         <button
-                          className={`admin-btn-${
-                            slide.isActive ? "warning" : "success"
-                          }`}
+                          className={`admin-btn-${slide.isActive ? "warning" : "success"
+                            }`}
                           onClick={() => toggleSlideActive(slide.id)}
                         >
                           <FontAwesomeIcon

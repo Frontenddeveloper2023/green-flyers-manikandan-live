@@ -21,7 +21,7 @@ import {
   deleteFAQ,
   getLandingContent,
   updateFaqContent,
-} from "../../../api/manageHome";
+} from "../../../Redux";
 
 const AdminFaq = () => {
   const [faqList, setFaqList] = useState([]);
@@ -99,7 +99,7 @@ const AdminFaq = () => {
           parsed.faqDescription = sectionDescription.trim();
           localStorage.setItem("landing_content_cache", JSON.stringify(parsed));
         }
-      } catch {}
+      } catch { }
 
       showToast.success("FAQ Title & Description saved successfully!");
       fetchFaqHeader();
@@ -399,11 +399,10 @@ const AdminFaq = () => {
                     {/* STATUS COLUMN */}
                     <td>
                       <span
-                        className={`admin-status-badge ${
-                          faq.isActive
+                        className={`admin-status-badge ${faq.isActive
                             ? "admin-status-active"
                             : "admin-status-inactive"
-                        }`}
+                          }`}
                       >
                         {faq.isActive ? "Active" : "Inactive"}
                       </span>
@@ -420,9 +419,8 @@ const AdminFaq = () => {
                         </button>
 
                         <button
-                          className={`admin-btn-${
-                            faq.isActive ? "warning" : "success"
-                          }`}
+                          className={`admin-btn-${faq.isActive ? "warning" : "success"
+                            }`}
                           onClick={() => toggleStatus(faq)}
                         >
                           <FontAwesomeIcon

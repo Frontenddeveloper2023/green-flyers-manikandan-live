@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { getProjectsTypeChart } from "../api/adminService";
+import { getProjectsTypeChart } from "../Redux";
 import { showToast } from "../utils/toast";
 
 const COLORS = ["#2ca58d", "#1f3c5b", "#0070B1", "#2a9d8f", "#264653"];
@@ -97,7 +97,7 @@ function ProjectType() {
                                 <div>
                                     {Math.round(item.percentage)}%
                                 </div>
-                                
+
                             </span>
 
                             <div style={styles.barWrapper}>
@@ -113,7 +113,7 @@ function ProjectType() {
 
                             </div>
 
-                            <span style={styles.label}>{item.label}</span>                            
+                            <span style={styles.label}>{item.label}</span>
 
                         </div>
                     ))

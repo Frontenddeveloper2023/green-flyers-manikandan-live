@@ -27,11 +27,9 @@ import {
   getTreeOffsets,
   pastOffsets,
   deleteOffsetsVerification,
-} from "../../api/adminService";
-import {
   uploadCertificate,
   getLimiteItineraries,
-} from "../../api/userService";
+} from "../../Redux";
 
 const Userltineray = ({ selectedUser }) => {
   const [itineraries, setItineraries] = useState([]);

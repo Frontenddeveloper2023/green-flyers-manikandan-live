@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { getLandingContent } from '../api/manageHome';
+import { useMemo, useEffect } from 'react';
+import { useGetLandingContentQuery } from '../Redux/homeApi';
 
 const CACHE_KEY = 'landing_content_cache';
 
@@ -61,7 +61,7 @@ const processRawData = (rawData) => {
             : [],
         cardTitle: rawData.cardContent?.title || rawData.cardTitle || rawData.cardsTitle || null,
         cardContent: rawData.cardContent || null,
-        cards: Array.isArray(rawData.cards) ? rawData.cards.sort(sortOrder) : [],
+        cards: Array.isArray(rawData.cards) ? [...rawData.cards].sort(sortOrder) : [],
         callToAction1: rawData.cta1
             ? {
                 ...rawData.cta1,
@@ -139,59 +139,34 @@ const processRawData = (rawData) => {
 };
 
 /**
- * useLandingData — Stale-While-Revalidate pattern
+ * useLandingData — RTK Query cached + localStorage instant-paint fallback
  *
- * 1. If cache exists → immediately render from cache (loading = false, no blank flash)
- * 2. Always fetch fresh data in the background
- * 3. Update state + cache silently when fresh data arrives
- *
- * Eliminates the 1.7s API wait on repeat visits entirely.
- * On first visit, shows skeleton while loading (same as before).
+ * 1. Fetches landing content once via RTK Query (cached 1 hour, no focus/mount refetch).
+ * 2. If localStorage cache exists while RTK Query is loading → immediately render from cache.
+ * 3. Persists processed result back to localStorage for instant first-paint on reload.
  */
 const useLandingData = () => {
-    const cached = readCache();
+    const cached = useMemo(() => readCache(), []);
+    const { data: rawData, isLoading, error: queryError } = useGetLandingContentQuery();
 
-    const [data, setData] = useState(cached);
-    // Show skeleton only when there is NO cached data at all (first-ever visit)
-    const [loading, setLoading] = useState(!cached);
-    const [error, setError] = useState(null);
+    const processed = useMemo(() => {
+        if (rawData) {
+            return processRawData(rawData);
+        }
+        return null;
+    }, [rawData]);
 
     useEffect(() => {
-        let cancelled = false;
+        if (processed) {
+            writeCache(processed);
+        }
+    }, [processed]);
 
-        const fetchData = async () => {
-            try {
-                const response = await getLandingContent();
-
-                if (cancelled) return;
-
-                if (response?.status === 200 && response?.data) {
-                    const processed = processRawData(response.data);
-                    writeCache(processed);
-                    setData(processed);
-                } else if (!cached) {
-                    // Only show error if we have nothing to display
-                    setError("Failed to load landing content");
-                }
-            } catch (err) {
-                if (cancelled) return;
-                console.error("Failed to fetch landing content:", err);
-                if (!cached) {
-                    setError(err.message || "Something went wrong");
-                }
-            } finally {
-                if (!cancelled) setLoading(false);
-            }
-        };
-
-        fetchData();
-        window.addEventListener("focus", fetchData);
-
-        return () => {
-            cancelled = true;
-            window.removeEventListener("focus", fetchData);
-        };
-    }, []);
+    const data = processed || cached;
+    const loading = !data && isLoading;
+    const error = !data && queryError
+        ? (queryError?.data?.message || queryError?.error || "Failed to load landing content")
+        : null;
 
     return { data, loading, error };
 };

@@ -19,19 +19,19 @@ import { getCta1Prefix } from "../../utils/prefixHelper";
 import { useDispatch } from "react-redux";
 import { login } from "../../slices/userSlice";
 import "./login.css";
-import { googleLogin } from "../../api/userService";
-import Loader from "../Loader/Loader";
 import {
+  authApi,
+  googleLogin,
   loginUser,
   sendOTP,
   registerUser,
   veriflyOTP,
-} from "../../api/userService";
-import { bootstrapCSRF } from "../../api/api";
+  getLoginPageContent,
+} from "../../Redux";
+import Loader from "../Loader/Loader";
 import Header from "../../Pages/Header/Header";
 import Footer from "../../Pages/Footer/Footer";
 import useLandingData from "../../hooks/useLandingData";
-import { getLoginPageContent } from "../../api/manageHome";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -453,12 +453,9 @@ const Login = () => {
 
         const accessToken = tokenResponse.access_token;
 
-        const res = await fetch(
-          "https://www.googleapis.com/oauth2/v3/userinfo",
-          { headers: { Authorization: `Bearer ${accessToken}` } },
-        );
-
-        const profileData = await res.json();
+        const profileData = await dispatch(
+          authApi.endpoints.googleUserInfo.initiate(accessToken, { subscribe: false })
+        ).unwrap();
 
         const response = await googleLogin({
           token: accessToken,

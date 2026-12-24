@@ -13,7 +13,7 @@ import {
 } from "chart.js";
 import { Line } from "react-chartjs-2";
 import { ArrowUp, ArrowDown } from "lucide-react";
-import { getTreesPlantedChart } from "../api/adminService";
+import { getTreesPlantedChart } from "../Redux";
 import { showToast } from "../utils/toast";
 
 ChartJS.register(
@@ -110,7 +110,7 @@ const TreesPlanted = ({ fullView }) => {
     };
 
     return (
-        <div className={`user-card ${ fullView === 4 ? "full-view" : ""}`}>
+        <div className={`user-card ${fullView === 4 ? "full-view" : ""}`}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <div className="user-data">
                     <h6>{labelName}</h6>
@@ -138,7 +138,7 @@ const TreesPlanted = ({ fullView }) => {
                         ))}
                     </select>
                 </div>
-                
+
             </div>
 
             <div style={{ width: "100%", height: "180px" }}>

@@ -23,7 +23,7 @@ import {
   deleteCard,
   getLandingContent,
   updateCardContent,
-} from "../../../api/manageHome";
+} from "../../../Redux";
 
 // Render icon dynamically
 const renderIcon = (iconName) => {
@@ -82,7 +82,7 @@ const AdminCards = () => {
           parsed.cardTitle = sectionTitle.trim();
           localStorage.setItem("landing_content_cache", JSON.stringify(parsed));
         }
-      } catch {}
+      } catch { }
 
       showToast.success("Card Section Title saved successfully!");
     } catch (err) {

@@ -2,14 +2,14 @@ import React, { useState } from "react";
 import { FaPlus, FaMinus } from "react-icons/fa";
 // import * as FaIcons from "react-icons/fa";
 import "./Faq.css";
-// import { getFAQ, getFAQVisual } from "../../api/manageHome"; // Removed
+// import { getFAQ, getFAQVisual } from "../...../ReduxmanageHome"; // Removed
 import DynamicIcon from "../../components/DynamicIcon";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
 const Faq = ({ faqData = [], visual, title, description, loading }) => {
   const [activeIndex, setActiveIndex] = useState(null);
-    // const [faqData, setFaqData] = useState([]); // Removed
+  // const [faqData, setFaqData] = useState([]); // Removed
   // const [visual, setVisual] = useState(null); // Removed
 
   // useEffect(() => {

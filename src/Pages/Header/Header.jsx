@@ -7,7 +7,7 @@ import './Header.css';
 import '../../dashboard/user-dashboard/Dashboard.css';
 import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../../slices/userSlice";
-import { logoutUser } from '../../api/userService';
+import { logoutUser } from '../../Redux';
 import useLandingData from '../../hooks/useLandingData';
 import { getCta1Prefix, formatCta2Url } from '../../utils/prefixHelper';
 

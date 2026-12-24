@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { pastOffsets, deleteOffset } from "../../api/userService";
+import { pastOffsets, deleteOffset } from "../../Redux";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import Swal from "sweetalert2";
 import { showToast } from "../../utils/toast";
@@ -387,9 +387,9 @@ const Pastoffsets = ({ currentItinerary, onRefresh, onTabChange }) => {
 
                   <button
                     className={`mobile-action-btn mobile-delete-btn ${item.approvelStatus === "Pending Verification" ||
-                        item.approvelStatus === "Rejected"
-                        ? "mobile-delete-btn--active"
-                        : "mobile-delete-btn--disabled"
+                      item.approvelStatus === "Rejected"
+                      ? "mobile-delete-btn--active"
+                      : "mobile-delete-btn--disabled"
                       }`}
                     onClick={() => handleDelete(item)}
                     disabled={

@@ -24,7 +24,7 @@ import React, { useRef, useEffect, } from "react";
 import logo from '../../assets/images/logo.webp'
 import { useNavigate } from 'react-router-dom';
 import { clearAuth } from '../../slices/adminSlice';
-import { logoutAdmin } from '../../api/adminService';
+import { logoutAdmin } from '../../Redux';
 import { useDispatch } from 'react-redux';
 
 

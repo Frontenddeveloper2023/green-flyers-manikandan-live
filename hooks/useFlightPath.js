@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useAirports } from "../src/api/useAirports";
+import { useAirports } from "../src/hooks/useAirports";
 
 export const useFlightPath = ({ originIATA, destinationIATA }) => {
     const [path, setPath] = useState([]);

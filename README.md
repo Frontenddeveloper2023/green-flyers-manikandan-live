@@ -8,10 +8,10 @@ This project requires environment variables to be configured for proper function
 ### API & Backend Configuration
 
 #### `VITE_API_URL`
-- **Current**: `/green-flyers-backend/api/` (Production)
+- **Current**: `/green-flyers-backend.../Redux` (Production)
 - **Purpose**: Base URL for backend API endpoints
 - **Status**: Configured for production environment
-- **Example**: `https://your-backend-domain.com/api/` or `/api/` (if running on same server)
+- **Example**: `https://your-backend-domain.com.../Redux` or `.../Redux` (if running on same server)
 
 #### `VITE_IMAGE_API_URL`
 - **Current**: `/green-flyers-backend/storage/app/public/` (Production)

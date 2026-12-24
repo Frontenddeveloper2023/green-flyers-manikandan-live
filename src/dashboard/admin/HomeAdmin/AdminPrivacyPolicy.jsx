@@ -20,7 +20,7 @@ import {
   deletePrivacy,
   getPrivacyIntroduction,
   updatePrivacyIntroduction,
-} from "../../../api/manageHome";
+} from "../../../Redux";
 
 
 /* ---------- DEFAULT PRIVACY POLICY ---------- */
@@ -379,11 +379,10 @@ function AdminPrivacyPolicy() {
 
                       <td>
                         <span
-                          className={`admin-status-badge ${
-                            s.isActive
+                          className={`admin-status-badge ${s.isActive
                               ? "admin-status-active"
                               : "admin-status-inactive"
-                          }`}
+                            }`}
                         >
                           {s.isActive ? "Active" : "Inactive"}
                         </span>
@@ -398,9 +397,8 @@ function AdminPrivacyPolicy() {
                             <FontAwesomeIcon icon={faEdit} />
                           </button>
                           <button
-                            className={`admin-btn-${
-                              s.isActive ? "warning" : "success"
-                            }`}
+                            className={`admin-btn-${s.isActive ? "warning" : "success"
+                              }`}
                             onClick={() => toggleStatus(s)}
                           >
                             <FontAwesomeIcon

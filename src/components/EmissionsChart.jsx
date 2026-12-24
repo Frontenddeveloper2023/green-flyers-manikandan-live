@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./CarbonOffsetProgressChart.css";
-import { getEmissionOffsetsChart } from "../api/adminService";
+import { getEmissionOffsetsChart } from "../Redux";
 import { showToast } from "../utils/toast";
 
 import {

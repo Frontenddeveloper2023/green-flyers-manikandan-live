@@ -4,8 +4,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faNewspaper } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
 import { formatCta2Url } from "../../utils/prefixHelper";
-// import { getCalltoAction2 } from "../../api/manageHome"; // Removed
-import { emailSend, getSTMP } from "../../api/adminService";
+// import { getCalltoAction2 } from "../...../ReduxmanageHome"; // Removed
+import { emailSend, getSTMP } from "../../Redux";
 import { showToast } from "../../utils/toast";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
@@ -315,8 +315,8 @@ const Contact = ({ cta, formContent, loading }) => {
                       >
                         <FontAwesomeIcon icon={faNewspaper} className="me-2" />
                         {btnText}
-                      </a> 
-                    ) : (  
+                      </a>
+                    ) : (
                       <Link to={btnUrl} className="btn contact-newsroom-btn">
                         <FontAwesomeIcon icon={faNewspaper} className="me-2" />
                         {btnText}

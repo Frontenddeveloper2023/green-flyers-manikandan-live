@@ -1,8 +1,7 @@
 import React, { useEffect, Suspense, lazy } from "react";
 import { useDispatch, useSelector } from 'react-redux';
 import { login, logout, restoreStart, restoreFinish } from './slices/userSlice';
-import { me } from './api/userService';
-import { bootstrapCSRF } from './api/api';
+import { authApi } from './Redux/authApi';
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./App.css";
@@ -38,8 +37,8 @@ const checkUserSession = async (dispatch) => {
   dispatch(restoreStart());
 
   try {
-    await bootstrapCSRF();
-    const { data } = await me();
+    await dispatch(authApi.endpoints.bootstrapCsrf.initiate(undefined, { subscribe: false })).unwrap();
+    const data = await dispatch(authApi.endpoints.me.initiate(undefined, { subscribe: false })).unwrap();
 
     if (data?.user) {
       dispatch(login({

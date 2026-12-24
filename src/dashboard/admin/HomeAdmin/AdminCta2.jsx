@@ -1,8 +1,13 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { Home, ArrowRight, Loader } from "lucide-react";
 import { showToast } from "../../../utils/toast";
-import { getCalltoAction2, updateCalltoAction2 } from "../../../api/manageHome";
-import { getAdminBlogs, getAdminCategories, getGreenSkiesHeader } from "../../../api/blogService";
+import {
+  getCalltoAction2,
+  updateCalltoAction2,
+  getAdminBlogs,
+  getAdminCategories,
+  getGreenSkiesHeader,
+} from "../../../Redux";
 import { slugify } from "../../../utils/slugHelper";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {

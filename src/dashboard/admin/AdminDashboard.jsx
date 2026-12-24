@@ -12,7 +12,7 @@ import emission from "/emission-icon.png";
 import ProjectType from '../../components/projectType';
 import { useNavigate } from 'react-router-dom';
 import TreesPlanted from '../../components/TreesPlanted';
-import { getDashboardStats, getPendingList } from '../../api/adminService';
+import { getDashboardStats, getPendingList } from '../../Redux';
 import { showToast } from "../../utils/toast";
 
 const AdminDashboard = ({ adminStats }) => {
@@ -56,7 +56,7 @@ const AdminDashboard = ({ adminStats }) => {
                     setTotals(res.data);
                     try {
                         localStorage.setItem("admin_dashboard_totals", JSON.stringify(res.data));
-                    } catch {}
+                    } catch { }
                 }
             } catch (err) {
                 console.error(err);

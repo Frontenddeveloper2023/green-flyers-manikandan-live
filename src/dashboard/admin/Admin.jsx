@@ -5,7 +5,7 @@ import AdminSidebar from './AdminSidebar';
 import AdminHeader from './AdminHeader';
 import './admin.css';
 import "react-datepicker/dist/react-datepicker.css";
-import { getDashboardStats } from '../../api/adminService';
+import { getDashboardStats } from '../../Redux';
 
 // Lazy load admin pages
 const AdminDashboard = lazy(() => import('./AdminDashboard'));

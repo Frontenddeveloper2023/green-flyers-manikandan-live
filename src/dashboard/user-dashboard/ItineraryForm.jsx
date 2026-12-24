@@ -18,10 +18,10 @@ import {
   verifyEmission,
   storeEmission,
   updateItinerary,
-} from "../../api/userService";
+} from "../../Redux";
 import { showToast } from "../../utils/toast";
 import Papa from "papaparse";
-import { getFlightEmission } from "../../api/emissionCalculate";
+import { getFlightEmission } from "../../Redux";
 import airportsData from "../../data/airports.json";
 import * as turf from "@turf/turf";
 
@@ -404,34 +404,34 @@ const ItineraryForm = ({ onSubmit, onCancel, editData, userId: propUserId }) => 
         dest.lng,
       );
 
-        // 2️⃣ VERIFY emission (DB first)
-        const isoDate = toISODate(formData.date);
-        const verifyRes = await verifyEmission({
-          origin: originClean,
-          destination: destinationClean,
-          date: isoDate,
-          class: formData.class,
-        });
+      // 2️⃣ VERIFY emission (DB first)
+      const isoDate = toISODate(formData.date);
+      const verifyRes = await verifyEmission({
+        origin: originClean,
+        destination: destinationClean,
+        date: isoDate,
+        class: formData.class,
+      });
 
-        let co2PerPassenger;
+      let co2PerPassenger;
 
-        if (verifyRes?.isApiCall) {
-          // ✅ Found in DB
-          co2PerPassenger = verifyRes.co2_per_passenger;
-        } else {
-          // ❌ Not in DB → Call TIM API
-          const timResponse = await getFlightEmission({
-            data: {
-              origin: originClean,
-              destination: destinationClean,
-              cabinClass: CABIN_CLASS_MAP[formData.class] || "ECONOMY",
-              departureDate: {
-                year: new Date(isoDate).getFullYear(),
-                month: new Date(isoDate).getMonth() + 1,
-                day: new Date(isoDate).getDate(),
-              },
+      if (verifyRes?.isApiCall) {
+        // ✅ Found in DB
+        co2PerPassenger = verifyRes.co2_per_passenger;
+      } else {
+        // ❌ Not in DB → Call TIM API
+        const timResponse = await getFlightEmission({
+          data: {
+            origin: originClean,
+            destination: destinationClean,
+            cabinClass: CABIN_CLASS_MAP[formData.class] || "ECONOMY",
+            departureDate: {
+              year: new Date(isoDate).getFullYear(),
+              month: new Date(isoDate).getMonth() + 1,
+              day: new Date(isoDate).getDate(),
             },
-          });
+          },
+        });
 
         const flightEmissions = timResponse?.flightEmissions;
 
@@ -680,10 +680,10 @@ const ItineraryForm = ({ onSubmit, onCancel, editData, userId: propUserId }) => 
                     selected={
                       formData.date && formData.date.length === 10
                         ? new Date(
-                            formData.date.split("-")[2],
-                            formData.date.split("-")[1] - 1,
-                            formData.date.split("-")[0]
-                          )
+                          formData.date.split("-")[2],
+                          formData.date.split("-")[1] - 1,
+                          formData.date.split("-")[0]
+                        )
                         : null
                     }
                     onChange={(date) => {
@@ -760,7 +760,7 @@ const ItineraryForm = ({ onSubmit, onCancel, editData, userId: propUserId }) => 
                                 const monthEnd = new Date(date.getFullYear(), m + 1, 0);
                                 const isOptionDisabled =
                                   monthEnd < minDateObj || monthStart > maxDateObj;
-                                
+
                                 if (isOptionDisabled) return null;
 
                                 return (

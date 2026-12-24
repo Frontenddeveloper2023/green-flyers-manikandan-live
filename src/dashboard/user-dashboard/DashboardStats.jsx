@@ -3,7 +3,7 @@ import Trees from "/trees.png";
 import Emission from "/emission.webp";
 import DoughnutEmissionChart from "../../components/DoughnutEmissionChart";
 import EmissionsAndOffset from "../../components/EmissionsAndOffset";
-import { getEmissionAndOffsets, createUserShare } from "../../api/userService";
+import { getEmissionAndOffsets, createUserShare } from "../../Redux";
 import logo1 from "../../assets/images/logo-backup.webp";
 import bgLarge from "../../assets/images/header-bg3.webp";
 import profile from "../../assets/images/profile.png";
@@ -253,8 +253,8 @@ const DashboardStats = ({ itineraries = [], userId, refreshKey }) => {
           fetch(
             `https://www.linkedin.com/post-inspector/inspect?url=${encodeURIComponent(urlToShare)}`,
             { mode: "no-cors" },
-          ).catch(() => {});
-        } catch {}
+          ).catch(() => { });
+        } catch { }
 
         const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(urlToShare)}`;
         window.open(linkedinUrl, "_blank");

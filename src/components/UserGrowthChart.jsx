@@ -13,7 +13,7 @@ import {
 } from "chart.js";
 import { Line } from "react-chartjs-2";
 import { ArrowUp, ArrowDown } from "lucide-react";
-import { getTotalUsers } from "../api/adminService";
+import { getTotalUsers } from "../Redux";
 import { showToast } from "../utils/toast";
 
 ChartJS.register(
@@ -132,7 +132,7 @@ const UserGrowthChart = ({ fullView }) => {
     };
 
     return (
-        <div className={`user-card ${fullView === 1  ? "full-view" : ""}`}>
+        <div className={`user-card ${fullView === 1 ? "full-view" : ""}`}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <div className="user-data">
                     <h6>{labelName}</h6>
@@ -158,14 +158,14 @@ const UserGrowthChart = ({ fullView }) => {
                         ))}
                     </select>
                 </div>
-                
+
             </div>
 
-            <div style={{ width: "100%", height: "180px" }}>    
+            <div style={{ width: "100%", height: "180px" }}>
                 {loading ? (
                     <p style={{ textAlign: "center" }}>Loading...</p>
                 ) : (
-                        <Line data={data} options={options} />
+                    <Line data={data} options={options} />
                 )}
             </div>
         </div>

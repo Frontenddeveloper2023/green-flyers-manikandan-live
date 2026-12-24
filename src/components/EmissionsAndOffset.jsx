@@ -11,7 +11,7 @@ import {
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
 import { ArrowUp, ArrowDown } from "lucide-react";
-import { getEmissionAndOffsets } from "../api/userService";
+import { getEmissionAndOffsets } from "../Redux";
 
 ChartJS.register(
     CategoryScale,
@@ -55,7 +55,7 @@ const EmissionsAndOffset = ({ userId, unit = "kg CO₂", refreshKey, onTotalEmis
 
         if (userId) {
             fetchData();
-            
+
             // Poll every 5 seconds for live stats updates
             const intervalId = setInterval(() => {
                 fetchData(true);
@@ -89,7 +89,7 @@ const EmissionsAndOffset = ({ userId, unit = "kg CO₂", refreshKey, onTotalEmis
             legend: {
                 align: "start",
                 padding: { bottom: 12 },
-                labels: { 
+                labels: {
                     usePointStyle: true,
                     padding: 8,
                     boxWidth: 8,

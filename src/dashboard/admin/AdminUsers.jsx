@@ -28,7 +28,7 @@ import {
   itinarerayList,
   updateUser,
   toggleSignupSetting,
-} from "../../api/adminService";
+} from "../../Redux";
 import { timeAgo } from "../../timeAgo";
 
 const AdminUsers = () => {
@@ -332,8 +332,8 @@ const AdminUsers = () => {
           response?.data?.allow_global_signup !== undefined
             ? Number(response.data.allow_global_signup)
             : response?.data?.data?.allow_global_signup !== undefined
-            ? Number(response.data.data.allow_global_signup)
-            : nextValue;
+              ? Number(response.data.data.allow_global_signup)
+              : nextValue;
 
         setAllowGlobalSignup(updatedVal);
         localStorage.setItem("allow_global_signup", String(updatedVal));
@@ -546,9 +546,8 @@ const AdminUsers = () => {
                 Allow Global Signup
               </span>
               <span
-                className={`admin-signup-toggle-status ${
-                  allowGlobalSignup === 1 ? "active" : "inactive"
-                }`}
+                className={`admin-signup-toggle-status ${allowGlobalSignup === 1 ? "active" : "inactive"
+                  }`}
               >
                 {allowGlobalSignup === 1
                   ? "Allow Global Users"
@@ -679,11 +678,10 @@ const AdminUsers = () => {
                               <User size={14} /> {user.name}
                               {user.allowGlobalSignup !== undefined && (
                                 <span
-                                  className={`text-[10px] px-1.5 py-0.5 rounded font-medium ml-1.5 ${
-                                    user.allowGlobalSignup === 1
+                                  className={`text-[10px] px-1.5 py-0.5 rounded font-medium ml-1.5 ${user.allowGlobalSignup === 1
                                       ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                       : "bg-amber-50 text-amber-700 border border-amber-200"
-                                  }`}
+                                    }`}
                                   title={
                                     user.allowGlobalSignup === 1
                                       ? "Global User (1)"

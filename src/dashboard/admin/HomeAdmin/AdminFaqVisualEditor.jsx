@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import "./AdminFaqVisualEditor.css";
 import DynamicIcon from "../../../components/DynamicIcon";
 import { showToast } from "../../../utils/toast";
-import { getFAQVisual, updateFAQVisual } from "../../../api/manageHome";
+import { getFAQVisual, updateFAQVisual } from "../../../Redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Loader } from "lucide-react";
 import { faSave } from "@fortawesome/free-solid-svg-icons";

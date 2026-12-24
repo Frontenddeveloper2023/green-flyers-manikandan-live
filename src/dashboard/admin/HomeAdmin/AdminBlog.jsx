@@ -35,8 +35,9 @@ import {
   toggleBlogStatus,
   toggleCategoryStatus,
   toggleCategorySidebar,
-} from "../../../api/blogService";
-import { getCalltoAction2, updateCalltoAction2 } from "../../../api/manageHome";
+  getCalltoAction2,
+  updateCalltoAction2,
+} from "../../../Redux";
 
 const AdminBlog = () => {
   const [activeSubTab, setActiveSubTab] = useState("categories"); // 'categories' | 'blogs'

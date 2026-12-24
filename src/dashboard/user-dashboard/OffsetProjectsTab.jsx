@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { getVendor } from "../../api/userService";
+import { getVendor } from "../../Redux";
 const VendorLogo = ({ vendor }) => {
     const [imgError, setImgError] = useState(false);
 
