@@ -1,5 +1,5 @@
 // src/Redux/authApi.js
-import { baseApi } from "./baseApi";
+import { baseApi, getCsrfCookieUrl } from "./baseApi";
 
 /**
  * Auth, CSRF bootstrap, Admin Auth & Google OAuth userinfo endpoints.
@@ -9,7 +9,7 @@ export const authApi = baseApi.injectEndpoints({
     // Laravel Sanctum CSRF cookie (full URL outside VITE_API_URL)
     bootstrapCsrf: builder.query({
       query: () => ({
-        url: `${import.meta.env.VITE_BACKEND_URL}/sanctum/csrf-cookie`,
+        url: getCsrfCookieUrl(),
         method: "GET",
         credentials: "include",
         // Sanctum responds with 204 No Content

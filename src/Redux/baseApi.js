@@ -44,8 +44,26 @@ const externalBaseQuery = fetchBaseQuery({
   },
 });
 
+export const getCsrfCookieUrl = () => {
+  const backendUrl = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/+$/, "");
+  if (/^https?:\/\//i.test(backendUrl)) {
+    return `${backendUrl}/sanctum/csrf-cookie`;
+  }
+  const origin =
+    typeof window !== "undefined" ? window.location.origin : "";
+  const path = backendUrl
+    ? backendUrl.startsWith("/")
+      ? backendUrl
+      : `/${backendUrl}`
+    : "";
+  return `${origin}${path}/sanctum/csrf-cookie`;
+};
+
 const isExternalRequest = (url) => {
   if (!url || !/^https?:\/\//i.test(url)) return false;
+  if (typeof window !== "undefined" && url.startsWith(window.location.origin)) {
+    return false;
+  }
   const apiBase = import.meta.env.VITE_API_URL || "";
   const backendBase = import.meta.env.VITE_BACKEND_URL || "";
   if (apiBase && url.startsWith(apiBase)) return false;
@@ -61,7 +79,7 @@ const refreshCsrfCookie = async (api, extraOptions) => {
     csrfRefreshPromise = Promise.resolve(
       rawBaseQuery(
         {
-          url: `${import.meta.env.VITE_BACKEND_URL}/sanctum/csrf-cookie`,
+          url: getCsrfCookieUrl(),
           method: "GET",
           credentials: "include",
           responseHandler: "text",
