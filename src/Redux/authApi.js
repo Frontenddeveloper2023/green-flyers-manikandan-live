@@ -15,13 +15,13 @@ export const authApi = baseApi.injectEndpoints({
         // Sanctum responds with 204 No Content
         responseHandler: "text",
       }),
-      keepUnusedDataFor: 1800, // 30 min
+      keepUnusedDataFor: 0, // Never cache CSRF cookie request
     }),
 
     // Restore current user session
     me: builder.query({
       query: () => "/auth/me",
-      keepUnusedDataFor: 300,
+      keepUnusedDataFor: 0, // Always check fresh session on server
       providesTags: ["User"],
     }),
 

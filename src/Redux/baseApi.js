@@ -33,24 +33,59 @@ const rawBaseQuery = fetchBaseQuery({
   },
 });
 
+// Shared in-flight promise so concurrent 419 responses trigger only one CSRF refresh
+let csrfRefreshPromise = null;
+
+const refreshCsrfCookie = async (api, extraOptions) => {
+  if (!csrfRefreshPromise) {
+    csrfRefreshPromise = Promise.resolve(
+      rawBaseQuery(
+        {
+          url: `${import.meta.env.VITE_BACKEND_URL}/sanctum/csrf-cookie`,
+          method: "GET",
+          credentials: "include",
+          responseHandler: "text",
+        },
+        api,
+        extraOptions
+      )
+    ).finally(() => {
+      csrfRefreshPromise = null;
+    });
+  }
+  return csrfRefreshPromise;
+};
+
 /**
  * Wrapper baseQuery that:
+ *  - Handles 419 (CSRF token expired / mismatch) by refreshing the Sanctum CSRF cookie and retrying once
  *  - Handles 401 session expiration by dispatching logout() (no circular store import!)
  *  - Handles network failures by emitting the existing "network-error" window event
  *  - Allows optional full-URL overrides (e.g. Sanctum CSRF cookie or Google OAuth userinfo)
  */
 const baseQueryWithInterceptor = async (args, api, extraOptions) => {
-  const result = await rawBaseQuery(args, api, extraOptions);
+  let result = await rawBaseQuery(args, api, extraOptions);
+
+  const requestUrl = typeof args === "string" ? args : args?.url || "";
+  const isCsrfRequest = requestUrl.includes("/sanctum/csrf-cookie");
+
+  // 1. Handle 419 (CSRF token expired / session regenerated) -> refresh CSRF & retry once
+  if (result.error?.status === 419 && !isCsrfRequest) {
+    const csrfResult = await refreshCsrfCookie(api, extraOptions);
+    if (!csrfResult.error) {
+      result = await rawBaseQuery(args, api, extraOptions);
+    }
+  }
 
   if (result.error) {
     const status = result.error.status;
 
-    // 1. Handle 401 (Session expired)
+    // 2. Handle 401 (Session expired)
     if (status === 401) {
       api.dispatch(logout());
     }
 
-    // 2. Handle Network Error (Server unreachable / offline)
+    // 3. Handle Network Error (Server unreachable / offline)
     if (status === "FETCH_ERROR" && typeof window !== "undefined") {
       window.dispatchEvent(new Event("network-error"));
     }
