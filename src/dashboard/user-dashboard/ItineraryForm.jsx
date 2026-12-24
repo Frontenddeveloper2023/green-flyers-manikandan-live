@@ -250,7 +250,7 @@ const ItineraryForm = ({ onSubmit, onCancel, editData, userId: propUserId }) => 
   const getAirport = (iata) => {
     if (!iata) return null;
 
-    const airport = airportsData.find(
+    const airport = allAirports.find(
       (a) =>
         a.iata?.toUpperCase() === iata.toUpperCase() ||
         a.icao?.toUpperCase() === iata.toUpperCase(),

@@ -33,6 +33,26 @@ const rawBaseQuery = fetchBaseQuery({
   },
 });
 
+const externalBaseQuery = fetchBaseQuery({
+  baseUrl: "",
+  credentials: "omit",
+  prepareHeaders: (headers) => {
+    if (!headers.has("Accept")) {
+      headers.set("Accept", "application/json");
+    }
+    return headers;
+  },
+});
+
+const isExternalRequest = (url) => {
+  if (!url || !/^https?:\/\//i.test(url)) return false;
+  const apiBase = import.meta.env.VITE_API_URL || "";
+  const backendBase = import.meta.env.VITE_BACKEND_URL || "";
+  if (apiBase && url.startsWith(apiBase)) return false;
+  if (backendBase && url.startsWith(backendBase)) return false;
+  return true;
+};
+
 // Shared in-flight promise so concurrent 419 responses trigger only one CSRF refresh
 let csrfRefreshPromise = null;
 
@@ -58,19 +78,23 @@ const refreshCsrfCookie = async (api, extraOptions) => {
 
 /**
  * Wrapper baseQuery that:
+ *  - Skips Laravel custom headers (X-Requested-With, X-XSRF-TOKEN) for external third-party URLs
  *  - Handles 419 (CSRF token expired / mismatch) by refreshing the Sanctum CSRF cookie and retrying once
  *  - Handles 401 session expiration by dispatching logout() (no circular store import!)
  *  - Handles network failures by emitting the existing "network-error" window event
  *  - Allows optional full-URL overrides (e.g. Sanctum CSRF cookie or Google OAuth userinfo)
  */
 const baseQueryWithInterceptor = async (args, api, extraOptions) => {
-  let result = await rawBaseQuery(args, api, extraOptions);
-
   const requestUrl = typeof args === "string" ? args : args?.url || "";
+  const isExternal = isExternalRequest(requestUrl);
+  const executeQuery = isExternal ? externalBaseQuery : rawBaseQuery;
+
+  let result = await executeQuery(args, api, extraOptions);
+
   const isCsrfRequest = requestUrl.includes("/sanctum/csrf-cookie");
 
   // 1. Handle 419 (CSRF token expired / session regenerated) -> refresh CSRF & retry once
-  if (result.error?.status === 419 && !isCsrfRequest) {
+  if (!isExternal && result.error?.status === 419 && !isCsrfRequest) {
     const csrfResult = await refreshCsrfCookie(api, extraOptions);
     if (!csrfResult.error) {
       result = await rawBaseQuery(args, api, extraOptions);
@@ -81,7 +105,7 @@ const baseQueryWithInterceptor = async (args, api, extraOptions) => {
     const status = result.error.status;
 
     // 2. Handle 401 (Session expired)
-    if (status === 401) {
+    if (!isExternal && status === 401) {
       api.dispatch(logout());
     }
 

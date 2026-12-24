@@ -334,11 +334,11 @@ const BlogList = () => {
               value={selectedCategory}
               onChange={(e) => handleSelectCategory(e.target.value)}
               aria-label="Select blog category"
-              className="md:!hidden !w-[135px] xs:!w-[155px] !shrink-0 !py-1.5 !px-2.5 !text-[13px] !font-medium !bg-white !border !border-[#c8e6c9] !rounded-xl !text-[#0369a1] focus:!outline-none focus:!border-[#2e7d32] !cursor-pointer"
+              className="md:!hidden !w-[145px] xs:!w-[165px] !shrink-0 !py-1.5 !px-2.5 !text-[13px] !font-medium !bg-white !border !border-[#c8e6c9] !rounded-xl !text-[#0369a1] focus:!outline-none focus:!border-[#2e7d32] !cursor-pointer"
             >
               {visibleCategories.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat}
+                  {cat === "All" ? "Select Category" : cat}
                 </option>
               ))}
             </select>
