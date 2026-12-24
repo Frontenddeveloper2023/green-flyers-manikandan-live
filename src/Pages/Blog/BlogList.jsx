@@ -14,8 +14,10 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import {
   useGetGreenSkiesHeaderQuery,
+  useGetPaginatedBlogsQuery,
   useGetBlogsQuery,
   useGetCategoriesQuery,
+  DEFAULT_BLOG_PAGE_LIMIT,
   DEFAULT_HEADER_CONFIG,
 } from "../../Redux/blogApi";
 import { slugify, matchBySlug } from "../../utils/slugHelper";
@@ -26,15 +28,29 @@ const BlogList = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const searchParam = searchParams.get("search");
 
+  const postsPerPage = DEFAULT_BLOG_PAGE_LIMIT;
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState(searchParam || "");
+  const [debouncedSearch, setDebouncedSearch] = useState(searchParam || "");
+
+  // Debounce search input so typing doesn't spam the API
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm.trim());
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
   const { data: headerData } = useGetGreenSkiesHeaderQuery();
-  const { data: backendBlogs, isLoading: blogsLoading } = useGetBlogsQuery();
   const { data: backendCats, isLoading: catsLoading } = useGetCategoriesQuery();
+  // Shared 1h-cached full blog list so empty categories (0 active blogs) stay hidden even when paginated
+  const { data: allBlogsList } = useGetBlogsQuery();
 
   const headerConfig = headerData || DEFAULT_HEADER_CONFIG;
-  const allPosts = useMemo(() => (Array.isArray(backendBlogs) ? backendBlogs : []), [backendBlogs]);
-  const allCategories = useMemo(() => {
-    if (!Array.isArray(backendCats) || backendCats.length === 0) return ["All"];
-    const sortedCats = [...backendCats]
+
+  const activeCategoryObjects = useMemo(() => {
+    if (!Array.isArray(backendCats)) return [];
+    return [...backendCats]
       .filter((c) => {
         if (typeof c === "object" && c !== null && c.isActive !== undefined) {
           return Boolean(c.isActive);
@@ -46,16 +62,54 @@ const BlogList = () => {
         const orderB = typeof b === "object" && b !== null ? (b.sort_order ?? b.order ?? 999) : 999;
         return Number(orderA) - Number(orderB);
       });
-    const stringCats = sortedCats.map((c) =>
+  }, [backendCats]);
+
+  const allCategories = useMemo(() => {
+    if (activeCategoryObjects.length === 0) return ["All"];
+    const stringCats = activeCategoryObjects.map((c) =>
       typeof c === "object" && c !== null ? c.name || c.category : String(c)
     );
     return stringCats.includes("All") ? stringCats : ["All", ...stringCats];
-  }, [backendCats]);
+  }, [activeCategoryObjects]);
+
+  // Resolve selected category from route param /greenskies/:categorySlug
+  const selectedCategory = useMemo(() => {
+    if (!categorySlug) return "All";
+    const found = matchBySlug(allCategories, categorySlug);
+    return found || categorySlug;
+  }, [categorySlug, allCategories]);
+
+  const selectedCategoryId = useMemo(() => {
+    if (!categorySlug || selectedCategory === "All") return undefined;
+    const match = activeCategoryObjects.find((c) => {
+      if (typeof c !== "object" || !c) return false;
+      const name = c.name || c.category || "";
+      return (
+        name.toLowerCase().trim() === String(selectedCategory).toLowerCase().trim() ||
+        slugify(name) === String(categorySlug).toLowerCase().trim()
+      );
+    });
+    return match?.id;
+  }, [categorySlug, selectedCategory, activeCategoryObjects]);
+
+  // Paginated blogs query (cached 1 hour per page/limit/search/category)
+  const { data: paginatedData, isLoading: blogsLoading } = useGetPaginatedBlogsQuery({
+    page: currentPage,
+    limit: postsPerPage,
+    search: debouncedSearch,
+    category: categorySlug ? categorySlug : "all",
+    category_id: selectedCategoryId,
+  });
+
+  const serverPagination = paginatedData?.pagination || null;
+  const hasServerPagination = Boolean(paginatedData?.hasServerPagination);
+  const allPosts = useMemo(
+    () => (Array.isArray(paginatedData?.blogs) ? paginatedData.blogs : []),
+    [paginatedData]
+  );
   const loading = blogsLoading || catsLoading;
 
-  const [searchTerm, setSearchTerm] = useState(searchParam || "");
-
-  // Filter blogs based on search keyword, selected category, and active status, sorted by sort_order
+  // Filter active posts & sort by sort_order
   const activePosts = useMemo(() => {
     return allPosts
       .filter((post) => {
@@ -70,30 +124,46 @@ const BlogList = () => {
       .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
   }, [allPosts]);
 
-  // Only display categories that have at least 1 active blog
+  // Hide categories that have 0 active blogs
   const visibleCategories = useMemo(() => {
+    const activeAllBlogs = (Array.isArray(allBlogsList) ? allBlogsList : []).filter((p) => {
+      if (p.isActive !== undefined && p.isActive !== null) return Boolean(p.isActive);
+      if (p.status) return String(p.status).toLowerCase() === "active";
+      return true;
+    });
+
     return allCategories.filter((cat) => {
       const catName = typeof cat === "object" && cat !== null ? (cat.name || cat.category || "") : String(cat || "");
       if (!catName) return false;
       if (catName === "All") return true;
-      return activePosts.some((p) => {
+
+      // Prefer backend count if provided on the category object
+      const catObj = activeCategoryObjects.find((c) => {
+        const name = typeof c === "object" && c !== null ? (c.name || c.category || "") : String(c || "");
+        return name.toLowerCase().trim() === catName.toLowerCase().trim();
+      });
+      if (catObj && typeof catObj === "object") {
+        const count =
+          catObj.blog_count ??
+          catObj.blogs_count ??
+          catObj.posts_count ??
+          catObj.count;
+        if (count !== undefined && count !== null) {
+          return Number(count) > 0;
+        }
+      }
+
+      // Fallback: check against cached active blogs list (wait until loaded so tabs don't flash)
+      if (!Array.isArray(allBlogsList)) return false;
+      return activeAllBlogs.some((p) => {
         const pCat = typeof p.category === "object" && p.category !== null ? (p.category.name || p.category.category || "") : String(p.category || "");
         return pCat.toLowerCase().trim() === catName.toLowerCase().trim();
       });
     }).map((c) => (typeof c === "object" && c !== null ? c.name || c.category || "" : String(c)));
-  }, [allCategories, activePosts]);
-
-  // Resolve selected category from route param /greenskies/:categorySlug
-  const selectedCategory = useMemo(() => {
-    if (!categorySlug) return "All";
-    const found = matchBySlug(visibleCategories, categorySlug);
-    return found || "All";
-  }, [categorySlug, visibleCategories]);
+  }, [allCategories, activeCategoryObjects, allBlogsList]);
 
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
   const [isMobileCategoryDrawerOpen, setIsMobileCategoryDrawerOpen] = useState(false);
-  const postsPerPage = 6;
 
   // Current base path configured by admin (e.g. "/greenskies" or custom path)
   const basePath = useMemo(() => {
@@ -147,25 +217,31 @@ const BlogList = () => {
     setCurrentPage(1);
   }, [searchTerm, selectedCategory]);
 
-  // Filter blogs based on search keyword, selected category, and active status
+  // Use server-side pagination when backend returns `pagination`; fallback to client-side slice otherwise
   const filteredPosts = useMemo(() => {
+    if (hasServerPagination) return activePosts;
     return activePosts.filter((post) => {
       const matchesCategory =
         selectedCategory === "All" ||
         (post.category && post.category.toLowerCase().trim() === selectedCategory.toLowerCase().trim());
-      const term = searchTerm.toLowerCase().trim();
+      const term = debouncedSearch.toLowerCase().trim();
       const matchesSearch =
         !term ||
-        (post.title && post.title.toLowerCase().includes(term));
+        (post.title && post.title.toLowerCase().includes(term)) ||
+        (post.meta_keywords && post.meta_keywords.toLowerCase().includes(term));
       return matchesCategory && matchesSearch;
     });
-  }, [searchTerm, selectedCategory, activePosts]);
+  }, [hasServerPagination, debouncedSearch, selectedCategory, activePosts]);
 
-  const totalPages = Math.ceil(filteredPosts.length / postsPerPage);
+  const totalPages = hasServerPagination
+    ? Number(serverPagination?.last_page || 1)
+    : Math.ceil(filteredPosts.length / postsPerPage);
+
   const paginatedPosts = useMemo(() => {
+    if (hasServerPagination) return activePosts;
     const startIndex = (currentPage - 1) * postsPerPage;
     return filteredPosts.slice(startIndex, startIndex + postsPerPage);
-  }, [filteredPosts, currentPage, postsPerPage]);
+  }, [hasServerPagination, activePosts, filteredPosts, currentPage, postsPerPage]);
 
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);

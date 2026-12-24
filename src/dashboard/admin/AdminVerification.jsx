@@ -17,8 +17,8 @@ import {
   Home,
   ArrowRight,
   Loader,
+  ShieldCheck as MdOutlineDomainVerification,
 } from "lucide-react";
-import { MdOutlineDomainVerification } from "react-icons/md";
 import { showToast } from "../../utils/toast";
 import VerifyCerificate from "./VerifyCerificate";
 import verificationTickMark from "/verification-tick-mark.png";

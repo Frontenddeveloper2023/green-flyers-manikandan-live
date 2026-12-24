@@ -5,6 +5,7 @@ import { store } from "../app/store";
 import { authApi } from "./authApi";
 import {
   blogApi,
+  DEFAULT_BLOG_PAGE_LIMIT,
   DEFAULT_HEADER_CONFIG,
   DEFAULT_BLOG_CTA_CONFIG,
   getBlogImageUrl,
@@ -417,6 +418,29 @@ export const getAdminBlogs = async () => {
       .unwrap();
   } catch {
     return [];
+  }
+};
+
+export const getPaginatedBlogs = async (params = {}) => {
+  try {
+    return await store
+      .dispatch(
+        blogApi.endpoints.getPaginatedBlogs.initiate(params, {
+          subscribe: false,
+        })
+      )
+      .unwrap();
+  } catch {
+    return {
+      blogs: [],
+      pagination: {
+        total: 0,
+        per_page: params?.limit || DEFAULT_BLOG_PAGE_LIMIT,
+        current_page: params?.page || 1,
+        last_page: 1,
+      },
+      hasServerPagination: false,
+    };
   }
 };
 

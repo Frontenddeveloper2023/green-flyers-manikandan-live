@@ -1,9 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { FaUserEdit } from "react-icons/fa";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { FaUpload } from "react-icons/fa6";
 import { showToast } from "../../utils/toast";
-import { FileText, X } from "lucide-react";
+import { FileText, X, UserPen as FaUserEdit, Upload as FaUpload } from "lucide-react";
 
 import {
   faBell,

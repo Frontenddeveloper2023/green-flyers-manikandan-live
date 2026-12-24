@@ -11,9 +11,7 @@ import {
   User as UserIcon,
   ChevronDown,
 } from "lucide-react";
-import { Eye, EyeOff, Lock, LockOpen } from "lucide-react";
-import { MdPassword } from "react-icons/md";
-import { CgMenuLeft } from "react-icons/cg";
+import { Eye, EyeOff, Lock, LockOpen, KeyRound as MdPassword, Menu as CgMenuLeft } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { clearAuth } from "../../slices/adminSlice";
 import {

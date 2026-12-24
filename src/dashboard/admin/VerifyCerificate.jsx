@@ -11,9 +11,8 @@ import {
   emailSend,
   downloadOffsetsCertificate,
 } from "../../Redux";
-import { VscGitStashApply } from "react-icons/vsc";
 import checkIcon from "/check.png";
-import { Loader, X } from "lucide-react";
+import { Loader, X, CheckCircle2 as VscGitStashApply } from "lucide-react";
 import "./admin.css";
 
 const VerifyCerificate = ({

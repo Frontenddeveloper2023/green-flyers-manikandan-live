@@ -15,11 +15,13 @@ import {
     ChevronsRight,
     ChevronsLeft,
     Sidebar,
-    Mail
+    Mail,
+    SquarePen as FaEdit,
+    FileText as FaFileContract,
+    Newspaper as FaNewspaper,
+    ShieldCheck as AiOutlineFileProtect,
+    ArrowLeftRight as TbTransfer,
 } from 'lucide-react';
-import { FaEdit, FaFileContract, FaNewspaper } from "react-icons/fa";
-import { AiOutlineFileProtect } from "react-icons/ai";
-import { TbTransfer } from "react-icons/tb";
 import React, { useRef, useEffect, } from "react";
 import logo from '../../assets/images/logo.webp'
 import { useNavigate } from 'react-router-dom';

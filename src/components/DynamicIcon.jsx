@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 
-// Inline SVG components to prevent Rollup from hoisting massive react-icons packs statically
+// Inline SVG components for landing page (instant paint, zero network requests)
 const GoGoal = (props) => (
   <svg stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" height="1.2em" width="1.2em" {...props}>
     <circle cx="12" cy="12" r="10" />
@@ -47,102 +47,233 @@ const FaShieldAlt = (props) => (
   </svg>
 );
 
-// Static icons for landing page (avoid fetching full packs on initial paint)
 const staticIcons = {
-    GoGoal,
-    FiTrendingUp,
-    FaHandshake,
-    LuMilestone,
-    FaLeaf,
-    FaShieldAlt
+  GoGoal,
+  FiTrendingUp,
+  FaHandshake,
+  LuMilestone,
+  FaLeaf,
+  FaShieldAlt,
 };
 
-// Packs map to dynamic imports
-const packMap = {
-    fa: () => import("react-icons/fa"),
-    fa6: () => import("react-icons/fa6"),
-    md: () => import("react-icons/md"),
-    io: () => import("react-icons/io5"),
-    io5: () => import("react-icons/io5"),
-    gi: () => import("react-icons/gi"),
-    ai: () => import("react-icons/ai"),
-    bi: () => import("react-icons/bi"),
-    bs: () => import("react-icons/bs"),
-    fi: () => import("react-icons/fi"),
-    ri: () => import("react-icons/ri"),
-    tb: () => import("react-icons/tb"),
-    gr: () => import("react-icons/gr"),
-    si: () => import("react-icons/si"),
-    pi: () => import("react-icons/pi"),
-    lu: () => import("react-icons/lu"),
-    im: () => import("react-icons/im"),
-    go: () => import("react-icons/go"),
-    vsc: () => import("react-icons/vsc"),
-    tfi: () => import("react-icons/tfi"),
-    sl: () => import("react-icons/sl"),
-    cg: () => import("react-icons/cg"),
+// Maps react-icons prefixes -> candidate Iconify collections (tries in order if one misses)
+const prefixToIconify = [
+  ["Fa6", ["fa6-solid", "fa6-regular", "fa6-brands"]],
+  ["Vsc", ["codicon"]],
+  ["Tfi", ["themify"]],
+  ["Io5", ["ion"]],
+  ["Fa", ["fa-solid", "fa", "fa6-solid", "fa-regular", "fa-brands"]],
+  ["Md", ["mdi", "ic"]],
+  ["Io", ["ion"]],
+  ["Gi", ["game-icons"]],
+  ["Ai", ["ant-design"]],
+  ["Bi", ["bx"]],
+  ["Bs", ["bi"]],
+  ["Fi", ["lucide", "fe"]],
+  ["Ri", ["ri"]],
+  ["Tb", ["tabler"]],
+  ["Gr", ["grommet-icons"]],
+  ["Si", ["simple-icons"]],
+  ["Pi", ["ph"]],
+  ["Lu", ["lucide"]],
+  ["Im", ["icomoon-free"]],
+  ["Go", ["octicon"]],
+  ["Sl", ["simple-line-icons"]],
+  ["Cg", ["gg"]],
+  ["Ci", ["circum"]],
+  ["Di", ["devicon", "devicon-plain"]],
+  ["Fc", ["flat-color-icons"]],
+  ["Hi2", ["heroicons"]],
+  ["Hi", ["heroicons-outline", "heroicons-solid", "heroicons"]],
+  ["Lia", ["la"]],
+  ["Rx", ["radix-icons"]],
+  ["Ti", ["typcn"]],
+  ["Wi", ["wi"]],
+];
+
+const toKebabCase = (str) =>
+  str
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
+    .replace(/_/g, "-")
+    .toLowerCase();
+
+/**
+ * Generates candidate Iconify SVG URLs for either:
+ *  - Iconify format: "mdi:leaf", "fa:leaf", "lucide:plane"
+ *  - Legacy react-icons format: "FaLeaf", "MdHome", "IoAirplane", "FaRegHeart"
+ */
+export const resolveIconifyUrls = (name) => {
+  if (!name || typeof name !== "string") return [];
+  const trimmed = name.trim();
+  if (!trimmed) return [];
+
+  // Direct Iconify "prefix:icon" format
+  if (trimmed.includes(":")) {
+    const [prefix, icon] = trimmed.split(":");
+    if (!prefix || !icon) return [];
+    return [
+      `https://api.iconify.design/${encodeURIComponent(prefix)}/${encodeURIComponent(icon)}.svg`,
+    ];
+  }
+
+  // Legacy react-icons PascalCase name
+  for (const [prefix, collections] of prefixToIconify) {
+    if (trimmed.startsWith(prefix) && trimmed.length > prefix.length) {
+      let rest = trimmed.slice(prefix.length);
+      // Handle FaReg* / MdOutline* prefixes gracefully
+      const strippedOutline = rest.replace(/^Outline/, "");
+      const strippedReg = rest.replace(/^Reg/, "");
+      const kebab = toKebabCase(rest);
+      const kebabWithDigitHyphen = kebab.replace(/([a-z])(\d)/g, "$1-$2");
+      const slugSet = new Set([
+        kebab,
+        kebabWithDigitHyphen,
+        toKebabCase(strippedOutline),
+        toKebabCase(strippedReg),
+      ]);
+
+      // Ant Design naming: AiFillAlert -> alert-filled, AiOutlineAlert -> alert-outlined, AiTwotoneAlert -> alert-twotone
+      if (prefix === "Ai") {
+        if (rest.startsWith("Fill")) slugSet.add(`${toKebabCase(rest.slice(4))}-filled`);
+        if (rest.startsWith("Outline")) slugSet.add(`${toKebabCase(rest.slice(7))}-outlined`);
+        if (rest.startsWith("Twotone")) slugSet.add(`${toKebabCase(rest.slice(7))}-twotone`);
+      }
+
+      // BoxIcons naming: BiSolidAlarm -> bxs-alarm, BiLogoGithub -> bxl-github, BiAlarm -> bx-alarm
+      if (prefix === "Bi") {
+        if (rest.startsWith("Solid")) slugSet.add(`bxs-${toKebabCase(rest.slice(5))}`);
+        else if (rest.startsWith("Logo")) slugSet.add(`bxl-${toKebabCase(rest.slice(4))}`);
+        else slugSet.add(`bx-${kebab}`);
+      }
+
+      // Remix / Tabler / Heroicons suffix variations
+      if (prefix === "Ri") {
+        slugSet.add(kebab);
+      }
+
+      const slugs = Array.from(slugSet).filter(Boolean);
+
+      const urls = [];
+      for (const collection of collections) {
+        for (const slug of slugs) {
+          urls.push(`https://api.iconify.design/${collection}/${slug}.svg`);
+        }
+      }
+      return urls;
+    }
+  }
+
+  return [];
 };
 
-// Helper to guess pack from name (e.g. FaUser -> fa)
-const getPackName = (name) => {
-    if (!name) return null;
-    if (name.startsWith("Fa6")) return "fa6";
-    if (name.startsWith("Fa")) return "fa";
-    if (name.startsWith("Md")) return "md";
-    if (name.startsWith("Io")) return "io5";
-    if (name.startsWith("Gi")) return "gi";
-    if (name.startsWith("Ai")) return "ai";
-    if (name.startsWith("Bi")) return "bi";
-    if (name.startsWith("Bs")) return "bs";
-    if (name.startsWith("Fi")) return "fi";
-    if (name.startsWith("Ri")) return "ri";
-    if (name.startsWith("Tb")) return "tb";
-    if (name.startsWith("Gr")) return "gr";
-    if (name.startsWith("Si")) return "si";
-    if (name.startsWith("Pi")) return "pi";
-    if (name.startsWith("Lu")) return "lu";
-    if (name.startsWith("Im")) return "im";
-    if (name.startsWith("Go")) return "go";
-    if (name.startsWith("Vsc")) return "vsc";
-    if (name.startsWith("Tfi")) return "tfi";
-    if (name.startsWith("Sl")) return "sl";
-    if (name.startsWith("Cg")) return "cg";
+export const resolveIconifyUrl = (name) => resolveIconifyUrls(name)[0] || null;
 
+// In-memory cache so each icon is fetched at most ONCE per session
+const svgCache = new Map();
+const pendingCache = new Map();
+
+const fetchIconSvg = async (name) => {
+  if (svgCache.has(name)) return svgCache.get(name);
+  if (pendingCache.has(name)) return pendingCache.get(name);
+
+  const promise = (async () => {
+    const urls = resolveIconifyUrls(name);
+    for (const url of urls) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const text = await res.text();
+        if (text && text.includes("<svg")) {
+          // Ensure SVG inherits parent text color cleanly
+          const normalized = text
+            .replace(/width="[^"]*"/, 'width="100%"')
+            .replace(/height="[^"]*"/, 'height="100%"');
+          svgCache.set(name, normalized);
+          return normalized;
+        }
+      } catch {
+        // Try next candidate URL
+      }
+    }
+    svgCache.set(name, null);
     return null;
+  })();
+
+  pendingCache.set(name, promise);
+  try {
+    return await promise;
+  } finally {
+    pendingCache.delete(name);
+  }
 };
 
-export default function DynamicIcon({ name, ...props }) {
-    const [IconComponent, setIconComponent] = useState(null);
+export default function DynamicIcon({
+  name,
+  size = "1.2em",
+  className = "",
+  style = {},
+  ...props
+}) {
+  const StaticIcon = name ? staticIcons[name] : null;
+  const [svgMarkup, setSvgMarkup] = useState(() =>
+    name && svgCache.has(name) ? svgCache.get(name) : null
+  );
 
-    useEffect(() => {
-        if (!name) return;
-
-        if (staticIcons[name]) {
-            setIconComponent(() => staticIcons[name]);
-            return;
-        }
-
-        const pack = getPackName(name);
-
-        if (pack && packMap[pack]) {
-            // Dynamically import the chunk
-            packMap[pack]()
-                .then((module) => {
-                    if (module[name]) {
-                        setIconComponent(() => module[name]);
-                    } else {
-                        console.warn(`Icon "${name}" not found in pack "${pack}"`);
-                    }
-                })
-                .catch((err) => {
-                    console.error(`Failed to load icon pack "${pack}"`, err);
-                });
-        }
-    }, [name]);
-
-    if (!IconComponent) {
-        return null; // or return a Skeleton / placeholder?
+  useEffect(() => {
+    if (!name || staticIcons[name]) return;
+    if (svgCache.has(name)) {
+      setSvgMarkup(svgCache.get(name));
+      return;
     }
 
-    return <IconComponent {...props} />;
+    let active = true;
+    fetchIconSvg(name).then((markup) => {
+      if (active) setSvgMarkup(markup);
+    });
+    return () => {
+      active = false;
+    };
+  }, [name]);
+
+  if (!name) return null;
+
+  // 1. Instant inline static icons for landing page
+  if (StaticIcon) {
+    return (
+      <StaticIcon
+        className={className}
+        style={style}
+        width={size}
+        height={size}
+        {...props}
+      />
+    );
+  }
+
+  // 2. Zero-bundle Iconify inline SVG (inherits `color: currentColor` reliably everywhere!)
+  if (!svgMarkup) return null;
+
+  const dimension = typeof size === "number" ? `${size}px` : size;
+
+  return (
+    <span
+      role="img"
+      aria-label={name}
+      className={className}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: dimension,
+        height: dimension,
+        lineHeight: 1,
+        verticalAlign: "middle",
+        flexShrink: 0,
+        ...style,
+      }}
+      dangerouslySetInnerHTML={{ __html: svgMarkup }}
+      {...props}
+    />
+  );
 }

@@ -14,15 +14,15 @@ import {
   ArrowLeft,
   Upload,
   TableProperties,
+  MapPinned as FaMapMarkedAlt,
+  Filter as FiFilter,
 } from "lucide-react";
-import { FaMapMarkedAlt } from "react-icons/fa";
 import "./Dashboard.css";
 import ItineraryForm from "./ItineraryForm";
 import ItineraryList from "./ItineraryList";
 import DashboardStats from "./DashboardStats";
 import OffsetVendors from "./OffsetVendors";
 import DashboardHeader from "./DashboardHeader";
-import { FiFilter } from "react-icons/fi";
 import { showToast } from "../../utils/toast";
 import Swal from "sweetalert2";
 import Footer from "../../Pages/Footer/Footer";
@@ -34,7 +34,7 @@ import {
   updateItinerary,
 } from "../../Redux";
 import { useSelector } from "react-redux";
-import airportsData from "../../data/airports.json";
+// airports.json is loaded lazily below to shrink the Dashboard chunk
 import Loader from "../../components/Loader/Loader";
 
 // --- Helper Functions & Constants ---
@@ -175,26 +175,35 @@ const Dashboard = () => {
 
   // --- Memoized Data ---
 
-  // Process airports efficiently
-  const allAirports = useMemo(() => {
-    try {
-      return airportsData
-        .filter((airport) => airport.country === "IN")
-        .map((airport) => ({
-          code: airport.iata || airport.icao || "",
-          iata: airport.iata || "",
-          icao: airport.icao || "",
-          name: airport.name || "Unknown Airport",
-          city: airport.city || "Unknown",
-          country: airport.country,
-          lat: airport.lat ? Number(airport.lat) : null,
-          lng: airport.lng ? Number(airport.lng) : null,
-        }))
-        .sort((a, b) => a.city.localeCompare(b.city));
-    } catch (err) {
-      console.error("Error processing airports:", err);
-      return [];
-    }
+  // Load airports lazily (split into its own cacheable chunk)
+  const [allAirports, setAllAirports] = useState([]);
+  useEffect(() => {
+    let active = true;
+    import("../../data/airports.json")
+      .then((module) => {
+        if (!active) return;
+        const airportsData = module.default || [];
+        const processed = airportsData
+          .filter((airport) => airport.country === "IN")
+          .map((airport) => ({
+            code: airport.iata || airport.icao || "",
+            iata: airport.iata || "",
+            icao: airport.icao || "",
+            name: airport.name || "Unknown Airport",
+            city: airport.city || "Unknown",
+            country: airport.country,
+            lat: airport.lat ? Number(airport.lat) : null,
+            lng: airport.lng ? Number(airport.lng) : null,
+          }))
+          .sort((a, b) => a.city.localeCompare(b.city));
+        setAllAirports(processed);
+      })
+      .catch((err) => {
+        console.error("Error processing airports:", err);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Date constraints

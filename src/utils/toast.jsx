@@ -1,6 +1,6 @@
 import React from "react";
 import { toast } from "react-toastify";
-import { FiCheck, FiInfo, FiX } from "react-icons/fi";
+import { Check as FiCheck, Info as FiInfo, X as FiX } from "lucide-react";
 
 const ToastContent = ({ iconComponent, message, bgClass }) => (
   <div style={{ display: "flex", alignItems: "center", gap: "14px", width: "100%" }}>

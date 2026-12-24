@@ -1,13 +1,11 @@
 // src/components/admin/AdminDashboard.jsx
 import React from 'react';
-import { Plane, Home, ArrowRight, User2, User, Loader } from 'lucide-react';
+import { Plane, Home, ArrowRight, User2, User, Loader, Trees as LuTreePalm, FolderKanban as GoProjectRoadmap } from 'lucide-react';
 import UserGrowthChart from '../../components/UserGrowthChart';
-import CarbonOffsetProgressChart from '../../components/CarbonOffsetProgressChart'; // Add this import
+import CarbonOffsetProgressChart from '../../components/CarbonOffsetProgressChart';
 import { useState, useEffect } from 'react';
 import EmissionsChart from '../../components/EmissionsChart';
 import UserOffsetDistribution from '../../components/UserOffsetDistribution';
-import { LuTreePalm } from "react-icons/lu";
-import { GoProjectRoadmap } from "react-icons/go";
 import emission from "/emission-icon.png";
 import ProjectType from '../../components/projectType';
 import { useNavigate } from 'react-router-dom';

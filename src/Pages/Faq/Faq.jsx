@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FaPlus, FaMinus } from "react-icons/fa";
+import { Plus as FaPlus, Minus as FaMinus } from "lucide-react";
 // import * as FaIcons from "react-icons/fa";
 import "./Faq.css";
 // import { getFAQ, getFAQVisual } from "../...../ReduxmanageHome"; // Removed

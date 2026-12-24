@@ -8,11 +8,19 @@ import {
   faGlobe,
   faUserCircle,
 } from "@fortawesome/free-solid-svg-icons";
-import { FaArrowLeft } from "react-icons/fa6";
 import { Link, useNavigate } from "react-router-dom";
 import { useGoogleLogin } from "@react-oauth/google";
-import { FcGoogle } from "react-icons/fc";
-import { MdEmail } from "react-icons/md";
+import { ArrowLeft as FaArrowLeft, Mail as MdEmail } from "lucide-react";
+const FcGoogle = ({ size = 20, style = {}, ...props }) => (
+  <img
+    src="https://api.iconify.design/logos/google-icon.svg"
+    alt="Google"
+    width={size}
+    height={size}
+    style={{ display: "inline-block", verticalAlign: "middle", ...style }}
+    {...props}
+  />
+);
 import { showToast } from "../../utils/toast";
 import { getCta1Prefix } from "../../utils/prefixHelper";
 

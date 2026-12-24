@@ -22,7 +22,7 @@ import {
 import { showToast } from "../../utils/toast";
 import Papa from "papaparse";
 import { getFlightEmission } from "../../Redux";
-import airportsData from "../../data/airports.json";
+// airports.json is loaded lazily inside fetchAirports() below
 import * as turf from "@turf/turf";
 
 const ItineraryForm = ({ onSubmit, onCancel, editData, userId: propUserId }) => {
@@ -110,6 +110,7 @@ const ItineraryForm = ({ onSubmit, onCancel, editData, userId: propUserId }) => 
       try {
         setLoading(true);
 
+        const { default: airportsData = [] } = await import("../../data/airports.json");
         // If your JSON is already an array of airports
         const transformedAirports = airportsData
           .filter((airport) => airport.country === "IN")

@@ -1,13 +1,10 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { ArrowLeft, Leaf, Upload, Plane, TableProperties } from 'lucide-react';
+import { ArrowLeft, Leaf, Upload, Plane, TableProperties, ChevronRight as FaChevronRight, ChevronLeft as FaChevronLeft, MapPinned as FaMapMarkedAlt } from 'lucide-react';
 import OffsetProjectsTab from './OffsetProjectsTab';
 import UploadCertificateTab from './UploadCertificateTab';
 import TripDetailsTab from './TripDetailsTab';
 import FlightRouteTab from './FlightRouteTab';
 import Pastoffsets from './Pastoffsets';
-import { FaChevronRight } from "react-icons/fa";
-import { FaChevronLeft } from "react-icons/fa";
-import { FaMapMarkedAlt } from "react-icons/fa";
 import { airportToState } from '../../constants/airportToState';
 
 const OffsetVendors = ({ onBack, itineraries = [], onUpdateItinerary, currentItineraryId, onUploadProof, onTabChange, activeTab: externalActiveTab, onRefresh }) => {

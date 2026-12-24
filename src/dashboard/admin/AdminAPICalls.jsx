@@ -1,8 +1,6 @@
 import React, { useMemo, useState, useEffect, useRef } from "react";
-import { Home, ArrowRight, Eye, Download, Plane } from "lucide-react";
+import { Home, ArrowRight, Eye, Download, Plane, Calendar as FaRegCalendarAlt, Filter as FiFilter } from "lucide-react";
 import DatePicker from "react-datepicker";
-import { FaRegCalendarAlt } from "react-icons/fa";
-import { FiFilter } from "react-icons/fi";
 import {
   getFreshAPIDetails,
   getFreshAPIDetailsFromDB,
@@ -10,7 +8,7 @@ import {
   getDeletedItineraryDetails,
 } from "../../Redux";
 import * as XLSX from "xlsx";
-import airportsData from "../../data/airports.json";
+// airports.json is loaded lazily below to shrink the AdminAPICalls chunk
 
 function AdminAPICalls() {
   const [freshAPI, setFreshAPI] = useState([]);
@@ -152,11 +150,22 @@ function AdminAPICalls() {
     };
   }, []);
 
-  // Initialize airports from the imported JSON data
+  // Initialize airports lazily (split into its own cacheable chunk)
   useEffect(() => {
-    // Use static data directly
-    setOriginAirports(airportsData);
-    setDestinationAirports(airportsData);
+    let active = true;
+    import("../../data/airports.json")
+      .then((module) => {
+        if (!active) return;
+        const data = module.default || [];
+        setOriginAirports(data);
+        setDestinationAirports(data);
+      })
+      .catch((err) => {
+        console.error("Failed to load airports data:", err);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleOriginChange = (e) => {

@@ -10,10 +10,12 @@ import {
   Trash2,
   Edit2,
   Calendar,
+  ArrowUp as FaArrowUp,
+  ArrowDown as FaArrowDown,
+  User as FaUser,
+  History as LuHistory,
 } from "lucide-react";
-import { FaArrowUp, FaArrowDown, FaUser } from "react-icons/fa";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
-import { LuHistory } from "react-icons/lu";
 import { showToast } from "../../utils/toast";
 import MapView from "../../components/Mapview";
 import OffsetProjectsTab from "./OffsetProjectsTab";

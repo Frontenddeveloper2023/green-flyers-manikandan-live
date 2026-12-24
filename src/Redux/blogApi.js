@@ -4,6 +4,9 @@ import { baseApi } from "./baseApi";
 const STORAGE_KEY_HEADER = "green_skies_header_config";
 const STORAGE_KEY_BLOG_CTA = "green_skies_blog_cta_config";
 
+export const DEFAULT_BLOG_PAGE_LIMIT =
+  Number(import.meta.env.VITE_BLOG_PAGE_LIMIT) || 6;
+
 export const DEFAULT_HEADER_CONFIG = {
   title: "Green Skies Newsroom",
   pageUrl: "/greenskies",
@@ -418,7 +421,7 @@ export const blogApi = baseApi.injectEndpoints({
       },
     }),
 
-    /* ---------------- BLOG POSTS ---------------- */
+    /* ---------------- BLOG POSTS (ALL — cached 1h) ---------------- */
     getBlogs: builder.query({
       keepUnusedDataFor: BLOG_CACHE_SECONDS,
       providesTags: ["Blogs"],
@@ -431,6 +434,70 @@ export const blogApi = baseApi.injectEndpoints({
           return { data: [] };
         }
         return { data: normalizeBlogs(res.data) };
+      },
+    }),
+
+    /* ---------------- BLOG POSTS (PAGINATED — cached 1h per query) ---------------- */
+    getPaginatedBlogs: builder.query({
+      keepUnusedDataFor: BLOG_CACHE_SECONDS,
+      providesTags: ["Blogs"],
+      async queryFn(arg = {}, _api, _extraOptions, baseQuery) {
+        const params = {};
+        if (arg.page !== undefined && arg.page !== null && arg.page !== "") {
+          params.page = Number(arg.page);
+        }
+        if (arg.limit !== undefined && arg.limit !== null && arg.limit !== "") {
+          params.limit = Number(arg.limit);
+        }
+        if (arg.search && String(arg.search).trim()) {
+          params.search = String(arg.search).trim();
+        }
+        if (arg.category && String(arg.category).trim()) {
+          params.category = String(arg.category).trim();
+        }
+        if (
+          arg.category_id !== undefined &&
+          arg.category_id !== null &&
+          arg.category_id !== ""
+        ) {
+          params.category_id = Number(arg.category_id);
+        }
+
+        let res = await baseQuery({ url: "/blogs", params });
+        if (res.error) {
+          res = await baseQuery({ url: "/admin/blogs", params });
+        }
+        if (res.error) {
+          return {
+            data: {
+              blogs: [],
+              pagination: {
+                total: 0,
+                per_page: params.limit || DEFAULT_BLOG_PAGE_LIMIT,
+                current_page: params.page || 1,
+                last_page: 1,
+              },
+            },
+          };
+        }
+
+        const blogs = normalizeBlogs(res.data);
+        const pagination = res.data?.pagination || {
+          total: blogs.length,
+          per_page: params.limit || blogs.length || DEFAULT_BLOG_PAGE_LIMIT,
+          current_page: params.page || 1,
+          last_page: params.limit
+            ? Math.max(1, Math.ceil(blogs.length / params.limit))
+            : 1,
+        };
+
+        return {
+          data: {
+            blogs,
+            pagination,
+            hasServerPagination: Boolean(res.data?.pagination),
+          },
+        };
       },
     }),
 
@@ -593,6 +660,8 @@ export const {
   useDeleteCategoryMutation,
   useGetBlogsQuery,
   useLazyGetBlogsQuery,
+  useGetPaginatedBlogsQuery,
+  useLazyGetPaginatedBlogsQuery,
   useReorderBlogsMutation,
   useToggleBlogStatusMutation,
   useSaveBlogMutation,

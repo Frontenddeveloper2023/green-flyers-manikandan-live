@@ -9,11 +9,10 @@ import {
   faCalendarAlt,
   faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
-import {
-  FaFacebookF,
-  FaWhatsapp,
-  FaLinkedinIn,
-} from "react-icons/fa";
+import DynamicIcon from "../../components/DynamicIcon";
+const FaFacebookF = (props) => <DynamicIcon name="fa6-brands:facebook-f" size="1em" {...props} />;
+const FaWhatsapp = (props) => <DynamicIcon name="fa6-brands:whatsapp" size="1em" {...props} />;
+const FaLinkedinIn = (props) => <DynamicIcon name="fa6-brands:linkedin-in" size="1em" {...props} />;
 
 import {
   useGetGreenSkiesHeaderQuery,

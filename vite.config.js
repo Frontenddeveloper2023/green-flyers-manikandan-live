@@ -75,8 +75,8 @@ export default defineConfig(({ mode }) => {
               // 11. AOS scroll animations
               if (id.includes("/aos/")) return "vendor-aos";
 
-              // 12. Axios + Redux (small but shared everywhere)
-              if (id.includes("axios") || id.includes("@reduxjs") || id.includes("react-redux") || id.includes("immer")) {
+              // 12. Redux (small but shared everywhere)
+              if (id.includes("@reduxjs") || id.includes("react-redux") || id.includes("immer")) {
                 return "vendor-state";
               }
 

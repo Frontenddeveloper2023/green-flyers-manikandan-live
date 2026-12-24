@@ -12,7 +12,7 @@ import {
   faEnvelope,
   faKey,
 } from "@fortawesome/free-solid-svg-icons";
-import { FaArrowLeft } from "react-icons/fa";
+import { ArrowLeft as FaArrowLeft } from "lucide-react";
 import "./admin.css";
 import { showToast } from "../../utils/toast";
 import { adminLogin, bootstrapCSRF, getBackGround } from "../../Redux";
