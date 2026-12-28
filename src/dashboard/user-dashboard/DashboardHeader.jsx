@@ -129,8 +129,8 @@ const DashboardHeader = ({ onOpenTripDetails }) => {
     // initial fetch
     fetchNotifications();
 
-    // poll every 10 seconds (NOT every second)
-    intervalId = setInterval(fetchNotifications, 5000);
+    // poll every 3 seconds
+    intervalId = setInterval(fetchNotifications, 3000);
 
     return () => clearInterval(intervalId);
   }, [userData.userId]);

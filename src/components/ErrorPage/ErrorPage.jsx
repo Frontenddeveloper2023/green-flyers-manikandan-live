@@ -1,8 +1,12 @@
 import React from "react";
-import { useRouteError, isRouteErrorResponse } from "react-router-dom";
-import { AlertTriangle, Compass, WifiOff } from "lucide-react";
+import { useRouteError, isRouteErrorResponse, Link } from "react-router-dom";
+import { AlertTriangle, Compass, WifiOff, ArrowLeft, Home } from "lucide-react";
 
-const ErrorPage = ({ isNotFound = false }) => {
+const ErrorPage = ({
+  isNotFound = false,
+  redirectTo = "",
+  redirectLabel = "",
+}) => {
   const error = useRouteError();
 
   const isRouteResponse = isRouteErrorResponse(error);
@@ -100,6 +104,38 @@ const ErrorPage = ({ isNotFound = false }) => {
             {rawMessage}
           </pre>
         )}
+
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {redirectTo ? (
+            <Link
+              to={redirectTo}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#2e7d32] text-white text-sm font-semibold hover:bg-[#1b5e20] transition-colors no-underline"
+              style={{ padding: "10px 22px", textDecoration: "none" }}
+            >
+              <ArrowLeft size={16} />
+              <span>{redirectLabel || "Go to Blog"}</span>
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#2e7d32] text-white text-sm font-semibold hover:bg-[#1b5e20] transition-colors no-underline"
+                style={{ padding: "10px 22px", textDecoration: "none" }}
+              >
+                <Home size={16} />
+                <span>Go to Home</span>
+              </Link>
+              <Link
+                to="/greenskies"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#2e7d32] text-[#2e7d32] bg-white text-sm font-semibold hover:bg-[#e8f5e9] transition-colors no-underline"
+                style={{ padding: "10px 22px", textDecoration: "none" }}
+              >
+                <ArrowLeft size={16} />
+                <span>Go to Blog</span>
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

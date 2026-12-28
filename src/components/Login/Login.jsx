@@ -776,7 +776,7 @@ const Login = () => {
                   By continuing, you agree to our{" "}
                   <Link
                     to="/TermsOfService"
-                    target="_blank"
+              
                     className="team !text-[#0369a1] !font-semibold hover:!underline"
                   >
                     Terms of Service
@@ -784,7 +784,7 @@ const Login = () => {
                   <span>and</span>{" "}
                   <Link
                     to="/privacyPolicy"
-                    target="_blank"
+    
                     className="team !text-[#0369a1] !font-semibold hover:!underline"
                   >
                     Privacy Policy

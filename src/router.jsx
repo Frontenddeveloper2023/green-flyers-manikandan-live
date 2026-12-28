@@ -94,12 +94,20 @@ export const GuestRoute = ({ children }) => {
   );
 };
 
-// Root layout wrapper with Suspense boundary for all lazy routes
-const RootLayout = () => (
-  <Suspense fallback={<Loader />}>
-    <Outlet />
-  </Suspense>
-);
+// Root layout wrapper with session restore & Suspense boundary for all lazy routes
+const RootLayout = () => {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    checkUserSession(dispatch);
+  }, [dispatch]);
+
+  return (
+    <Suspense fallback={<Loader />}>
+      <Outlet />
+    </Suspense>
+  );
+};
 
 // Helper to build redirect routes for an alternate prefix
 const createPrefixRedirects = (altPrefix, targetPrefix) => [

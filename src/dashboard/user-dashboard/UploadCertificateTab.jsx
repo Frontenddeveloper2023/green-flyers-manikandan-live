@@ -32,7 +32,27 @@ const UploadCertificateTab = ({
   const [selectedProjectTypes, setSelectedProjectTypes] = useState([]);
   const [selectedContribution, setSelectedContribution] = useState("");
   const [showProjectTypeDropdown, setShowProjectTypeDropdown] = useState(false);
+  const [dropdownDirection, setDropdownDirection] = useState("down");
   const projectTypeRef = useRef(null);
+
+  const updateDropdownDirection = () => {
+    if (!projectTypeRef.current) return;
+    const rect = projectTypeRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    setDropdownDirection(spaceBelow < 220 && spaceAbove > spaceBelow ? "up" : "down");
+  };
+
+  useEffect(() => {
+    if (!showProjectTypeDropdown) return;
+    updateDropdownDirection();
+    window.addEventListener("scroll", updateDropdownDirection, true);
+    window.addEventListener("resize", updateDropdownDirection);
+    return () => {
+      window.removeEventListener("scroll", updateDropdownDirection, true);
+      window.removeEventListener("resize", updateDropdownDirection);
+    };
+  }, [showProjectTypeDropdown]);
   const fileInputRef = useRef(null);
   const [otherContribution, setOtherContribution] = useState("");
   const [showOtherContribution, setShowOtherContribution] = useState(false);
@@ -281,6 +301,7 @@ const UploadCertificateTab = ({
                     className={`offset-select offset-tag-trigger ${selectedContribution === "Others" ? "disabled" : ""}`}
                     onClick={() => {
                       if (selectedContribution === "Others") return;
+                      updateDropdownDirection();
                       setShowProjectTypeDropdown(true);
                     }}
                     style={{ cursor: "pointer" }}
@@ -309,7 +330,22 @@ const UploadCertificateTab = ({
                   </div>
                   {/* Dropdown */}
                   {selectedContribution && selectedContribution !== "Others" && showProjectTypeDropdown && (
-                    <div className="project-type-dropdown">
+                    <div
+                      className="project-type-dropdown"
+                      style={
+                        dropdownDirection === "up"
+                          ? {
+                              top: "auto",
+                              bottom: "calc(100% + 4px)",
+                              marginTop: 0,
+                              boxShadow: "0 -6px 20px rgba(0, 0, 0, 0.12)",
+                            }
+                          : {
+                              top: "calc(100% + 4px)",
+                              bottom: "auto",
+                            }
+                      }
+                    >
                       <div className="project-type-list">
                         {projectTypesWithOthers.map((type) => {
                           const isSelected = selectedProjectTypes.includes(type);

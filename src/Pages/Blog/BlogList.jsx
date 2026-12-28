@@ -21,6 +21,7 @@ import {
   DEFAULT_HEADER_CONFIG,
 } from "../../Redux/blogApi";
 import { slugify, matchBySlug } from "../../utils/slugHelper";
+import ErrorPage from "../../components/ErrorPage/ErrorPage";
 
 const BlogList = () => {
   const { categorySlug } = useParams();
@@ -92,14 +93,26 @@ const BlogList = () => {
     return match?.id;
   }, [categorySlug, selectedCategory, activeCategoryObjects]);
 
+  // Detect invalid / non-existent category slug in URL (e.g. /greenskies/sss)
+  const isInvalidCategory = useMemo(() => {
+    if (!categorySlug || catsLoading) return false;
+    if (String(categorySlug).toLowerCase().trim() === "all") return false;
+    return !matchBySlug(allCategories, categorySlug);
+  }, [categorySlug, catsLoading, allCategories]);
+
   // Paginated blogs query (cached 1 hour per page/limit/search/category)
-  const { data: paginatedData, isLoading: blogsLoading } = useGetPaginatedBlogsQuery({
-    page: currentPage,
-    limit: postsPerPage,
-    search: debouncedSearch,
-    category: categorySlug ? categorySlug : "all",
-    category_id: selectedCategoryId,
-  });
+  const { data: paginatedData, isLoading: blogsLoading } = useGetPaginatedBlogsQuery(
+    {
+      page: currentPage,
+      limit: postsPerPage,
+      search: debouncedSearch,
+      category: categorySlug ? categorySlug : "all",
+      category_id: selectedCategoryId,
+    },
+    {
+      skip: isInvalidCategory || (Boolean(categorySlug) && catsLoading),
+    }
+  );
 
   const serverPagination = paginatedData?.pagination || null;
   const hasServerPagination = Boolean(paginatedData?.hasServerPagination);
@@ -109,8 +122,20 @@ const BlogList = () => {
   );
   const loading = blogsLoading || catsLoading;
 
-  // Filter active posts & sort by sort_order
+  // Filter active posts & sort by last updated (newest first) — ignores sort_order on public blog list
   const activePosts = useMemo(() => {
+    const getLastUpdatedTime = (post) => {
+      const raw =
+        post?.updated_at ||
+        post?.updatedAt ||
+        post?.created_at ||
+        post?.createdAt ||
+        post?.date;
+      if (!raw) return 0;
+      const parsed = new Date(raw).getTime();
+      return Number.isNaN(parsed) ? 0 : parsed;
+    };
+
     return allPosts
       .filter((post) => {
         if (post.isActive !== undefined && post.isActive !== null) {
@@ -121,7 +146,11 @@ const BlogList = () => {
         }
         return true;
       })
-      .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+      .sort((a, b) => {
+        const diff = getLastUpdatedTime(b) - getLastUpdatedTime(a);
+        if (diff !== 0) return diff;
+        return Number(b.id || 0) - Number(a.id || 0);
+      });
   }, [allPosts]);
 
   // Hide categories that have 0 active blogs
@@ -247,6 +276,16 @@ const BlogList = () => {
     setCurrentPage(pageNumber);
     window.scrollTo({ top: 120, behavior: "smooth" });
   };
+
+  if (isInvalidCategory) {
+    return (
+      <ErrorPage
+        isNotFound
+        redirectTo={basePath}
+        redirectLabel={`Go to ${headerConfig.title || "Green Skies Newsroom"}`}
+      />
+    );
+  }
 
   return (
     <div
@@ -471,15 +510,9 @@ const BlogList = () => {
               <p className="!text-base !font-semibold !text-neutral-700 !mb-2">
                 No News found in this category matching your search.
               </p>
-              <button
-                onClick={() => {
-                  setSearchTerm("");
-                  handleSelectCategory("All");
-                }}
-                className="!text-xs !font-bold !text-[#2e7d32] !uppercase !tracking-wider hover:!underline !bg-transparent !border-0 !cursor-pointer"
-              >
-                Reset filters & view all News
-              </button>
+              <p className="!text-sm !font-medium !text-[#2e7d32] !m-0">
+                Please visit again
+              </p>
             </div>
           ) : (
             <>

@@ -25,6 +25,7 @@ import {
 import { slugify, matchBySlug } from "../../utils/slugHelper";
 import { getCta1Prefix } from "../../utils/prefixHelper";
 import useLandingData from "../../hooks/useLandingData";
+import ErrorPage from "../../components/ErrorPage/ErrorPage";
 
 // Check category sidebar visibility from the loaded category list
 const checkCategorySidebarVisibility = (targetCatName, catList = []) => {
@@ -542,15 +543,11 @@ const BlogDetail = () => {
 
   if (!currentPost) {
     return (
-      <div className="!w-full !min-h-[60vh] !flex !flex-col !items-center !justify-center !py-12">
-        <h2 className="!text-xl !font-bold !text-neutral-800 !mb-2">Blog post not found</h2>
-        <Link
-          to="/greenskies"
-          className="!text-sm !font-semibold !text-[#2e7d32] hover:!underline"
-        >
-          Return to Green Skies Newsroom
-        </Link>
-      </div>
+      <ErrorPage
+        isNotFound
+        redirectTo={basePath}
+        redirectLabel={`Go to ${headerConfig.title || "Green Skies Newsroom"}`}
+      />
     );
   }
 

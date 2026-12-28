@@ -697,31 +697,19 @@ const AdminBlog = () => {
       return;
     }
 
-    // Frontend validations for SEO Meta tags (all mandatory):
-    // 'meta_title' => required, max:70
-    // 'meta_description' => required, max:160
-    // 'meta_keywords' => required, max:500
-    if (!currentBlog.meta_title || !currentBlog.meta_title.trim()) {
-      showToast.warning("Please enter a Meta Title.");
-      return;
-    }
-    if (currentBlog.meta_title.trim().length > 70) {
+    // Frontend validations for SEO Meta tags (optional, max length only if provided):
+    // 'meta_title' => nullable, max:70
+    // 'meta_description' => nullable, max:160
+    // 'meta_keywords' => nullable, max:500
+    if (currentBlog.meta_title && currentBlog.meta_title.trim().length > 70) {
       showToast.warning("Meta Title cannot exceed 70 characters.");
       return;
     }
-    if (!currentBlog.meta_description || !currentBlog.meta_description.trim()) {
-      showToast.warning("Please enter a Meta Description.");
-      return;
-    }
-    if (currentBlog.meta_description.trim().length > 160) {
+    if (currentBlog.meta_description && currentBlog.meta_description.trim().length > 160) {
       showToast.warning("Meta Description cannot exceed 160 characters.");
       return;
     }
-    if (!currentBlog.meta_keywords || !currentBlog.meta_keywords.trim()) {
-      showToast.warning("Please enter Meta Keywords.");
-      return;
-    }
-    if (currentBlog.meta_keywords.trim().length > 500) {
+    if (currentBlog.meta_keywords && currentBlog.meta_keywords.trim().length > 500) {
       showToast.warning("Meta Keywords cannot exceed 500 characters.");
       return;
     }
@@ -1984,14 +1972,14 @@ const AdminBlog = () => {
                       <FontAwesomeIcon icon={faGlobe} className="text-emerald-600" />
                       SEO Meta Tags
                     </span>
-                    <span className="text-[11px] font-semibold text-red-500">Required</span>
+                    <span className="text-[11px] font-semibold text-gray-400">Optional</span>
                   </div>
 
                   {/* Meta Title */}
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <label className="text-xs font-semibold text-gray-700 m-0">
-                        Meta Title <span className="text-red-500">*</span>
+                        Meta Title
                       </label>
                       <span className={`text-[11px] font-mono ${(currentBlog.meta_title || "").length > 70 ? "text-red-500 font-bold" : "text-gray-400"}`}>
                         {(currentBlog.meta_title || "").length}/70
@@ -1999,7 +1987,6 @@ const AdminBlog = () => {
                     </div>
                     <input
                       type="text"
-                      required
                       maxLength={70}
                       placeholder="e.g. Sustainable Aviation Fuel Guide | Green Flyers Club"
                       value={currentBlog.meta_title || ""}
@@ -2015,7 +2002,7 @@ const AdminBlog = () => {
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <label className="text-xs font-semibold text-gray-700 m-0">
-                        Description of this post for Google Indexing. <span className="text-red-500">*</span>
+                        Description of this post for Google Indexing.
                       </label>
                       <span className={`text-[11px] font-mono ${(currentBlog.meta_description || "").length > 160 ? "text-red-500 font-bold" : "text-gray-400"}`}>
                         {(currentBlog.meta_description || "").length}/160
@@ -2023,7 +2010,6 @@ const AdminBlog = () => {
                     </div>
                     <textarea
                       rows={2}
-                      required
                       maxLength={160}
                       placeholder="Concise summary for Google search results ..."
                       value={currentBlog.meta_description || ""}
@@ -2038,7 +2024,7 @@ const AdminBlog = () => {
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <label className="text-xs font-semibold text-gray-700 m-0">
-                        Meta Keywords <span className="text-red-500">*</span>
+                        Meta Keywords
                       </label>
                       <span className={`text-[11px] font-mono ${(currentBlog.meta_keywords || "").length > 500 ? "text-red-500 font-bold" : "text-gray-400"}`}>
                         {(currentBlog.meta_keywords || "").length}/500
@@ -2046,7 +2032,6 @@ const AdminBlog = () => {
                     </div>
                     <input
                       type="text"
-                      required
                       maxLength={500}
                       placeholder="aviation, carbon offset, SAF, eco travel, net zero"
                       value={currentBlog.meta_keywords || ""}

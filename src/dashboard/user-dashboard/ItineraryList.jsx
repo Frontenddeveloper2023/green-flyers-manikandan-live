@@ -47,7 +47,7 @@ const ItineraryList = ({
   const [selectedState, setSelectedState] = useState("all");
   const [rowsPerPage] = useState(10);
   const [lastScrolledItineraryId, setLastScrolledItineraryId] = useState(null);
-  const [historySubTab, setHistorySubTab] = useState("history");
+  const [historySubTab, setHistorySubTab] = useState("offset");
 
   // Reset tracking state if initialExpandedItineraryId becomes null
   useEffect(() => {
@@ -290,7 +290,7 @@ const ItineraryList = ({
     } else {
       setExpandedItineraryId(itinerary.ItineraryId);
       setExpandedTab("history");
-      setHistorySubTab("history");
+      setHistorySubTab("offset");
       scrollToExpandedRow(itinerary.ItineraryId);
     }
   };

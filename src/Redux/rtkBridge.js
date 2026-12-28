@@ -20,10 +20,17 @@ const toAxiosStyleError = (err) => {
 export const runQuery = async (
   endpoint,
   arg,
-  options = { subscribe: false }
+  options = {}
 ) => {
   try {
-    const data = await store.dispatch(endpoint.initiate(arg, options)).unwrap();
+    const queryOptions = {
+      subscribe: false,
+      forceRefetch: true,
+      ...options,
+    };
+    const data = await store
+      .dispatch(endpoint.initiate(arg, queryOptions))
+      .unwrap();
     return { data, status: 200, statusText: "OK" };
   } catch (err) {
     throw toAxiosStyleError(err);

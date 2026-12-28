@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import "./Dashboard.css";
 import {
   X,
   Calendar,
@@ -93,11 +94,11 @@ const ItineraryForm = ({ onSubmit, onCancel, editData, userId: propUserId }) => 
 
   const today = new Date();
 
-  // Absolute base start year of the platform is 2026
-  const MIN_YEAR = 2026;
-  const minDateObj = new Date(MIN_YEAR, 0, 1); // Jan 1st, 2026
+  // Absolute base start year is 2001 (Jan 1st, 2001)
+  const MIN_YEAR = 2001;
+  const minDateObj = new Date(MIN_YEAR, 0, 1); // Jan 1st, 2001
 
-  // Allow selecting future dates up to +3 months from current month (still within 2026+)
+  // Allow selecting future dates up to +3 months from current month
   const currentYear = today.getFullYear();
   const currentMonth = today.getMonth();
   const maxDateObj = new Date(Math.max(MIN_YEAR, currentYear), currentMonth + 4, 0);
@@ -717,7 +718,7 @@ const ItineraryForm = ({ onSubmit, onCancel, editData, userId: propUserId }) => 
                       prevMonthButtonDisabled,
                       nextMonthButtonDisabled,
                     }) => {
-                      const startYear = 2026;
+                      const startYear = 2001;
                       const endYear = maxDateObj.getFullYear();
                       const years = [];
                       for (let y = startYear; y <= endYear; y++) {
