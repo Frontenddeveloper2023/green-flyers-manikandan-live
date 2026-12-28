@@ -94,9 +94,9 @@ const ItineraryForm = ({ onSubmit, onCancel, editData, userId: propUserId }) => 
 
   const today = new Date();
 
-  // Absolute base start year is 2001 (Jan 1st, 2001)
-  const MIN_YEAR = 2001;
-  const minDateObj = new Date(MIN_YEAR, 0, 1); // Jan 1st, 2001
+  // Absolute base start year is 2021 (Jan 1st, 2021)
+  const MIN_YEAR = 2021;
+  const minDateObj = new Date(MIN_YEAR, 0, 1); // Jan 1st, 2021
 
   // Allow selecting future dates up to +3 months from current month
   const currentYear = today.getFullYear();
@@ -718,7 +718,7 @@ const ItineraryForm = ({ onSubmit, onCancel, editData, userId: propUserId }) => 
                       prevMonthButtonDisabled,
                       nextMonthButtonDisabled,
                     }) => {
-                      const startYear = 2001;
+                      const startYear = 2021;
                       const endYear = maxDateObj.getFullYear();
                       const years = [];
                       for (let y = startYear; y <= endYear; y++) {
