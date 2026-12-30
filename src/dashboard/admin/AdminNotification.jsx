@@ -10,8 +10,7 @@ import {
   getNotificationReminder,
   updateNotificationReminder,
 } from "../../Redux";
-import { CKEditor } from "@ckeditor/ckeditor5-react";
-import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
+import TiptapEditor from "./HomeAdmin/TiptapEditor";
 
 const AdminNotifications = () => {
   const [notificationConfig, setNotificationConfig] = useState({
@@ -375,36 +374,12 @@ const AdminNotifications = () => {
 
                 <div className="admin-form-group">
                   <label>Message</label>
-                  <CKEditor
-                    editor={ClassicEditor}
-                    data={emailData.message || ""}
-                    onReady={(editor) => {
-                      // You can store the "editor" and use when it is needed.
-                      // console.log( 'Editor is ready to use!', editor );
-                      editor.editing.view.change((writer) => {
-                        writer.setStyle(
-                          "height",
-                          "200px",
-                          editor.editing.view.document.getRoot(),
-                        );
-                      });
-                    }}
-                    onChange={(event, editor) => {
-                      const data = editor.getData();
-                      setEmailData({ ...emailData, message: data });
-                    }}
-                    config={{
-                      toolbar: [
-                        "heading",
-                        "|",
-                        "bold",
-                        "italic",
-                        "link",
-                        "bulletedList",
-                        "numberedList",
-                        "blockQuote",
-                      ],
-                    }}
+                  <TiptapEditor
+                    value={emailData.message || ""}
+                    onChange={(data) =>
+                      setEmailData((prev) => ({ ...prev, message: data }))
+                    }
+                    placeholder="Write offset reminder email message..."
                   />
                 </div>
               </div>

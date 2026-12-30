@@ -145,6 +145,9 @@ const normalizeBlogs = (rawData) => {
       meta_title: post.meta_title || post.metaTitle || "",
       meta_description: post.meta_description || post.metaDescription || "",
       meta_keywords: post.meta_keywords || post.metaKeywords || "",
+      author_name: post.author_name || post.authorName || "",
+      author_designation: post.author_designation || post.authorDesignation || "",
+      author_description: post.author_description || post.authorDescription || "",
       image: getBlogImageUrl(post.image),
       sort_order:
         post.sort_order !== undefined &&
@@ -189,6 +192,9 @@ const buildBlogFormData = (postData) => {
   formData.append("meta_title", postData.meta_title || "");
   formData.append("meta_description", postData.meta_description || "");
   formData.append("meta_keywords", postData.meta_keywords || "");
+  formData.append("author_name", postData.author_name || "");
+  formData.append("author_designation", postData.author_designation || "");
+  formData.append("author_description", postData.author_description || "");
 
   if (postData.imageFile) {
     formData.append("image", postData.imageFile);

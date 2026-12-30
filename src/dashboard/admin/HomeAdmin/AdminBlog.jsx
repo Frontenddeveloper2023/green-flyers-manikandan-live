@@ -18,7 +18,7 @@ import {
 import { Home, ArrowLeft, ArrowRight, Loader, Trash2, Edit as EditIcon, Eye as EyeIcon, ChevronDown, Check } from "lucide-react";
 import Swal from "sweetalert2";
 import { showToast } from "../../../utils/toast";
-import CKEditorField from "./CKEditorField";
+import TiptapEditor from "./TiptapEditor";
 import "./AdminBlog.css";
 import {
   getAdminBlogs,
@@ -119,6 +119,9 @@ const AdminBlog = () => {
     meta_title: "",
     meta_description: "",
     meta_keywords: "",
+    author_name: "",
+    author_designation: "",
+    author_description: "",
   });
 
   // Fetch initial data
@@ -642,6 +645,9 @@ const AdminBlog = () => {
       meta_title: "",
       meta_description: "",
       meta_keywords: "",
+      author_name: "",
+      author_designation: "",
+      author_description: "",
     });
     setShowModal(true);
   };
@@ -666,6 +672,9 @@ const AdminBlog = () => {
       meta_title: existingMetaTitle || existingTitle.slice(0, 70),
       meta_description: post.meta_description || post.metaDescription || "",
       meta_keywords: post.meta_keywords || post.metaKeywords || "",
+      author_name: post.author_name || post.authorName || "",
+      author_designation: post.author_designation || post.authorDesignation || "",
+      author_description: post.author_description || post.authorDescription || "",
     });
     setShowModal(true);
   };
@@ -1946,23 +1955,81 @@ const AdminBlog = () => {
                     </div>
                   </div>
 
-                {/* CKEditor Rich Text Area */}
+                {/* Tiptap Rich Text Area */}
                 <div>
                   <label className="block text-xs font-bold text-gray-700 uppercase mb-1 flex items-center justify-between">
                     <span>
-                      Blog Body Content (CKEditor) <span className="text-red-500">*</span>
+                      Blog Body Content <span className="text-red-500">*</span>
                     </span>
                     <span className="text-[11px] font-normal text-gray-400">
                       Formatting, Tables, Images & Embeds supported
                     </span>
                   </label>
-                  <CKEditorField
+                  <TiptapEditor
                     value={currentBlog.htmlContent}
                     onChange={(data) =>
                       setCurrentBlog((prev) => ({ ...prev, htmlContent: data }))
                     }
                     placeholder="Write detailed blog paragraphs, insights, tables, or embeds here..."
                   />
+                </div>
+
+                {/* Author Information Section */}
+                <div className="p-4 bg-blue-50/40 border border-blue-200/60 rounded-xl flex flex-col gap-3">
+                  <div className="flex items-center justify-between border-b border-blue-100 pb-2">
+                    <span className="text-xs font-bold text-blue-800 uppercase tracking-wider">
+                      Author Details
+                    </span>
+                    <span className="text-[11px] font-semibold text-gray-400">Optional</span>
+                  </div>
+
+                  {/* Author Name */}
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      Author Name
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. John Doe"
+                      value={currentBlog.author_name || ""}
+                      onChange={(e) =>
+                        setCurrentBlog((prev) => ({ ...prev, author_name: e.target.value }))
+                      }
+                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg outline-none bg-white focus:border-[#2e7d32] focus:ring-1 focus:ring-[#2e7d32]"
+                    />
+                  </div>
+
+                  {/* Author Designation */}
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      Author Designation
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Senior Aviation Analyst"
+                      value={currentBlog.author_designation || ""}
+                      onChange={(e) =>
+                        setCurrentBlog((prev) => ({ ...prev, author_designation: e.target.value }))
+                      }
+                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg outline-none bg-white focus:border-[#2e7d32] focus:ring-1 focus:ring-[#2e7d32]"
+                    />
+                  </div>
+
+                  {/* Author Description */}
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      Author Description
+                    </label>
+                    <textarea
+                      rows={2}
+                      placeholder="Short bio or role of the author..."
+                      value={currentBlog.author_description || ""}
+                      onChange={(e) =>
+                        setCurrentBlog((prev) => ({ ...prev, author_description: e.target.value }))
+                      }
+                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg outline-none bg-white focus:border-[#2e7d32] focus:ring-1 focus:ring-[#2e7d32] resize-none"
+                    />
+                  </div>
                 </div>
 
                 {/* SEO Meta Information Section */}

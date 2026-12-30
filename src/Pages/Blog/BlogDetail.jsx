@@ -551,6 +551,58 @@ const BlogDetail = () => {
     );
   }
 
+  // Author Details section rendered below the blog article (clean editorial layout)
+  const authorName = (currentPost?.author_name || currentPost?.authorName || "").trim();
+  const authorDesignation = (currentPost?.author_designation || currentPost?.authorDesignation || "").trim();
+  const authorDescription = (currentPost?.author_description || currentPost?.authorDescription || "").trim();
+  const hasAuthorDetails = Boolean(authorName || authorDesignation || authorDescription);
+  const authorInitials = authorName
+    ? (authorName.match(/\b[A-Za-z0-9]/g) || ["A"])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase()
+    : "A";
+
+  const renderAuthorCard = () => {
+    if (!hasAuthorDetails) return null;
+    return (
+      <footer className="!mt-12 !pt-8 !pb-2 !border-t !border-[#d9e5dc]">
+        <div className="!flex !items-start !gap-4 sm:!gap-5">
+          <div
+            aria-hidden="true"
+            className="!w-11 !h-11 sm:!w-12 sm:!h-12 !rounded-full !bg-[#1f2937] !text-white !flex !items-center !justify-center !text-[13px] sm:!text-[14px] !font-semibold !tracking-wide !shrink-0 !mt-0.5 !select-none"
+          >
+            {authorInitials}
+          </div>
+          <div className="!min-w-0 !flex-1">
+            {authorName && (
+              <div className="!flex !flex-wrap !items-baseline !gap-x-2.5 !gap-y-0.5">
+                <h3 className="!text-[16px] sm:!text-[17px] !font-semibold !text-neutral-900 !tracking-[-0.01em] !m-0 !leading-snug">
+                  {authorName}
+                </h3>
+                {authorDesignation && (
+                  <span className="!text-[13px] !font-normal !text-neutral-500">
+                    {authorDesignation}
+                  </span>
+                )}
+              </div>
+            )}
+            {!authorName && authorDesignation && (
+              <p className="!text-[14px] !font-medium !text-neutral-700 !m-0">
+                {authorDesignation}
+              </p>
+            )}
+            {authorDescription && (
+              <p className="!text-[14px] sm:!text-[14.5px] !leading-[1.7] !text-neutral-600 !mt-2 !mb-0 !max-w-[68ch]">
+                {authorDescription}
+              </p>
+            )}
+          </div>
+        </div>
+      </footer>
+    );
+  };
+
   const currentCategorySlug = slugify(currentPost.category || categorySlug || "general");
 
   return (
@@ -741,6 +793,9 @@ const BlogDetail = () => {
                     )
                   )}
                 </article>
+
+                {/* Author Details Card */}
+                {renderAuthorCard()}
               </div>
             </main>
 
@@ -935,6 +990,9 @@ const BlogDetail = () => {
                     )
                   )}
                 </article>
+
+                {/* Author Details Card */}
+                {renderAuthorCard()}
               </div>
             </main>
           </div>
