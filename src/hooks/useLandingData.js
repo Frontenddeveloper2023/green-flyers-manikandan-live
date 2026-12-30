@@ -147,7 +147,12 @@ const processRawData = (rawData) => {
  */
 const useLandingData = () => {
     const cached = useMemo(() => readCache(), []);
-    const { data: rawData, isLoading, error: queryError } = useGetLandingContentQuery();
+    const { data: rawData, isLoading, error: queryError } = useGetLandingContentQuery(undefined, {
+        pollingInterval: 15000,
+        skipPollingIfUnfocused: true,
+        refetchOnFocus: true,
+        refetchOnMountOrArgChange: true,
+    });
 
     const processed = useMemo(() => {
         if (rawData) {

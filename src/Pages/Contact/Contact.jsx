@@ -256,7 +256,7 @@ const Contact = ({ cta, formContent, loading }) => {
     <section className="contact-section relative overflow-hidden">
       {/* Dim, gentle overlay so the background image is visible with a soft, light presence */}
       <div
-        className="position-absolute top-0 start-0 w-100 h-100"
+        className="absolute top-0 left-0 w-full h-full"
         style={{
           backgroundColor: "rgba(248, 253, 248, 0.45)",
           pointerEvents: "none",
@@ -265,27 +265,27 @@ const Contact = ({ cta, formContent, loading }) => {
         aria-hidden="true"
       />
       <div
-        className="container position-relative"
+        className="container relative"
         style={{ zIndex: 1, paddingLeft: "20px", paddingRight: "20px" }}
       >
-        <div className="row align-items-center position-relative">
+        <div className="flex flex-wrap -mx-3 items-center relative">
           {/* Left Side - Content */}
 
           {loading ? (
-            <div className="col-lg-6 mb-4 mb-lg-0">
+            <div className="w-full min-[992px]:w-1/2 shrink-0 px-3 mb-4 min-[992px]:mb-0">
               <Skeleton height={40} width={300} style={{ marginBottom: 15 }} />
               <Skeleton count={3} />
               <Skeleton width={150} height={40} style={{ marginTop: 20 }} />
             </div>
           ) : (
             cta && (
-              <div className="col-lg-6 mb-4 mb-lg-0 max-lg:!text-center">
+              <div className="w-full min-[992px]:w-1/2 shrink-0 px-3 mb-4 min-[992px]:mb-0 max-lg:!text-center">
                 <h2 className="section-title mb-3">{cta.title}</h2>
                 <p className="contact-description mb-4 whitespace-pre-line">
                   {cta.description}
                 </p>
 
-                <div className="d-flex flex-wrap gap-3 max-lg:!justify-center">
+                <div className="flex flex-wrap gap-3 max-lg:!justify-center">
                   {(() => {
                     const btnUrl = formatCta2Url(
                       cta.button_url ||
@@ -311,14 +311,14 @@ const Contact = ({ cta, formContent, loading }) => {
                         href={btnUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn btn-outline-primary"
+                        className="btn border border-[#0d6efd] text-[#0d6efd] bg-transparent hover:bg-[#0d6efd] hover:text-white"
                       >
-                        <FontAwesomeIcon icon={faNewspaper} className="me-2" />
+                        <FontAwesomeIcon icon={faNewspaper} className="mr-2" />
                         {btnText}
                       </a>
                     ) : (
                       <Link to={btnUrl} className="btn contact-newsroom-btn">
-                        <FontAwesomeIcon icon={faNewspaper} className="me-2" />
+                        <FontAwesomeIcon icon={faNewspaper} className="mr-2" />
                         {btnText}
                       </Link>
                     );
@@ -329,8 +329,8 @@ const Contact = ({ cta, formContent, loading }) => {
           )}
 
           {/* Right Side - Form */}
-          <div className="col-lg-6">
-            <div className="contact-form-card position-relative !border !border-[#c8e6c9]/60 !rounded-[20px] !p-5 sm:!p-7 md:!p-8 !shadow-sm hover:!shadow-md !transition-all !duration-300">
+          <div className="w-full min-[992px]:w-1/2 shrink-0 px-3">
+            <div className="contact-form-card relative !border !border-[#c8e6c9]/60 !rounded-[20px] !p-5 sm:!p-7 md:!p-8 !shadow-sm hover:!shadow-md !transition-all !duration-300">
               <h4 className="mb-2 !text-[20px] sm:!text-[22px] !font-bold !text-green-700/90 !tracking-tight">
                 {Array.isArray(formContent)
                   ? formContent[0]?.title
@@ -345,8 +345,8 @@ const Contact = ({ cta, formContent, loading }) => {
 
               <form onSubmit={handleSubmit} className="!space-y-2">
                 {/* Line 1 - Name */}
-                <div className="row g-2">
-                  <div className="col-12">
+                <div className="flex flex-wrap -mx-1">
+                  <div className="w-full shrink-0 px-1">
                     <label className="form-label mb-1 !text-[12px] sm:!text-[12.5px] !font-semibold !text-neutral-700">
                       Name <span className="!text-red-500">*</span>
                     </label>
@@ -365,8 +365,8 @@ const Contact = ({ cta, formContent, loading }) => {
                 </div>
 
                 {/* Line 2 - Phone & Email */}
-                <div className="row g-2">
-                  <div className="col-12 col-md-6">
+                <div className="flex flex-wrap -mx-1 gap-y-2">
+                  <div className="w-full md:w-1/2 shrink-0 px-1">
                     <label className="form-label mb-1 !text-[12px] sm:!text-[12.5px] !font-semibold !text-neutral-700">
                       Phone Number
                     </label>
@@ -381,7 +381,7 @@ const Contact = ({ cta, formContent, loading }) => {
                     />
                   </div>
 
-                  <div className="col-12 col-md-6">
+                  <div className="w-full md:w-1/2 shrink-0 px-1">
                     <label className="form-label mb-1 !text-[12px] sm:!text-[12.5px] !font-semibold !text-neutral-700">
                       Email Address <span className="!text-red-500">*</span>
                     </label>
@@ -398,9 +398,9 @@ const Contact = ({ cta, formContent, loading }) => {
                 </div>
 
                 {/* Line 3 - Message */}
-                <div className="row g-2">
-                  <div className="col-12">
-                    <div className="d-flex justify-content-between align-items-center mb-1">
+                <div className="flex flex-wrap -mx-1">
+                  <div className="w-full shrink-0 px-1">
+                    <div className="flex justify-between items-center mb-1">
                       <label className="form-label mb-0 !text-[12px] sm:!text-[12.5px] !font-semibold !text-neutral-700">
                         Your Message <span className="!text-red-500">*</span>
                       </label>
@@ -423,7 +423,7 @@ const Contact = ({ cta, formContent, loading }) => {
 
                 <div
                   ref={captchaContainerRef}
-                  className="pt-0.5 d-flex justify-content-center !overflow-hidden"
+                  className="pt-0.5 flex justify-center !overflow-hidden"
                   style={{ minHeight: "58px" }}
                 >
                   {showCaptcha && (
@@ -436,10 +436,10 @@ const Contact = ({ cta, formContent, loading }) => {
                   )}
                 </div>
 
-                <div className="d-flex justify-content-center !pt-1">
+                <div className="flex justify-center !pt-1">
                   <button
                     type="submit"
-                    className="btn btn-success btn-compact !w-auto !min-w-[160px] sm:!min-w-[180px] !px-5 !py-2 !text-[14px] sm:!text-[15px] !font-semibold !rounded-lg !mx-auto !shadow-sm hover:!shadow-md hover:!-translate-y-0.5 !transition-all !cursor-pointer"
+                    className="btn bg-[#198754] hover:bg-[#157347] text-white btn-compact !w-auto !min-w-[160px] sm:!min-w-[180px] !px-5 !py-2 !text-[14px] sm:!text-[15px] !font-semibold !rounded-lg !mx-auto !shadow-sm hover:!shadow-md hover:!-translate-y-0.5 !transition-all !cursor-pointer"
                     disabled={sending}
                   >
                     {sending ? "Sending..." : "Contact Us"}

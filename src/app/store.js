@@ -1,4 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
+import { setupListeners } from "@reduxjs/toolkit/query";
 import userReducer from "../slices/userSlice.js";
 import { baseApi } from "../Redux/baseApi.js";
 
@@ -20,3 +21,5 @@ export const store = configureStore({
             },
         }).concat(baseApi.middleware),
 });
+
+setupListeners(store.dispatch);

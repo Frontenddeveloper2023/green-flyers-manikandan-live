@@ -69,9 +69,6 @@ export default defineConfig(({ mode }) => {
               // 9. SweetAlert2
               if (id.includes("sweetalert2")) return "vendor-sweetalert";
 
-              // 10. Bootstrap (CSS framework)
-              if (id.includes("bootstrap")) return "vendor-bootstrap";
-
               // 11. AOS scroll animations
               if (id.includes("/aos/")) return "vendor-aos";
 

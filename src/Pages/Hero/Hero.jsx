@@ -94,8 +94,8 @@ const Hero = ({ slides = [], loading }) => {
           style={{ height: "100vh", display: "flex", alignItems: "center" }}
         >
           <div className="container">
-            <div className="row align-items-center">
-              <div className="col-lg-6">
+            <div className="flex flex-wrap -mx-3 items-center">
+              <div className="w-full min-[992px]:w-1/2 shrink-0 px-3">
                 <Skeleton
                   count={1}
                   height={60}
@@ -109,7 +109,7 @@ const Hero = ({ slides = [], loading }) => {
                   style={{ marginTop: "30px" }}
                 />
               </div>
-              <div className="col-lg-6">
+              <div className="w-full min-[992px]:w-1/2 shrink-0 px-3">
                 <Skeleton height={400} />
               </div>
             </div>
@@ -166,9 +166,9 @@ const Hero = ({ slides = [], loading }) => {
               key={slide.id}
               className={`hero-slide ${index === currentSlide ? "active" : ""}`}
             >
-              <div className="row !gx-0 !gx-lg-4 align-items-center h-100">
+              <div className="flex flex-wrap mx-0 min-[992px]:-mx-3 items-center h-full">
                 {/* Text Content - Left Side */}
-                <div className="col-lg-6 col-md-12 mt-4">
+                <div className="w-full min-[992px]:w-1/2 shrink-0 px-0 min-[992px]:px-3 mt-4">
                   <div className="hero-text-content">
                     <h1 className="hero-title">{slide.title}</h1>
                     <p className="hero-subtitle mb-4 whitespace-pre-line">
@@ -178,7 +178,7 @@ const Hero = ({ slides = [], loading }) => {
                 </div>
 
                 {/* Image Content - Right Side */}
-                <div className="col-lg-6 col-md-12">
+                <div className="w-full min-[992px]:w-1/2 shrink-0 px-0 min-[992px]:px-3">
                   <div className="hero-image-section lg:!pr-5">
                     <div className="hero-image-container">
                       <div
@@ -189,7 +189,7 @@ const Hero = ({ slides = [], loading }) => {
                           String(slide.image).match(/\.(mp4|webm|ogg)$/i) ? (
                           <video
                             src={`${import.meta.env.VITE_IMAGE_API_URL}${slide.image}`}
-                            className="hero-main-image img-fluid"
+                            className="hero-main-image max-w-full h-auto"
                             autoPlay
                             loop
                             muted
@@ -203,7 +203,7 @@ const Hero = ({ slides = [], loading }) => {
                           <img
                             src={`${import.meta.env.VITE_IMAGE_API_URL}${slide.image}`}
                             alt={slide.title}
-                            className="hero-main-image img-fluid"
+                            className="hero-main-image max-w-full h-auto"
                             loading={index === 0 ? "eager" : "lazy"}
                             fetchPriority={index === 0 ? "high" : "auto"}
                             decoding="sync"

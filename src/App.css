@@ -113,11 +113,13 @@
   --section-padding: var(--spacing-3xl);
 }
 
-/* Reset and base styles */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* Reset and base styles (wrapped in @layer base so Tailwind v4 utility classes always win) */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
 }
 
 html {

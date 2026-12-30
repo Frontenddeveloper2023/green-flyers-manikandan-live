@@ -226,7 +226,7 @@ const HowItWorks = ({ steps, title, cta, loading }) => {
                 </div>
                 <Link
                   to={`/${getCta1Prefix(cta?.button_name || cta?.button_text)}/login`}
-                  className="cta-button-white text-decoration-none"
+                  className="cta-button-white no-underline"
                 >
                   {cta.button_name ||
                     cta.button_text ||

@@ -42,10 +42,17 @@ const BlogList = () => {
     return () => clearTimeout(timer);
   }, [searchTerm]);
 
-  const { data: headerData } = useGetGreenSkiesHeaderQuery();
-  const { data: backendCats, isLoading: catsLoading } = useGetCategoriesQuery();
-  // Shared 1h-cached full blog list so empty categories (0 active blogs) stay hidden even when paginated
-  const { data: allBlogsList } = useGetBlogsQuery();
+  const liveQueryOpts = {
+    pollingInterval: 15000,
+    skipPollingIfUnfocused: true,
+    refetchOnFocus: true,
+    refetchOnMountOrArgChange: true,
+  };
+
+  const { data: headerData } = useGetGreenSkiesHeaderQuery(undefined, liveQueryOpts);
+  const { data: backendCats, isLoading: catsLoading } = useGetCategoriesQuery(undefined, liveQueryOpts);
+  // Shared live-synced full blog list so empty categories (0 active blogs) stay hidden even when paginated
+  const { data: allBlogsList } = useGetBlogsQuery(undefined, liveQueryOpts);
 
   const headerConfig = headerData || DEFAULT_HEADER_CONFIG;
 
@@ -111,6 +118,7 @@ const BlogList = () => {
     },
     {
       skip: isInvalidCategory || (Boolean(categorySlug) && catsLoading),
+      ...liveQueryOpts,
     }
   );
 

@@ -186,10 +186,10 @@ const OffsetVendors = ({ onBack, itineraries = [], onUpdateItinerary, currentIti
                 {/* Tab Content */}
                 <div className="vendors-tab-content-wrapper">
                     <div className="vendors-header-actions">
-                        <div className="d-flex align-items-center gap-4">
+                        <div className="flex items-center gap-4">
                             <div className="vendors-date-display gap-1">
                                 <span className='text-[14px] text-[#7e7e7e] font-semibold'>Departure date</span>
-                                <span className='text-[1rem] text-uppercase'>
+                                <span className='text-[1rem] uppercase'>
                                     {currentItinerary ? formatDate(currentItinerary.date) : 'N/A'}
                                     {isFutureDate && <span className="text-orange-500 text-xs ml-1">(Future)</span>}
                                 </span>

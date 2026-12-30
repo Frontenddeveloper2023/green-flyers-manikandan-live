@@ -961,7 +961,7 @@ const AdminVendors = () => {
       {/* Table Layout */}
       <div className="admin-table-container">
         {/* Search and Filters */}
-        <div className="admin-table-controls justify-content-end p-3">
+        <div className="admin-table-controls justify-end p-3">
           <div className="admin-search-box">
             <Search size={18} />
             <input

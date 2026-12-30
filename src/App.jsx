@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo } from "react";
 import { RouterProvider } from "react-router-dom";
-import "bootstrap/dist/css/bootstrap.min.css";
 import "./App.css";
 import AOS from "aos";
 import "aos/dist/aos.css";

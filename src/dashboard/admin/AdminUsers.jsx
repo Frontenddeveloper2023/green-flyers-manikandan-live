@@ -648,7 +648,7 @@ const AdminUsers = () => {
                       <th className="admin-table-col-id">No</th>
                       <th className="admin-table-col-user">UserName</th>
                       <th
-                        className="admin-table-col-last cursor-pointer select-none d-flex gap-1"
+                        className="admin-table-col-last cursor-pointer select-none flex gap-1"
                         onClick={() => handleSort("updatedAt")}
                       >
                         Last Modified

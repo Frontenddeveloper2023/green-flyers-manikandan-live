@@ -64,11 +64,18 @@ const BlogDetail = () => {
     localStorage.getItem("cta1_button_text") ||
     "Get Started Today";
 
+  const liveQueryOpts = {
+    pollingInterval: 15000,
+    skipPollingIfUnfocused: true,
+    refetchOnFocus: true,
+    refetchOnMountOrArgChange: true,
+  };
+
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const { data: headerData } = useGetGreenSkiesHeaderQuery();
-  const { data: ctaData } = useGetBlogCtaConfigQuery();
-  const { data: backendBlogs, isLoading: blogsLoading } = useGetBlogsQuery();
-  const { data: backendCats, isLoading: catsLoading } = useGetCategoriesQuery();
+  const { data: headerData } = useGetGreenSkiesHeaderQuery(undefined, liveQueryOpts);
+  const { data: ctaData } = useGetBlogCtaConfigQuery(undefined, liveQueryOpts);
+  const { data: backendBlogs, isLoading: blogsLoading } = useGetBlogsQuery(undefined, liveQueryOpts);
+  const { data: backendCats, isLoading: catsLoading } = useGetCategoriesQuery(undefined, liveQueryOpts);
 
   const headerConfig = headerData || DEFAULT_HEADER_CONFIG;
   const allPosts = useMemo(() => (Array.isArray(backendBlogs) ? backendBlogs : []), [backendBlogs]);
@@ -576,19 +583,12 @@ const BlogDetail = () => {
           </div>
           <div className="!min-w-0 !flex-1">
             {authorName && (
-              <div className="!flex !flex-wrap !items-baseline !gap-x-2.5 !gap-y-0.5">
-                <h3 className="!text-[16px] sm:!text-[17px] !font-semibold !text-neutral-900 !tracking-[-0.01em] !m-0 !leading-snug">
-                  {authorName}
-                </h3>
-                {authorDesignation && (
-                  <span className="!text-[13px] !font-normal !text-neutral-500">
-                    {authorDesignation}
-                  </span>
-                )}
-              </div>
+              <h3 className="!text-[16px] sm:!text-[17px] !font-semibold !text-neutral-900 !tracking-[-0.01em] !m-0 !leading-snug">
+                {authorName}
+              </h3>
             )}
-            {!authorName && authorDesignation && (
-              <p className="!text-[14px] !font-medium !text-neutral-700 !m-0">
+            {authorDesignation && (
+              <p className={`!text-[13px] !font-normal !text-neutral-500 !m-0 !leading-snug ${authorName ? "!mt-0.5" : ""}`}>
                 {authorDesignation}
               </p>
             )}

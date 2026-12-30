@@ -86,10 +86,10 @@ const Header = () => {
             className="hero-modern-header header-bg-responsive"
         >
             <div className="container">
-                <div className="row align-items-center">
+                <div className="flex flex-wrap -mx-3 items-center">
 
                     {/* LOGO */}
-                    <div className="col-6">
+                    <div className="w-1/2 shrink-0 px-3">
                         <Link to="/" className="flex items-center">
                             <img
                                 src={logo}
@@ -103,7 +103,7 @@ const Header = () => {
                     </div>
 
                     {/* RIGHT SIDE */}
-                    <div className="col-6 text-end">
+                    <div className="w-1/2 shrink-0 px-3 text-right">
                         {/* ========================================================================= */}
                         {/* PREVIOUS TEXT-BASED NAVBAR (RESTORED / ENABLED)                           */}
                         {/* ========================================================================= */}

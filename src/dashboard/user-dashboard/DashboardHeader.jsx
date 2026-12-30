@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { showToast } from "../../utils/toast";
 import { FileText, X, UserPen as FaUserEdit, Upload as FaUpload } from "lucide-react";
@@ -200,6 +201,7 @@ const DashboardHeader = ({ onOpenTripDetails }) => {
   const handleEditProfilePicture = useCallback((e) => {
     e.stopPropagation();
     e.preventDefault();
+    setIsDropdownOpen(false);
     setIsEditOptionOpen(true);
   }, []);
 
@@ -839,107 +841,106 @@ const DashboardHeader = ({ onOpenTripDetails }) => {
       </div>
 
       {/* Edit Profile Modal */}
-      {isEditOptionOpen && (
-        <div className="dashboard-form-overlay" onClick={handleCloseEditModal}>
+      {isEditOptionOpen &&
+        createPortal(
           <div
-            className="edit-form-container"
-            onClick={(e) => e.stopPropagation()}
+            className="dashboard-form-overlay !fixed !inset-0 !z-[9999] !w-screen !h-screen !flex !items-center !justify-center !p-4 !bg-black/50 !backdrop-blur-[4px] !overflow-y-auto"
+            onClick={handleCloseEditModal}
           >
-            <div className="dashboard-form-header">
-              <div className="dashboard-form-title">
-                <FaUserEdit size={24} className="dashboard-form-title-icon" />
-                <h3>Edit profile</h3>
-              </div>
-              <button
-                className="dashboard-close-btn"
-                onClick={handleCloseEditModal}
-                aria-label="Close edit profile"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <form className="Edit-form" onSubmit={handleEditSubmit}>
-              <div className="edit-profile-pic">
-                <img
-                  src={editUserProfile}
-                  alt="Profile preview"
-                  onError={(e) => {
-                    e.target.src = profile;
-                  }}
-                />
-                <label
-                  className="edit-Image-icon"
-                  title="Change profile picture"
+            <div
+              className="edit-form-container !relative !m-auto !w-full !max-w-[420px] !max-h-[90vh] !overflow-y-auto !bg-white !rounded-2xl !shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="dashboard-form-header">
+                <div className="dashboard-form-title">
+                  <FaUserEdit size={24} className="dashboard-form-title-icon" />
+                  <h3>Edit profile</h3>
+                </div>
+                <button
+                  className="dashboard-close-btn"
+                  onClick={handleCloseEditModal}
+                  aria-label="Close edit profile"
                 >
-                  <FaUpload />
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    style={{ display: "none" }}
-                    onChange={handleFileSelect}
+                  <X size={20} />
+                </button>
+              </div>
+
+              <form className="Edit-form" onSubmit={handleEditSubmit}>
+                <div className="edit-profile-pic">
+                  <img
+                    src={editUserProfile}
+                    alt="Profile preview"
+                    onError={(e) => {
+                      e.target.src = profile;
+                    }}
                   />
-                </label>
-              </div>
+                  <label
+                    className="edit-Image-icon"
+                    title="Change profile picture"
+                  >
+                    <FaUpload />
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      style={{ display: "none" }}
+                      onChange={handleFileSelect}
+                    />
+                  </label>
+                </div>
 
-              <div className="edit-name">
-                <input
-                  id="firstName"
-                  className="edit-input-userName"
-                  value={editFirstName}
-                  type="text"
-                  placeholder="First Name"
-                  onChange={(e) => setEditFirstName(e.target.value)}
-                  required
-                  minLength={3}
-                  maxLength={15}
-                />
-              </div>
+                <div className="edit-name">
+                  <input
+                    id="firstName"
+                    className="edit-input-userName"
+                    value={editFirstName}
+                    type="text"
+                    placeholder="First Name"
+                    onChange={(e) => setEditFirstName(e.target.value)}
+                    required
+                    minLength={3}
+                    maxLength={15}
+                  />
+                </div>
 
-              <div className="edit-name">
-                <input
-                  id="lastName"
-                  className="edit-input-userName"
-                  value={editLastName}
-                  type="text"
-                  placeholder="Last Name"
-                  onChange={(e) => setEditLastName(e.target.value)}
-                  required
-                  minLength={1}
-                  maxLength={15}
-                />
-              </div>
+                <div className="edit-name">
+                  <input
+                    id="lastName"
+                    className="edit-input-userName"
+                    value={editLastName}
+                    type="text"
+                    placeholder="Last Name"
+                    onChange={(e) => setEditLastName(e.target.value)}
+                    required
+                    minLength={1}
+                    maxLength={15}
+                  />
+                </div>
 
-              {/* <div className="form-actions">
+                {/* <div className="form-actions">
                                 <button type="submit" className="Edit-Submit">
                                     Save Changes
                                 </button>
                             </div> */}
 
-              <button className="vendors-upload-btn">
-                {loading ? (
-                  <>
-                    <div className="vendors-loading-spinner"></div>
-                    Changing...
-                  </>
-                ) : (
-                  <>
-                    <FileText size={16} />
-                    Save Changes
-                  </>
-                )}
-              </button>
-            </form>
-          </div>
-
-          {/* {loading && (
-                        <div className="itinerary-loader-cell absolute">
-                            <div class="spinner"></div>
-                        </div>
-                    )} */}
-        </div>
-      )}
+                <button className="vendors-upload-btn">
+                  {loading ? (
+                    <>
+                      <div className="vendors-loading-spinner"></div>
+                      Changing...
+                    </>
+                  ) : (
+                    <>
+                      <FileText size={16} />
+                      Save Changes
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
