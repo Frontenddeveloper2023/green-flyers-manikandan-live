@@ -553,7 +553,7 @@ const BlogDetail = () => {
       <ErrorPage
         isNotFound
         redirectTo={basePath}
-        redirectLabel={`Go to ${headerConfig.title || "Green Skies Newsroom"}`}
+        redirectLabel={`Go to ${(headerConfig.title || "Green Skies").replace(/\s*newsroom\s*$/i, "").trim() || "Green Skies"}`}
       />
     );
   }
@@ -573,30 +573,47 @@ const BlogDetail = () => {
   const renderAuthorCard = () => {
     if (!hasAuthorDetails) return null;
     return (
-      <footer className="!mt-12 !pt-8 !pb-2 !border-t !border-[#d9e5dc]">
-        <div className="!flex !items-start !gap-4 sm:!gap-5">
-          <div
-            aria-hidden="true"
-            className="!w-11 !h-11 sm:!w-12 sm:!h-12 !rounded-full !bg-[#1f2937] !text-white !flex !items-center !justify-center !text-[13px] sm:!text-[14px] !font-semibold !tracking-wide !shrink-0 !mt-0.5 !select-none"
-          >
-            {authorInitials}
-          </div>
-          <div className="!min-w-0 !flex-1">
+      <footer className="!mt-4 sm:!mt-5">
+        {(authorName || authorDesignation) && (
+          <div className="!mb-6 !pl-3.5 !border-l-2 !border-[#2e7d32]">
             {authorName && (
-              <h3 className="!text-[16px] sm:!text-[17px] !font-semibold !text-neutral-900 !tracking-[-0.01em] !m-0 !leading-snug">
+              <p className="!text-[14.5px] sm:!text-[15px] !font-semibold !text-neutral-900 !m-0 !leading-snug">
                 {authorName}
-              </h3>
+              </p>
             )}
             {authorDesignation && (
-              <p className={`!text-[13px] !font-normal !text-neutral-500 !m-0 !leading-snug ${authorName ? "!mt-0.5" : ""}`}>
+              <p className={`!text-[12.5px] sm:!text-[13px] !font-normal !text-neutral-500 !m-0 !leading-snug ${authorName ? "!mt-0.5" : ""}`}>
                 {authorDesignation}
               </p>
             )}
-            {authorDescription && (
-              <p className="!text-[14px] sm:!text-[14.5px] !leading-[1.7] !text-neutral-600 !mt-2 !mb-0 !max-w-[68ch]">
-                {authorDescription}
-              </p>
-            )}
+          </div>
+        )}
+
+        <div className="!pt-8 sm:!pt-9 !pb-2 !border-t !border-[#d9e5dc]">
+          <div className="!flex !items-start !gap-4 sm:!gap-5">
+            <div
+              aria-hidden="true"
+              className="!w-12 !h-12 sm:!w-[52px] sm:!h-[52px] !rounded-full !bg-gradient-to-br !from-[#2e7d32] !to-[#1b5e20] !text-white !ring-4 !ring-[#e8f5e9] !flex !items-center !justify-center !text-[14px] !font-bold !tracking-wide !shrink-0 !mt-0.5 !select-none"
+            >
+              {authorInitials}
+            </div>
+            <div className="!min-w-0 !flex-1">
+              {authorName && (
+                <h3 className="!text-[17px] sm:!text-[18px] !font-bold !text-neutral-900 !tracking-[-0.015em] !m-0 !leading-snug">
+                  {authorName}
+                </h3>
+              )}
+              {authorDesignation && (
+                <p className={`!text-[12.5px] sm:!text-[13px] !font-medium !text-[#2e7d32] !m-0 !leading-snug ${authorName ? "!mt-0.5" : ""}`}>
+                  {authorDesignation}
+                </p>
+              )}
+              {authorDescription && (
+                <p className="!text-[14px] sm:!text-[14.5px] !leading-[1.75] !text-neutral-600 !mt-2.5 !mb-0 !max-w-[66ch]">
+                  {authorDescription}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </footer>

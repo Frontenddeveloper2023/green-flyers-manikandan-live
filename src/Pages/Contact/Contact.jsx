@@ -311,7 +311,7 @@ const Contact = ({ cta, formContent, loading }) => {
                         href={btnUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn border border-[#0d6efd] text-[#0d6efd] bg-transparent hover:bg-[#0d6efd] hover:text-white"
+                        className="btn border border-[#0d6efd] !text-[#0d6efd] bg-transparent hover:bg-[#0d6efd] hover:!text-white"
                       >
                         <FontAwesomeIcon icon={faNewspaper} className="mr-2" />
                         {btnText}

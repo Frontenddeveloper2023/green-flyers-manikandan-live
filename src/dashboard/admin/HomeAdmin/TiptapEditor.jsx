@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableCell,
 } from "@tiptap/extension-table";
+import { showToast } from "../../../utils/toast";
 import {
   Bold,
   Italic,
@@ -172,6 +173,17 @@ const TiptapEditor = ({
   const handleImageFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast.warning("Please upload a valid image file");
+      e.target.value = "";
+      return;
+    }
+    const MAX_IMAGE_SIZE = 500 * 1024; // 500KB
+    if (file.size > MAX_IMAGE_SIZE) {
+      showToast.warning("Image size must be 500KB or less.");
+      e.target.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
@@ -508,8 +520,6 @@ const TiptapEditor = ({
           font-weight: 700;
           color: #1e293b;
           margin: 1rem 0 0.5rem;
-          border-left: 4px solid #2e7d32;
-          padding-left: 0.75rem;
         }
         .tiptap-editor-wrapper .ProseMirror h3 {
           font-size: 1.125rem;

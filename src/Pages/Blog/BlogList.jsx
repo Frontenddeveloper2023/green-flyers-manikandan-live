@@ -290,7 +290,7 @@ const BlogList = () => {
       <ErrorPage
         isNotFound
         redirectTo={basePath}
-        redirectLabel={`Go to ${headerConfig.title || "Green Skies Newsroom"}`}
+        redirectLabel={`Go to ${(headerConfig.title || "Green Skies").replace(/\s*newsroom\s*$/i, "").trim() || "Green Skies"}`}
       />
     );
   }

@@ -604,6 +604,14 @@ const AdminBlog = () => {
 
     if (!file.type.startsWith("image/")) {
       showToast.warning("Please upload a valid image file");
+      e.target.value = "";
+      return;
+    }
+
+    const MAX_IMAGE_SIZE = 500 * 1024; // 500KB
+    if (file.size > MAX_IMAGE_SIZE) {
+      showToast.warning("Image size must be 500KB or less.");
+      e.target.value = "";
       return;
     }
 
@@ -1950,7 +1958,7 @@ const AdminBlog = () => {
                         </div>
                       )}
                       <p className="text-[11px] text-gray-400 italic m-0 flex-1">
-                        Recommended: 16:9 ratio (e.g. 1200×675 px, max 2MB) for best display on website & social shares (LinkedIn, FB).
+                        Recommended: 16:9 ratio (e.g. 1200×675 px, max 500KB) for best display on website & social shares (LinkedIn, FB).
                       </p>
                     </div>
                   </div>
